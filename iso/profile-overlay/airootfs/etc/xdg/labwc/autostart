@@ -1,6 +1,0 @@
-#!/bin/sh
-# Start the MineLinux Qt/QML shell as a Wayland client inside labwc.
-# labwc remains responsible for compositor/window management.
-if command -v minelinux-shell >/dev/null 2>&1; then
-    minelinux-shell &
-fi
