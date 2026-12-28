@@ -19,7 +19,7 @@ for cmd in git pacman repo-add rsync sha256sum python runuser useradd; do
 done
 
 # Build dependencies are installed through pacman; no host filesystems are touched.
-pacman -Syu --needed --noconfirm archiso git rsync base-devel cmake ninja \
+pacman -S --needed --noconfirm archiso git rsync base-devel cmake ninja \
   qt6-base qt6-declarative qt6-wayland gtk3 labwc xorg-server xorg-xauth
 
 BUILD_USER="${SUDO_USER:-minelinux-builder}"
@@ -36,16 +36,16 @@ if [[ ! -d "$UPSTREAM_DIR/.git" ]]; then
 fi
 runuser -u "$BUILD_USER" -- git -C "$UPSTREAM_DIR" fetch --depth=1 origin "$UPSTREAM_REV"
 runuser -u "$BUILD_USER" -- git -C "$UPSTREAM_DIR" checkout --detach "$UPSTREAM_REV"
-actual="$(git -C "$UPSTREAM_DIR" rev-parse HEAD)"
+actual="$(runuser -u "$BUILD_USER" -- git -C "$UPSTREAM_DIR" rev-parse HEAD)"
 [[ "$actual" == "$UPSTREAM_REV" ]] || die "Archiso revision mismatch: $actual"
 
 # Pull the companion desktop source from its separately maintained branch.
-git -C "$ROOT" fetch origin desktop-qt6-qml
-git -C "$ROOT" cat-file -e origin/desktop-qt6-qml:desktop/PKGBUILD ||
+git -c safe.directory="$ROOT" -C "$ROOT" fetch origin desktop-qt6-qml
+git -c safe.directory="$ROOT" -C "$ROOT" cat-file -e origin/desktop-qt6-qml:desktop/PKGBUILD ||
   die "desktop-qt6-qml branch is not available from origin."
 rm -rf -- "$DESKTOP_DIR"
 mkdir -p "$DESKTOP_DIR"
-git -C "$ROOT" archive origin/desktop-qt6-qml desktop |
+git -c safe.directory="$ROOT" -C "$ROOT" archive origin/desktop-qt6-qml desktop |
   tar --strip-components=1 -x -C "$DESKTOP_DIR"
 chown -R "$BUILD_USER":"$BUILD_USER" "$DESKTOP_DIR"
 (
@@ -77,7 +77,7 @@ sort -u "$PROFILE_DIR/packages.x86_64" -o "$PROFILE_DIR/packages.x86_64"
 
 # A build-only local repository supplies the independently built shell package.
 # This repository is not added to the installed live system's pacman configuration.
-sed -i '/^\[core\]/i [minelinux-local]\nSigLevel = Optional TrustAll\nServer = file://'"${LOCAL_REPO}"'\n' \
+sed -i '/^\[core\]/i [minelinux-local]\nSigLevel = Optional\nServer = file://'"${LOCAL_REPO}"'\n' \
   "$PROFILE_DIR/pacman.conf"
 
 mkdir -p "$PROFILE_DIR/airootfs/etc/systemd/system" \
