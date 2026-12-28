@@ -1,6 +1,6 @@
 pkgname=minelinux-shell
 pkgver=0.1.0
-pkgrel=2
+pkgrel=3
 pkgdesc='MineLinux Qt 6/QML desktop shell for labwc'
 arch=('x86_64')
 url='https://github.com/MineLinux/Mine-Linux'
@@ -10,22 +10,16 @@ makedepends=('cmake' 'ninja')
 source=()
 sha256sums=()
 
-prepare() {
-    mkdir -p "$srcdir/source"
-    cp -a "$startdir/CMakeLists.txt" "$startdir/src" "$startdir/qml" \
-        "$startdir/session" "$startdir/assets" "$srcdir/source/"
-}
-
 build() {
-    cmake -S "$srcdir/source" -B "$srcdir/build" \
+    cmake -S "$startdir" -B "$srcdir/build" \
         -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr
     cmake --build "$srcdir/build"
 }
 
 package() {
     DESTDIR="$pkgdir" cmake --install "$srcdir/build"
-    install -Dm644 "$srcdir/source/session/minelinux.desktop" \
+    install -Dm644 "$startdir/session/minelinux.desktop" \
         "$pkgdir/usr/share/wayland-sessions/minelinux.desktop"
-    install -Dm755 "$srcdir/source/session/autostart" \
+    install -Dm755 "$startdir/session/autostart" \
         "$pkgdir/etc/xdg/labwc/autostart"
 }
