@@ -14,7 +14,7 @@
 ## CI history
 - First CI attempts failed before the ISO build because the initial checkout action could not fetch this SHA-256-object-format repository. Replaced checkout with authenticated GitHub source archives.
 - The next build reached Arch package preparation but failed in the desktop PKGBUILD: makepkg's default `$srcdir` overlapped the source tree, causing a self-copy error.
-- Corrected the desktop PKGBUILD on `desktop-qt6-qml` to build directly from `$startdir`, then moved CMake's build directory outside the source tree for clean packaging. Desktop CI now also runs `makepkg` as an unprivileged user. A fresh ISO build is required to verify the fix.
+- Corrected the desktop PKGBUILD on `desktop-qt6-qml` to build directly from `$startdir`, then moved CMake's build directory outside the source tree for clean packaging. The package compiled and was created successfully, but Arch also generated a separate debug package; the ISO script initially counted both and stopped before image creation. Updated package selection to exclude `minelinux-shell-debug-*`; a fresh ISO build is required to verify the fix.
 
 ## Not yet verified
 - No ISO build has completed successfully yet.
