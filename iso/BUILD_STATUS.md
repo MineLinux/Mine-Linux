@@ -18,7 +18,7 @@
 
 ## Not yet verified
 - A later CI run successfully resolved the local repository and selected `minelinux-shell`, but package installation stopped on three overlay conflicts: `/usr/lib/os-release` was owned by the base filesystem package, while the session and labwc autostart files were already owned by `minelinux-shell`.
-- Corrected the profile to use pacman's `NoExtract` for the OS identity override and removed the two duplicate shell-owned overlay files. The package now owns its session and autostart paths. A fresh ISO build is required to verify the corrected profile.
+- Removed the two duplicate shell-owned overlay files; the `minelinux-shell` package now owns its session and autostart paths. Pacman still rejected the pre-install `os-release` overlay despite `NoExtract`, so branding has been moved into Archiso's post-package `customize_airootfs.sh` hook, which edits `/usr/lib/os-release` after package installation while preserving image metadata. A fresh ISO build is required to verify the corrected profile.
 - No ISO build has completed successfully yet.
 - No UEFI/BIOS QEMU boot, SDDM login, live desktop launch, installer, or hardware tests have run.
 - Calamares installer and disk-operation safeguards remain unimplemented.
