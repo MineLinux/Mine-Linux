@@ -10,3 +10,11 @@ Append chronological entries. Record exact commands, environment, exit status, r
 - Build/test: no OS build was run; documentation-only change.
 - Result: GitHub recursive tree verification passed; all 17 expected Markdown/documentation/license paths exist. LICENSE length matches the previous repository's 35,129-byte file. No OS build was run.
 \n## 2026-12-28 — Desktop strategy and Archiso plan\n- Added the user's OS UI development guide as documentation/design/HOW_TO_DEVELOP_AN_OS_UI.md.\n- Added approved custom Qt 6/QML + Wayland + labwc desktop strategy; KDE libraries may be selectively reused, but Plasma is not the desktop.\n- Added an Archiso-source-based ISO build plan with careful user-facing MineLinux rebranding while preserving upstream attribution and technical provenance.\n- Clarified planning is a reference-only branch and is not intended to merge. No additional branch was created.\n- No Archiso build was started because the user requires ISO work on another branch and prohibits creating branches without permission.\n
+
+## 2026-12-28 — ISO branch implementation and CI
+- Added a reproducible Archiso build script using upstream revision `8e3ead17e1e5cfde503534d23be918b8787d3dd3` and the official `releng` profile.
+- Added MineLinux live identity, SDDM/labwc session setup, a live user, package overlay, and a local repository integration for the companion shell package.
+- Initial CI checkout failed because GitHub Actions checkout expected SHA-1 while this repository uses SHA-256 Git objects. Workflows now download authenticated branch archives through the GitHub API.
+- The next CI run failed because the ISO script checked for `git` before installing it. Reordered prerequisite installation.
+- The following CI run reached package build and exposed a PKGBUILD source-directory self-copy. Corrected the PKGBUILD on `desktop-qt6-qml`; a fresh ISO build is now triggered.
+- No successful ISO artifact or boot/install validation exists yet.
