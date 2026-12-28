@@ -18,3 +18,11 @@ Append chronological entries. Record exact commands, environment, exit status, r
 - The next CI run failed because the ISO script checked for `git` before installing it. Reordered prerequisite installation.
 - The following CI run reached package build and exposed a PKGBUILD source-directory self-copy. Corrected the PKGBUILD on `desktop-qt6-qml`; a fresh ISO build is now triggered.
 - No successful ISO artifact or boot/install validation exists yet.
+
+
+## 2026-12-28 — ISO package selection retry
+- Archiso build dependencies installed successfully in the isolated Arch container.
+- The pinned Archiso source revision was cloned and checked out successfully.
+- The companion `minelinux-shell` PKGBUILD compiled successfully, including the QML cache and executable link, and produced its main package.
+- The build then stopped because Arch also emitted a split debug package and the ISO script counted both packages as ambiguous.
+- Updated ISO package discovery to exclude `minelinux-shell-debug-*`. The next ISO workflow run will verify the local repository and image build.
