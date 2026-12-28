@@ -8,6 +8,10 @@ on:
       - ".github/workflows/desktop-ci.yml"
   workflow_dispatch:
 
+concurrency:
+  group: minelinux-desktop-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
