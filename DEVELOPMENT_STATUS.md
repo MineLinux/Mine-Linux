@@ -1,6 +1,6 @@
 # MineLinux Development Status
 
-**Date:** 2026-12-28 | **Branch:** planning
+**Date:** 2026-12-28 | **Branch:** planning (documentation/reference only; not intended for merge)
 
 ## Status definitions
 Approved = accepted requirement; Pending = not verified implemented; In progress = work started; Implemented = integrated code/config exists; Tested = named test passed with evidence; Blocked = concrete blocker recorded.
@@ -35,7 +35,7 @@ All features in PROJECT_BLUEPRINT.md are approved requirements. No implementatio
 | Accessibility/language | Pending | Keyboard/screen-reader/locale tests |
 | ISO qualification | Pending | Full release matrix |
 
-## Verified work
+## Branch policy\nThe planning branch is a documentation and planning reference. It is not intended to be merged into main. Do not merge it or create additional branches without explicit user authorization. Actual ISO implementation/build work must happen in a separate branch explicitly approved by the user.\n\n## Verified work
 This branch is establishing documentation and product requirements. No OS build or runtime test is claimed by this documentation change.
 
 ## Blockers
