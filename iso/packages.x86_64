@@ -1,4 +1,4 @@
-# MineLinux graphical live-session additions (Arch package names)
+# MineLinux graphical live-session additions
 labwc
 sddm
 qt6-base
@@ -6,6 +6,10 @@ qt6-declarative
 qt6-wayland
 qt6-svg
 qt6-tools
+gtk3
+firefox
+dolphin
+minelinux-shell
 networkmanager
 pipewire
 pipewire-alsa
@@ -13,6 +17,8 @@ pipewire-pulse
 wireplumber
 bluez
 bluez-utils
+xorg-server
+xorg-xauth
 xorg-xwayland
 foot
 xdg-utils
