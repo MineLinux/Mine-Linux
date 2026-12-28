@@ -14,13 +14,16 @@ WORK_DIR="$WORK_ROOT/work"
 
 die() { printf 'ERROR: %s\n' "$*" >&2; exit 1; }
 [[ $EUID -eq 0 ]] || die "Run with sudo on Arch Linux; this build installs build dependencies."
-for cmd in git pacman repo-add rsync sha256sum python runuser useradd; do
-  command -v "$cmd" >/dev/null 2>&1 || die "Required command missing: $cmd"
-done
+command -v pacman >/dev/null 2>&1 || die "pacman is required to prepare the Arch build environment."
 
-# Build dependencies are installed through pacman; no host filesystems are touched.
-pacman -S --needed --noconfirm archiso git rsync base-devel cmake ninja \
+# Install build dependencies before checking for commands supplied by those packages.
+# This script does not run a full host upgrade; CI performs that inside its disposable container.
+pacman -S --needed --noconfirm archiso git rsync base-devel cmake ninja python \
   qt6-base qt6-declarative qt6-wayland gtk3 labwc xorg-server xorg-xauth
+
+for cmd in git repo-add rsync sha256sum python runuser useradd makepkg; do
+  command -v "$cmd" >/dev/null 2>&1 || die "Required command missing after dependency installation: $cmd"
+done
 
 BUILD_USER="${SUDO_USER:-minelinux-builder}"
 if ! id "$BUILD_USER" >/dev/null 2>&1; then
