@@ -4,34 +4,66 @@ set -Eeuo pipefail
 ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd)"
 UPSTREAM_URL="https://github.com/archlinux/archiso.git"
 UPSTREAM_REV="8e3ead17e1e5cfde503534d23be918b8787d3dd3"
-WORK_ROOT="${MINELINUX_BUILD_ROOT:-$ROOT/.build}"
+WORK_ROOT="${MINELINUX_BUILD_ROOT:-/var/tmp/minelinux-iso-build}"
 UPSTREAM_DIR="$WORK_ROOT/archiso-upstream"
 PROFILE_DIR="$WORK_ROOT/profile"
+DESKTOP_DIR="$WORK_ROOT/desktop-source"
+LOCAL_REPO="$WORK_ROOT/localrepo"
 OUT_DIR="${MINELINUX_OUT_DIR:-$ROOT/out}"
 WORK_DIR="$WORK_ROOT/work"
 
 die() { printf 'ERROR: %s\n' "$*" >&2; exit 1; }
-for cmd in git mkarchiso rsync sha256sum; do
+[[ $EUID -eq 0 ]] || die "Run with sudo on Arch Linux; this build installs build dependencies."
+for cmd in git pacman repo-add rsync sha256sum python runuser useradd; do
   command -v "$cmd" >/dev/null 2>&1 || die "Required command missing: $cmd"
 done
-[[ $EUID -eq 0 ]] || die "Run with sudo on Arch Linux; mkarchiso requires root for this profile."
 
-mkdir -p "$WORK_ROOT" "$OUT_DIR"
-if [[ ! -d "$UPSTREAM_DIR/.git" ]]; then
-  git clone --filter=blob:none "$UPSTREAM_URL" "$UPSTREAM_DIR"
+# Build dependencies are installed through pacman; no host filesystems are touched.
+pacman -Syu --needed --noconfirm archiso git rsync base-devel cmake ninja \
+  qt6-base qt6-declarative qt6-wayland gtk3 labwc xorg-server xorg-xauth
+
+BUILD_USER="${SUDO_USER:-minelinux-builder}"
+if ! id "$BUILD_USER" >/dev/null 2>&1; then
+  useradd --create-home --shell /bin/bash "$BUILD_USER"
 fi
-git -C "$UPSTREAM_DIR" fetch --depth=1 origin "$UPSTREAM_REV"
-git -C "$UPSTREAM_DIR" checkout --detach "$UPSTREAM_REV"
+[[ "$BUILD_USER" != root ]] || die "Refusing to run makepkg as root."
+
+mkdir -p "$WORK_ROOT" "$OUT_DIR" "$LOCAL_REPO"
+chown -R "$BUILD_USER":"$BUILD_USER" "$WORK_ROOT"
+
+if [[ ! -d "$UPSTREAM_DIR/.git" ]]; then
+  runuser -u "$BUILD_USER" -- git clone --filter=blob:none "$UPSTREAM_URL" "$UPSTREAM_DIR"
+fi
+runuser -u "$BUILD_USER" -- git -C "$UPSTREAM_DIR" fetch --depth=1 origin "$UPSTREAM_REV"
+runuser -u "$BUILD_USER" -- git -C "$UPSTREAM_DIR" checkout --detach "$UPSTREAM_REV"
 actual="$(git -C "$UPSTREAM_DIR" rev-parse HEAD)"
 [[ "$actual" == "$UPSTREAM_REV" ]] || die "Archiso revision mismatch: $actual"
+
+# Pull the companion desktop source from its separately maintained branch.
+git -C "$ROOT" fetch origin desktop-qt6-qml
+git -C "$ROOT" cat-file -e origin/desktop-qt6-qml:desktop/PKGBUILD ||
+  die "desktop-qt6-qml branch is not available from origin."
+rm -rf -- "$DESKTOP_DIR"
+mkdir -p "$DESKTOP_DIR"
+git -C "$ROOT" archive origin/desktop-qt6-qml desktop |
+  tar --strip-components=1 -x -C "$DESKTOP_DIR"
+chown -R "$BUILD_USER":"$BUILD_USER" "$DESKTOP_DIR"
+(
+  cd "$DESKTOP_DIR"
+  runuser -u "$BUILD_USER" -- makepkg --nodeps --noconfirm --clean
+)
+mapfile -t desktop_packages < <(find "$DESKTOP_DIR" -maxdepth 1 -type f -name 'minelinux-shell-*.pkg.tar.*' ! -name '*.sig')
+(("${#desktop_packages[@]}" == 1)) || die "Expected exactly one minelinux-shell package; found ${#desktop_packages[@]}."
+cp "${desktop_packages[0]}" "$LOCAL_REPO/"
+repo-add "$LOCAL_REPO/minelinux-local.db.tar.gz" "$LOCAL_REPO/"*.pkg.tar.*
 
 rm -rf -- "$PROFILE_DIR"
 mkdir -p "$PROFILE_DIR"
 cp -a "$UPSTREAM_DIR/configs/releng/." "$PROFILE_DIR/"
 rsync -a "$ROOT/iso/profile-overlay/" "$PROFILE_DIR/"
 
-# Keep the upstream profile's boot support and package configuration.
-# Change only user-facing ISO metadata, not package names or technical identifiers.
+# Keep upstream boot layouts, package signing settings and technical identifiers.
+# Change only user-facing ISO metadata.
 sed -i \
   -e 's/^iso_name=.*/iso_name="minelinux"/' \
   -e 's|^iso_label=.*|iso_label="MINE_$(date --date="@${SOURCE_DATE_EPOCH:-$(date +%s)}" +%Y%m)"|' \
@@ -43,13 +75,19 @@ sed -i \
 cat "$ROOT/iso/packages.x86_64" >> "$PROFILE_DIR/packages.x86_64"
 sort -u "$PROFILE_DIR/packages.x86_64" -o "$PROFILE_DIR/packages.x86_64"
 
-# SDDM is enabled as the live graphical login manager; the live account is
-# created by systemd-sysusers before the display manager starts.
-mkdir -p "$PROFILE_DIR/airootfs/etc/systemd/system"
+# A build-only local repository supplies the independently built shell package.
+# This repository is not added to the installed live system's pacman configuration.
+sed -i '/^\[core\]/i [minelinux-local]\nSigLevel = Optional TrustAll\nServer = file://'"${LOCAL_REPO}"'\n' \
+  "$PROFILE_DIR/pacman.conf"
+
+mkdir -p "$PROFILE_DIR/airootfs/etc/systemd/system" \
+         "$PROFILE_DIR/airootfs/etc/xdg/labwc"
 ln -sfn /usr/lib/systemd/system/sddm.service \
   "$PROFILE_DIR/airootfs/etc/systemd/system/display-manager.service"
+chmod 0755 "$PROFILE_DIR/airootfs/etc/xdg/labwc/autostart"
 
-# Branding substitutions are deliberately limited to boot-menu display labels.
+# Limit visible branding substitutions to boot-menu labels; preserve upstream
+# source names, package names, legal notices and technical references.
 python - "$PROFILE_DIR" <<'PY'
 from pathlib import Path
 import sys
@@ -76,8 +114,8 @@ for directory in ("syslinux", "efiboot", "grub"):
             path.write_text(updated)
 PY
 
-printf 'Building MineLinux from Archiso %s\n' "$UPSTREAM_REV"
-mkarchiso -v -w "$WORK_DIR" -o "$OUT_DIR" "$PROFILE_DIR"
+printf 'Building MineLinux using Archiso source %s\n' "$UPSTREAM_REV"
+"$UPSTREAM_DIR/archiso/mkarchiso" -v -w "$WORK_DIR" -o "$OUT_DIR" "$PROFILE_DIR"
 (
   cd "$OUT_DIR"
   find . -maxdepth 1 -type f -name 'minelinux-*.iso' -print0 |
