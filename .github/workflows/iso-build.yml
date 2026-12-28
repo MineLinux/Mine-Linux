@@ -29,7 +29,8 @@ jobs:
             archlinux:base-devel \
             bash -euc '
               pacman -Syu --noconfirm
-              ./iso/scripts/build-iso.sh
+              bash -n iso/scripts/build-iso.sh
+              bash iso/scripts/build-iso.sh
             '
       - name: Upload ISO and checksum
         uses: actions/upload-artifact@v4
