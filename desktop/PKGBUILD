@@ -1,0 +1,21 @@
+pkgname=minelinux-shell
+pkgver=0.1.0
+pkgrel=1
+pkgdesc='MineLinux Qt 6/QML desktop shell for labwc'
+arch=('x86_64')
+url='https://github.com/MineLinux/Mine-Linux'
+license=('GPL-3.0-or-later')
+depends=('qt6-base' 'qt6-declarative' 'qt6-wayland' 'gtk3' 'labwc')
+makedepends=('cmake' 'ninja')
+source=("git+https://github.com/MineLinux/Mine-Linux.git#branch=desktop-qt6-qml")
+sha256sums=('SKIP')
+
+build() {
+    cmake -S "$srcdir/Mine-Linux/desktop" -B "$srcdir/build" \
+        -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr
+    cmake --build "$srcdir/build"
+}
+
+package() {
+    DESTDIR="$pkgdir" cmake --install "$srcdir/build"
+}
