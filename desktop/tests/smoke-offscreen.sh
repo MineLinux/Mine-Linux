@@ -6,7 +6,7 @@ LOG="$(mktemp)"
 trap 'rm -f "$LOG"' EXIT
 
 set +e
-QT_QPA_PLATFORM=offscreen timeout --signal=TERM 5s "$APP" >"$LOG" 2>&1
+QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software timeout --signal=TERM 5s "$APP" >"$LOG" 2>&1
 status=$?
 set -e
 
