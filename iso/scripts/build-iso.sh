@@ -32,7 +32,7 @@ fi
 [[ "$BUILD_USER" != root ]] || die "Refusing to run makepkg as root."
 
 mkdir -p "$WORK_ROOT" "$OUT_DIR" "$LOCAL_REPO"
-chown -R "$BUILD_USER":"$BUILD_USER" "$WORK_ROOT"
+chown -R "$BUILD_USER" "$WORK_ROOT"
 
 if [[ ! -d "$UPSTREAM_DIR/.git" ]]; then
   runuser -u "$BUILD_USER" -- git clone --filter=blob:none "$UPSTREAM_URL" "$UPSTREAM_DIR"
@@ -58,7 +58,7 @@ elif [[ -d "$ROOT/.git" ]]; then
 else
   die "Provide MINELINUX_DESKTOP_SOURCE or build from a Git checkout with desktop-qt6-qml fetched."
 fi
-chown -R "$BUILD_USER":"$BUILD_USER" "$DESKTOP_DIR"
+chown -R "$BUILD_USER" "$DESKTOP_DIR"
 (
   cd "$DESKTOP_DIR"
   runuser -u "$BUILD_USER" -- makepkg --nodeps --noconfirm --clean
