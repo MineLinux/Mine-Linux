@@ -1,0 +1,11 @@
+NAME="MineLinux"
+PRETTY_NAME="MineLinux"
+ID=minelinux
+ID_LIKE=arch
+BUILD_ID=rolling
+ANSI_COLOR="38;2;85;170;85"
+HOME_URL="https://github.com/MineLinux/Mine-Linux"
+DOCUMENTATION_URL="https://github.com/MineLinux/Mine-Linux"
+SUPPORT_URL="https://github.com/MineLinux/Mine-Linux/issues"
+BUG_REPORT_URL="https://github.com/MineLinux/Mine-Linux/issues"
+LOGO=minelinux
