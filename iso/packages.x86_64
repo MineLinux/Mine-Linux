@@ -1,0 +1,22 @@
+# MineLinux graphical live-session additions (Arch package names)
+labwc
+sddm
+qt6-base
+qt6-declarative
+qt6-wayland
+qt6-svg
+qt6-tools
+networkmanager
+pipewire
+pipewire-alsa
+pipewire-pulse
+wireplumber
+bluez
+bluez-utils
+xorg-xwayland
+foot
+xdg-utils
+xdg-user-dirs
+xdg-desktop-portal
+xdg-desktop-portal-wlr
+polkit
