@@ -1,0 +1,6 @@
+[Desktop Entry]
+Name=MineLinux
+Comment=MineLinux custom desktop environment
+Exec=labwc
+Type=Application
+DesktopNames=MineLinux
