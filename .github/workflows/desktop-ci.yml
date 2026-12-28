@@ -17,8 +17,19 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Check out desktop source
-        uses: actions/checkout@v4
+      - name: Download desktop branch archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          curl --retry 3 --retry-delay 2 -fsSL \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/$GITHUB_REPOSITORY/tarball/desktop-qt6-qml" \
+            -o "$RUNNER_TEMP/minelinux-desktop.tar.gz"
+          mkdir -p "$GITHUB_WORKSPACE"
+          tar -xzf "$RUNNER_TEMP/minelinux-desktop.tar.gz" \
+            --strip-components=1 -C "$GITHUB_WORKSPACE"
       - name: Compile and run source checks in Arch Linux
         shell: bash
         run: |
