@@ -6,8 +6,6 @@ on:
     paths:
       - "desktop/**"
       - ".github/workflows/desktop-ci.yml"
-  pull_request:
-    branches: [desktop-qt6-qml]
   workflow_dispatch:
 
 permissions:
