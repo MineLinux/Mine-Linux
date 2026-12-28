@@ -5,6 +5,9 @@
 ## Vision
 MineLinux is a complete, polished, secure, customizable, gaming-capable Arch Linux distribution for general users, developers and gamers. Minecraft inspires an original visual/interaction language; MineLinux remains a real Linux OS with normal Linux application and system compatibility.
 
+## Approved desktop development strategy
+Develop MineLinux Desktop as a custom Qt 6/QML desktop environment on Wayland and labwc. Reuse mature KDE libraries/technologies selectively where they improve stability or integration; do not use KDE Plasma as the desktop or create a Plasma fork. Windows/macOS usability patterns may inform workflows, while MineLinux retains its own Minecraft-inspired identity. See documentation/design/MINELINUX_DESKTOP_STRATEGY.md and documentation/design/HOW_TO_DEVELOP_AN_OS_UI.md.
+
 ## Approved foundation
 Arch Linux; systemd; pacman; Archiso; Wayland; labwc; Qt 6/QML; XWayland; SDDM; NetworkManager; PipeWire/WirePlumber; BlueZ; native Arch packages and Flatpak. Preserve these choices unless an evidenced technical reason and approved change justify replacement.
 
