@@ -15,15 +15,33 @@ jobs:
   build-iso:
     runs-on: ubuntu-latest
     steps:
-      - name: Check out ISO profile and branch references
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-          persist-credentials: true
+      - name: Download ISO and desktop branch archives
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          curl --retry 3 --retry-delay 2 -fsSL \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/$GITHUB_REPOSITORY/tarball/iso-archiso" \
+            -o "$RUNNER_TEMP/minelinux-iso.tar.gz"
+          mkdir -p "$GITHUB_WORKSPACE"
+          tar -xzf "$RUNNER_TEMP/minelinux-iso.tar.gz" \
+            --strip-components=1 -C "$GITHUB_WORKSPACE"
+
+          curl --retry 3 --retry-delay 2 -fsSL \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/$GITHUB_REPOSITORY/tarball/desktop-qt6-qml" \
+            -o "$RUNNER_TEMP/minelinux-desktop.tar.gz"
+          mkdir -p "$GITHUB_WORKSPACE/desktop-branch"
+          tar -xzf "$RUNNER_TEMP/minelinux-desktop.tar.gz" \
+            --strip-components=1 -C "$GITHUB_WORKSPACE/desktop-branch"
       - name: Build ISO in an isolated Arch Linux container
         shell: bash
         run: |
           docker run --privileged --rm \
+            -e MINELINUX_DESKTOP_SOURCE=/workspace/desktop-branch/desktop \
             -v "$GITHUB_WORKSPACE:/workspace" \
             -w /workspace \
             archlinux:base-devel \
