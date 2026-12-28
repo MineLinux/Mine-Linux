@@ -26,3 +26,12 @@ Append chronological entries. Record exact commands, environment, exit status, r
 - The companion `minelinux-shell` PKGBUILD compiled successfully, including the QML cache and executable link, and produced its main package.
 - The build then stopped because Arch also emitted a split debug package and the ISO script counted both packages as ambiguous.
 - Updated ISO package discovery to exclude `minelinux-shell-debug-*`. The next ISO workflow run will verify the local repository and image build.
+
+
+## 2026-12-28 — ISO package installation conflict fix
+- The desktop package compiled and entered the ISO's pacman transaction successfully.
+- Pacman then reported conflicts between the profile overlay and files owned by installed packages: `/usr/lib/os-release` and the shell package's session/autostart files.
+- Added a build-profile `NoExtract = usr/lib/os-release` rule so the MineLinux identity file remains in the image without a package file conflict.
+- Removed duplicate overlay copies of the Wayland session and labwc autostart; those paths are now supplied by the `minelinux-shell` package itself.
+- Removed the pre-package chmod operation for the package-owned autostart file.
+- A fresh ISO workflow run is needed to validate pacman installation and complete mkarchiso.
