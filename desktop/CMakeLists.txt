@@ -30,6 +30,4 @@ target_link_libraries(minelinux-shell PRIVATE
 )
 
 install(TARGETS minelinux-shell RUNTIME DESTINATION bin)
-install(FILES session/minelinux.desktop DESTINATION share/wayland-sessions)
-install(FILES session/autostart DESTINATION etc/xdg/labwc RENAME autostart)
 install(FILES assets/README.md DESTINATION share/minelinux/assets)
