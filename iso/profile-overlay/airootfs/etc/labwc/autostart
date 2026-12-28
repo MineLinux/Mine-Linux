@@ -1,4 +1,0 @@
-#!/bin/sh
-# Start the MineLinux shell as a normal Wayland client inside labwc.
-# labwc remains responsible for compositor/window management.
-exec /usr/bin/minelinux-shell &
