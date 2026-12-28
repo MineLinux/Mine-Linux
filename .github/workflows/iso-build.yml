@@ -8,6 +8,10 @@ on:
       - ".github/workflows/iso-build.yml"
   workflow_dispatch:
 
+concurrency:
+  group: minelinux-iso-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
