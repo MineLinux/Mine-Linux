@@ -7,6 +7,7 @@ set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTORCC ON)
 
 find_package(Qt6 6.5 REQUIRED COMPONENTS Core Gui Qml Quick QuickControls2)
+qt_policy(SET QTP0001 NEW)
 
 qt_add_executable(minelinux-shell
     src/main.cpp
@@ -18,7 +19,7 @@ qt_add_qml_module(minelinux-shell
     URI MineLinux.Shell
     VERSION 1.0
     QML_FILES
-        qml/Main.qml
+        Main.qml
 )
 
 target_link_libraries(minelinux-shell PRIVATE
