@@ -40,6 +40,7 @@ jobs:
               cmake -S desktop -B build/desktop -G Ninja -DCMAKE_BUILD_TYPE=Release
               cmake --build build/desktop --parallel 2
               bash desktop/tests/check-source.sh
+              bash desktop/tests/smoke-offscreen.sh build/desktop/minelinux-shell
               useradd --create-home builder
               cp -a desktop /tmp/minelinux-desktop-package
               chown -R builder:builder /tmp/minelinux-desktop-package
