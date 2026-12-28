@@ -1,0 +1,42 @@
+name: MineLinux ISO build
+
+on:
+  push:
+    branches: [iso-archiso]
+    paths:
+      - "iso/**"
+      - ".github/workflows/iso-build.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-iso:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out ISO profile and branch references
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: true
+      - name: Build ISO in an isolated Arch Linux container
+        shell: bash
+        run: |
+          docker run --privileged --rm \
+            -v "$GITHUB_WORKSPACE:/workspace" \
+            -w /workspace \
+            archlinux:base-devel \
+            bash -euc '
+              pacman -Syu --noconfirm
+              ./iso/scripts/build-iso.sh
+            '
+      - name: Upload ISO and checksum
+        uses: actions/upload-artifact@v4
+        with:
+          name: minelinux-iso
+          path: |
+            out/*.iso
+            out/*.iso.sha256
+          if-no-files-found: error
+          retention-days: 14
