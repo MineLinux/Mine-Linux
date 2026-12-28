@@ -10,6 +10,9 @@
 7. Apps: Mine Settings, Explorer, Software, Terminal, Monitor and first-party suite.
 8. Optional online services: Mine Account, Ender Chest, community, social and marketplace.
 
+## Custom desktop strategy
+MineLinux Desktop is developed as an independent Qt 6/QML desktop environment on Wayland/labwc. KDE technologies may be reused selectively; KDE Plasma is not the desktop shell. Follow the staged research, design, prototype, implementation and testing process in the desktop strategy documents.
+
 ## Fixed technology choices
 | Concern | Component |
 |---|---|
