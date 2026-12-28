@@ -35,3 +35,10 @@ Append chronological entries. Record exact commands, environment, exit status, r
 - Removed duplicate overlay copies of the Wayland session and labwc autostart; those paths are now supplied by the `minelinux-shell` package itself.
 - Removed the pre-package chmod operation for the package-owned autostart file.
 - A fresh ISO workflow run is needed to validate pacman installation and complete mkarchiso.
+
+
+## 2026-12-28 — Move OS branding after package installation
+- The package-owned session/autostart overlays were removed, but pacman still rejected the pre-install `/usr/lib/os-release` overlay even with `NoExtract` configured.
+- Inspected the pinned Archiso source: its `_make_customize_airootfs` phase runs `root/customize_airootfs.sh` after pacstrap has installed packages (the upstream hook is marked deprecated but remains supported in this revision).
+- Moved MineLinux `os-release` branding into that post-package hook. It edits only NAME, PRETTY_NAME, ID and ID_LIKE, preserving Archiso IMAGE_ID and IMAGE_VERSION metadata.
+- Removed the conflicting pre-pacman `usr/lib/os-release` overlay and the NoExtract workaround. A fresh ISO build must verify the hook and complete the image build.
