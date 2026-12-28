@@ -17,6 +17,8 @@
 - Corrected the desktop PKGBUILD on `desktop-qt6-qml` to build directly from `$startdir`, then moved CMake's build directory outside the source tree for clean packaging. The package compiled and was created successfully, but Arch also generated a separate debug package; the ISO script initially counted both and stopped before image creation. Updated package selection to exclude `minelinux-shell-debug-*`; a fresh ISO build is required to verify the fix.
 
 ## Not yet verified
+- A later CI run successfully resolved the local repository and selected `minelinux-shell`, but package installation stopped on three overlay conflicts: `/usr/lib/os-release` was owned by the base filesystem package, while the session and labwc autostart files were already owned by `minelinux-shell`.
+- Corrected the profile to use pacman's `NoExtract` for the OS identity override and removed the two duplicate shell-owned overlay files. The package now owns its session and autostart paths. A fresh ISO build is required to verify the corrected profile.
 - No ISO build has completed successfully yet.
 - No UEFI/BIOS QEMU boot, SDDM login, live desktop launch, installer, or hardware tests have run.
 - Calamares installer and disk-operation safeguards remain unimplemented.
