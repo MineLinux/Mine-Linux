@@ -18,3 +18,12 @@ Append chronological entries. Record exact commands, environment, exit status, r
 - Qt emitted non-fatal QTP0001/QTP0004 policy warnings.
 - ISO integration identified and fixed a PKGBUILD source-directory overlap; package integration awaits a successful ISO build.
 - No live Wayland/labwc session test has been performed. Authentic Minecraft texture assets are still not included pending verified redistribution rights.
+
+
+## 2026-12-28 — QML runtime smoke and package build passed
+- GitHub Actions run `52319228877` passed in Arch Linux.
+- CMake configured cleanly; all 23 Ninja build steps completed.
+- Static source checks passed.
+- The executable started and remained alive for the five-second Qt offscreen/software-renderer smoke test.
+- `makepkg` successfully produced `minelinux-shell` and its automatically generated debug package as an unprivileged user.
+- This validates compilation, QML module loading in offscreen mode, and package creation; it does not yet validate a real labwc/Wayland session or visual behavior.
