@@ -1,18 +1,25 @@
 # ISO branch status
 
 ## Implemented in source
-- Reproducible profile bootstrap from official Archiso `releng` at a recorded upstream revision.
-- MineLinux ISO metadata and limited boot-menu label branding.
-- Live-session package list for labwc, SDDM, Qt 6/QML and core system services.
-- MineLinux live OS identity and temporary live-user configuration.
-- SDDM session entry for labwc and shell autostart.
-- Build script checksum generation.
+- Reproducible Archiso source checkout pinned to a recorded upstream revision.
+- Copies the official `releng` profile intact before applying MineLinux overlays.
+- MineLinux ISO metadata and narrowly scoped boot-menu label branding.
+- Build-only local pacman repository for the companion desktop package.
+- Companion desktop source fetched from the separate `desktop-qt6-qml` branch and built as an Arch package.
+- Live package set includes labwc, SDDM, Qt 6/QML, the MineLinux shell, NetworkManager, PipeWire and Bluetooth.
+- Live user, OS identity, SDDM autologin and labwc session configuration.
+- ISO SHA-256 sidecar generation.
+- GitHub Actions ISO build in an isolated Arch Linux container, using authenticated source archives to support this repository's SHA-256 Git object format.
+
+## CI history
+- First CI attempts failed before the ISO build because the initial checkout action could not fetch this SHA-256-object-format repository. Replaced checkout with authenticated GitHub source archives.
+- The next build reached Arch package preparation but failed in the desktop PKGBUILD: makepkg's default `$srcdir` overlapped the source tree, causing a self-copy error.
+- Corrected the desktop PKGBUILD on `desktop-qt6-qml` to build directly from `$startdir` without copying into `$srcdir`. A fresh ISO build is required to verify the fix.
 
 ## Not yet verified
-- No ISO has been built in this execution environment: it has no checked-out repository, Arch Linux build host, root package-management access, or QEMU test environment.
-- The desktop package must be built and made available to the ISO build before the live session can start successfully.
-- SDDM autologin, live user provisioning, boot labels, and service presets require an actual Archiso build and boot test.
-- Calamares installer and all disk-operation safeguards remain unimplemented.
+- No ISO build has completed successfully yet.
+- No UEFI/BIOS QEMU boot, SDDM login, live desktop launch, installer, or hardware tests have run.
+- Calamares installer and disk-operation safeguards remain unimplemented.
 
 ## Release gate
-Do not publish or call this ISO complete until it boots in UEFI and BIOS where supported, launches the graphical session, and passes the disposable-disk install/reboot/network/audio/graphics/update/recovery test matrix.
+Do not publish or call this ISO complete until it builds, boots in UEFI, launches the graphical session, and passes disposable-disk install/reboot/network/audio/graphics/update/recovery tests.
