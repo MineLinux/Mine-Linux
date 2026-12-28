@@ -40,13 +40,21 @@ actual="$(runuser -u "$BUILD_USER" -- git -C "$UPSTREAM_DIR" rev-parse HEAD)"
 [[ "$actual" == "$UPSTREAM_REV" ]] || die "Archiso revision mismatch: $actual"
 
 # Pull the companion desktop source from its separately maintained branch.
-git -c safe.directory="$ROOT" -C "$ROOT" fetch origin desktop-qt6-qml
-git -c safe.directory="$ROOT" -C "$ROOT" cat-file -e origin/desktop-qt6-qml:desktop/PKGBUILD ||
-  die "desktop-qt6-qml branch is not available from origin."
+# CI supplies an authenticated branch archive; local builds may use a fetched ref.
 rm -rf -- "$DESKTOP_DIR"
 mkdir -p "$DESKTOP_DIR"
-git -c safe.directory="$ROOT" -C "$ROOT" archive origin/desktop-qt6-qml desktop |
-  tar --strip-components=1 -x -C "$DESKTOP_DIR"
+if [[ -n "${MINELINUX_DESKTOP_SOURCE:-}" ]]; then
+  [[ -d "$MINELINUX_DESKTOP_SOURCE" ]] || die "MINELINUX_DESKTOP_SOURCE is not a directory."
+  cp -a "$MINELINUX_DESKTOP_SOURCE/." "$DESKTOP_DIR/"
+elif [[ -d "$ROOT/.git" ]]; then
+  git -c safe.directory="$ROOT" -C "$ROOT" fetch origin desktop-qt6-qml
+  git -c safe.directory="$ROOT" -C "$ROOT" cat-file -e origin/desktop-qt6-qml:desktop/PKGBUILD ||
+    die "desktop-qt6-qml branch is not available from origin."
+  git -c safe.directory="$ROOT" -C "$ROOT" archive origin/desktop-qt6-qml desktop |
+    tar --strip-components=1 -x -C "$DESKTOP_DIR"
+else
+  die "Provide MINELINUX_DESKTOP_SOURCE or build from a Git checkout with desktop-qt6-qml fetched."
+fi
 chown -R "$BUILD_USER":"$BUILD_USER" "$DESKTOP_DIR"
 (
   cd "$DESKTOP_DIR"
