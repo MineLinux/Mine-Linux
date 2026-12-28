@@ -86,10 +86,6 @@ sed -i \
 cat "$ROOT/iso/packages.x86_64" >> "$PROFILE_DIR/packages.x86_64"
 sort -u "$PROFILE_DIR/packages.x86_64" -o "$PROFILE_DIR/packages.x86_64"
 
-# Keep the MineLinux OS identity overlay while pacman records the owning
-# filesystem package; this setting is also retained in the live pacman.conf.
-sed -i '/^Architecture = auto$/a NoExtract = usr/lib/os-release' "$PROFILE_DIR/pacman.conf"
-
 # A build-only local repository supplies the independently built shell package.
 # This repository is not added to the installed live system's pacman configuration.
 sed -i '/^\[core\]/i [minelinux-local]\nSigLevel = Optional\nServer = file://'"${LOCAL_REPO}"'\n' \
