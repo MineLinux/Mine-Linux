@@ -7,20 +7,15 @@
 - labwc session definition and shell autostart.
 - Optional asset locations for the authentic Java hotbar texture and panorama.
 - Arch PKGBUILD and static source-check script.
-- GitHub Actions compilation and source-check workflow using an authenticated source archive.
+- GitHub Actions compilation, offscreen runtime smoke test, static checks and package build.
 
 ## Verified tests
-- GitHub Actions run `52317704849` completed successfully on 2026-12-28.
-- CMake configured successfully in Arch Linux.
-- Qt 6/QML sources were processed by qmlimportscanner and qmlcachegen.
-- All 23 Ninja build steps completed, including final executable link.
+- GitHub Actions run `52319228877` completed successfully on 2026-12-28.
+- CMake configured and all 23 Ninja build steps completed, including QML compilation and executable linking.
 - `desktop/tests/check-source.sh` passed.
-- CMake emitted non-fatal Qt policy warnings for QTP0001 and QTP0004; these remain cleanup items.
-
-## Package integration fix
-- The first ISO integration run exposed a PKGBUILD source-directory overlap during `prepare()`.
-- PKGBUILD was corrected to build directly from `$startdir`, avoiding the overlapping copy.
-- The corrected package has not yet been verified by a completed ISO build.
+- `desktop/tests/smoke-offscreen.sh` passed: the Qt/QML shell loaded and remained alive for five seconds using Qt's offscreen/software renderer.
+- Arch `makepkg` completed successfully as an unprivileged user and produced the `minelinux-shell` package plus its generated debug package.
+- Qt QML entry point is registered at the module root and loaded through `QQmlApplicationEngine::loadFromModule`.
 
 ## Not yet verified
 - No live Wayland/labwc session has been launched or visually tested.
