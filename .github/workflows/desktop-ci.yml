@@ -40,4 +40,10 @@ jobs:
               cmake -S desktop -B build/desktop -G Ninja -DCMAKE_BUILD_TYPE=Release
               cmake --build build/desktop --parallel 2
               bash desktop/tests/check-source.sh
+              useradd --create-home builder
+              cp -a desktop /tmp/minelinux-desktop-package
+              chown -R builder:builder /tmp/minelinux-desktop-package
+              cd /tmp/minelinux-desktop-package
+              runuser -u builder -- makepkg --nodeps --noconfirm --clean
+              test -n "$(find . -maxdepth 1 -type f -name "minelinux-shell-*.pkg.tar.*" -print -quit)"
             '
