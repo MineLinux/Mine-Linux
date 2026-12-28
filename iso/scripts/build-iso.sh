@@ -63,7 +63,7 @@ chown -R "$BUILD_USER" "$DESKTOP_DIR"
   cd "$DESKTOP_DIR"
   runuser -u "$BUILD_USER" -- makepkg --nodeps --noconfirm --clean
 )
-mapfile -t desktop_packages < <(find "$DESKTOP_DIR" -maxdepth 1 -type f -name 'minelinux-shell-*.pkg.tar.*' ! -name '*.sig')
+mapfile -t desktop_packages < <(find "$DESKTOP_DIR" -maxdepth 1 -type f -name 'minelinux-shell-*.pkg.tar.*' ! -name 'minelinux-shell-debug-*' ! -name '*.sig')
 (("${#desktop_packages[@]}" == 1)) || die "Expected exactly one minelinux-shell package; found ${#desktop_packages[@]}."
 cp "${desktop_packages[0]}" "$LOCAL_REPO/"
 repo-add "$LOCAL_REPO/minelinux-local.db.tar.gz" "$LOCAL_REPO/"*.pkg.tar.*
