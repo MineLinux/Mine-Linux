@@ -10,7 +10,7 @@ Approved = accepted requirement; Pending = not verified implemented; In progress
 - [x] Confirmed planning branch based on main.
 - [x] Inspected planning branch root; it contained only initial README before this documentation work.
 - [x] Previous repository README declares GPL-3.0-or-later; previous LICENSE contains GNU GPL v3 text.
-- [ ] Verify documentation links and Markdown rendering.
+- [x] Verify expected documentation paths exist in the planning branch recursive Git tree.\n- [ ] Run a Markdown link checker/rendering CI when repository CI is established.
 - [ ] Establish source/build tree and CI.
 - [ ] Review/port implementation only after inspecting source, history and licenses.
 
