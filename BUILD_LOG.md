@@ -10,3 +10,11 @@ Append chronological entries. Record exact commands, environment, exit status, r
 - Build/test: no OS build was run; documentation-only change.
 - Result: GitHub recursive tree verification passed; all 17 expected Markdown/documentation/license paths exist. LICENSE length matches the previous repository's 35,129-byte file. No OS build was run.
 \n## 2026-12-28 — Desktop strategy and Archiso plan\n- Added the user's OS UI development guide as documentation/design/HOW_TO_DEVELOP_AN_OS_UI.md.\n- Added approved custom Qt 6/QML + Wayland + labwc desktop strategy; KDE libraries may be selectively reused, but Plasma is not the desktop.\n- Added an Archiso-source-based ISO build plan with careful user-facing MineLinux rebranding while preserving upstream attribution and technical provenance.\n- Clarified planning is a reference-only branch and is not intended to merge. No additional branch was created.\n- No Archiso build was started because the user requires ISO work on another branch and prohibits creating branches without permission.\n
+
+## 2026-12-28 — Custom desktop first build
+- Added the first Qt 6/QML desktop shell client for labwc, including a full-screen surface, bottom nine-slot launcher bar, hover labels, basic app launcher/search, and validated `gtk-launch` calls.
+- Added an Arch PKGBUILD and CI workflow using authenticated branch archives to avoid Git SHA-256 checkout incompatibility.
+- GitHub Actions run `52317704849` passed: CMake configure, all 23 Ninja build steps, executable link, and static source checks.
+- Qt emitted non-fatal QTP0001/QTP0004 policy warnings.
+- ISO integration identified and fixed a PKGBUILD source-directory overlap; package integration awaits a successful ISO build.
+- No live Wayland/labwc session test has been performed. Authentic Minecraft texture assets are still not included pending verified redistribution rights.
