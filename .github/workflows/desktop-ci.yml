@@ -1,0 +1,34 @@
+name: MineLinux desktop CI
+
+on:
+  push:
+    branches: [desktop-qt6-qml]
+    paths:
+      - "desktop/**"
+      - ".github/workflows/desktop-ci.yml"
+  pull_request:
+    branches: [desktop-qt6-qml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out desktop source
+        uses: actions/checkout@v4
+      - name: Compile and run source checks in Arch Linux
+        shell: bash
+        run: |
+          docker run --rm \
+            -v "$GITHUB_WORKSPACE:/workspace" \
+            -w /workspace \
+            archlinux:base-devel \
+            bash -euc '
+              pacman -Syu --noconfirm cmake ninja qt6-base qt6-declarative qt6-wayland gtk3
+              cmake -S desktop -B build/desktop -G Ninja -DCMAKE_BUILD_TYPE=Release
+              cmake --build build/desktop --parallel 2
+              bash desktop/tests/check-source.sh
+            '
