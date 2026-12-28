@@ -91,10 +91,14 @@ sort -u "$PROFILE_DIR/packages.x86_64" -o "$PROFILE_DIR/packages.x86_64"
 sed -i '/^\[core\]/i [minelinux-local]\nSigLevel = Optional\nServer = file://'"${LOCAL_REPO}"'\n' \
   "$PROFILE_DIR/pacman.conf"
 
-mkdir -p "$PROFILE_DIR/airootfs/etc/systemd/system" \
+mkdir -p "$PROFILE_DIR/airootfs/etc/systemd/system/multi-user.target.wants" \
          "$PROFILE_DIR/airootfs/etc/xdg/labwc"
 ln -sfn /usr/lib/systemd/system/sddm.service \
   "$PROFILE_DIR/airootfs/etc/systemd/system/display-manager.service"
+ln -sfn /usr/lib/systemd/system/NetworkManager.service \
+  "$PROFILE_DIR/airootfs/etc/systemd/system/multi-user.target.wants/NetworkManager.service"
+ln -sfn /usr/lib/systemd/system/bluetooth.service \
+  "$PROFILE_DIR/airootfs/etc/systemd/system/multi-user.target.wants/bluetooth.service"
 chmod 0755 "$PROFILE_DIR/airootfs/etc/xdg/labwc/autostart"
 
 # Limit visible branding substitutions to boot-menu labels; preserve upstream
