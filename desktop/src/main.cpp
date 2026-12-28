@@ -3,7 +3,6 @@
 #include <QGuiApplication>
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
-#include <QUrl>
 
 int main(int argc, char *argv[])
 {
@@ -14,7 +13,7 @@ int main(int argc, char *argv[])
     QQmlApplicationEngine engine;
     ShellBridge bridge;
     engine.rootContext()->setContextProperty(QStringLiteral("shellBridge"), &bridge);
-    engine.load(QUrl(QStringLiteral("qrc:/qt/qml/MineLinux/Shell/qml/Main.qml")));
+    engine.loadFromModule(QStringLiteral("MineLinux.Shell"), QStringLiteral("Main"));
 
     if (engine.rootObjects().isEmpty())
         return 1;
