@@ -161,7 +161,7 @@ jobs:
       - name: Verify checksum and test BIOS boot
         run: |
           set -euo pipefail
-          sha256sum -c out/*.sha256
+          (cd out && sha256sum -c *.sha256)
           bash iso/qemu-smoke.sh "$(find out -maxdepth 1 -name '*.iso' -print -quit)" bios
       - name: Upload BIOS diagnostics
         if: always()
