@@ -42,13 +42,13 @@ jobs:
             -w /workspace \
             archlinux:base-devel \
             bash -euc '
-              pacman -Syu --noconfirm cmake ninja qt6-base qt6-declarative qt6-wayland qt6-tools gtk3 labwc sddm xorg-server-xvfb
+              pacman -Syu --noconfirm cmake ninja qt6-base qt6-declarative qt6-wayland gtk3 labwc sddm xorg-server-xvfb
               cmake -S desktop -B build/desktop -G Ninja -DCMAKE_BUILD_TYPE=Release
               cmake --build build/desktop --parallel 2
               bash desktop/tests/service-integration-smoke.sh build/desktop/minelinux-service-bridge-test
               bash desktop/tests/live-labwc-smoke.sh build/desktop/minelinux-shell
               bash desktop/tests/check-source.sh
-              qmllint desktop/sddm-theme/Main.qml
+              /usr/lib/qt6/bin/qmllint desktop/sddm-theme/Main.qml
               bash desktop/tests/sddm-greeter-smoke.sh desktop/sddm-theme
               bash desktop/tests/smoke-offscreen.sh build/desktop/minelinux-shell
               useradd --create-home builder
