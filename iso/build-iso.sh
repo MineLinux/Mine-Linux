@@ -8,6 +8,7 @@ fi
 
 ROOT="${ROOT:-/workspace}"
 ARCHISO_COMMIT="8e3ead17e1e5cfde503534d23be918b8787d3dd3"
+ARCHISO_PACKAGE_VERSION="92-1"
 SNAPSHOT_DATE="$(date -u -d "@$SOURCE_DATE_EPOCH" +%Y/%m/%d)"
 UPSTREAM_ARCHIVE="$ROOT/archiso-upstream.tar.gz"
 UPSTREAM_DIR="$ROOT/archiso-upstream"
@@ -24,6 +25,11 @@ curl --retry 4 --retry-delay 3 --fail --location --silent --show-error \
     --output "$UPSTREAM_ARCHIVE"
 tar -xzf "$UPSTREAM_ARCHIVE" --strip-components=1 -C "$UPSTREAM_DIR"
 test -f "$UPSTREAM_DIR/configs/releng/profiledef.sh"
+ACTUAL_ARCHISO_VERSION="$(pacman -Q archiso | awk '{print $2}')"
+[[ "$ACTUAL_ARCHISO_VERSION" == "$ARCHISO_PACKAGE_VERSION" ]] || {
+    echo "Expected archiso $ARCHISO_PACKAGE_VERSION, found $ACTUAL_ARCHISO_VERSION" >&2
+    exit 1
+}
 cp -a "$UPSTREAM_DIR/configs/releng" "$PROFILE"
 
 # Keep the upstream releng boot/initramfs/live-media machinery; change only
