@@ -326,3 +326,13 @@ Append chronological entries. Record exact commands, environment, exit status, r
 
 - Workflow #52520769869 then exposed leftover duplicate fragments in the ISO script tail (Bash syntax error at line 261). Replaced the complete tail from AIROOTFS validation through final checksum/installer checks, rather than patching individual fragments. The new block also verifies that the final standard mirrorlist file exists and is non-empty.
 - Workflow #52521291542 has started against the clean tail and mirrorlist check; it is currently in progress.
+
+
+## 2026-12-29 — ISO repository configuration rework
+
+- Run #52521291542 failed at Bash parsing (line 245) because earlier edits had left duplicated fragments in the validation tail. The immediate syntax error was corrected by replacing the complete tail, not layering further partial edits.
+- Review then found a more important correctness defect: the previous script changed the staged live rootfs pacman.conf after mkarchiso had already created the ISO. That could make checks pass without changing the actual ISO. The build now generates the runtime pacman.conf in the Archiso airootfs overlay BEFORE mkarchiso runs, and post-build logic only validates the result.
+- Build-time package downloads remain pinned to Arch Linux Archive snapshot 2026/12/27. Runtime core, extra and multilib use /etc/pacman.d/mirrorlist. Added pacman-mirrorlist to the live package manifest.
+- Added validation that all three runtime repository sections include the mirrorlist, that build snapshot/local repository URLs are absent, and that the generated live config matches the approved overlay.
+- Confirmed the Mine Update script at desktop/scripts/mine-update: it checks core/extra/multilib, uses pkexec for privileged operations, pacman signature checks and transaction confirmation, a separate flock lock, respects /var/lib/pacman/db.lck, and logs to /var/log/mine-update.log. Desktop CI run #52520533453 passed package build/install and the packaged mine-update --help check.
+- The reworked ISO workflow has not yet completed. No ISO is declared complete until its checksum, BIOS/UEFI QEMU boot and Mine Welcome checks pass.
