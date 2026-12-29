@@ -2,11 +2,12 @@
 set -Eeuo pipefail
 ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 
-for source in CMakeLists.txt src/main.cpp src/ShellBridge.cpp src/ShellBridge.h Main.qml MineWelcome.qml MineSettings.qml MineMonitor.qml MineNotes.qml session/autostart session/minelinux.desktop; do
+for source in CMakeLists.txt src/main.cpp src/ShellBridge.cpp src/ShellBridge.h Main.qml MineWelcome.qml MineSettings.qml MineMonitor.qml MineNotes.qml session/autostart session/minelinux.desktop tests/check-autostart.sh; do
     test -s "$ROOT/$source"
 done
 
 sh -n "$ROOT/session/autostart"
+bash "$ROOT/tests/check-autostart.sh"
 
 grep -q 'visibility: Window.FullScreen' "$ROOT/Main.qml"
 grep -q 'ToolTip.text: modelData.label' "$ROOT/Main.qml"
