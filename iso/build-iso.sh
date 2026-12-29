@@ -32,6 +32,20 @@ ACTUAL_ARCHISO_VERSION="$(pacman -Q archiso | awk '{print $2}')"
 }
 cp -a "$UPSTREAM_DIR/configs/releng" "$PROFILE"
 
+# Rebrand the upstream live-media boot entries. Archiso's stock "install
+# medium" wording describes its installer-focused ISO and must not appear in
+# MineLinux's pre-installer live image.
+sed -i \
+    -e 's/Arch Linux install medium/MineLinux Live Environment/g' \
+    -e 's/It allows you to install Arch Linux or perform system maintenance./Start the MineLinux live environment or perform system maintenance./g' \
+    -e 's/It allows you to install Arch Linux or perform system maintenance with speech feedback./Start the MineLinux live environment or perform system maintenance with speech feedback./g' \
+    "$PROFILE"/syslinux/*.cfg
+for entry in "$PROFILE"/efiboot/loader/entries/*.conf; do
+    [[ -f "$entry" ]] || continue
+    sed -i 's/Arch Linux install medium/MineLinux Live Environment/g' "$entry"
+done
+
+
 # Keep the upstream releng boot/initramfs/live-media machinery; change only
 # product identity and the explicitly documented package/overlay additions.
 sed -i \
@@ -268,12 +282,13 @@ if grep -Eq "^[[:space:]]*(archinstall|calamares)[[:space:]]*$" "$PROFILE/packag
     grep -En "^[[:space:]]*(archinstall|calamares)[[:space:]]*$" "$PROFILE/packages.x86_64" >&2
     exit 1
 fi
-if grep -RniE "^[[:space:]]*(menu[[:space:]]+label|label|title)[[:space:]].*([Ii]nstall[[:space:]]+MineLinux|[Cc]alamares)" "$PROFILE/syslinux" "$PROFILE/efiboot"; then
-    echo "Installer boot-menu entry unexpectedly present." >&2
+# Inspect only actual boot-menu directive lines, not explanatory help text.
+if grep -RniE "^[[:space:]]*(MENU[[:space:]]+LABEL|title)[[:space:]].*(install|calamares)" "$PROFILE/syslinux" "$PROFILE/efiboot"; then
+    echo "Installer-related boot-menu entry unexpectedly present." >&2
     exit 1
 fi
-if grep -Rni "install MineLinux" "$PROFILE/syslinux" "$PROFILE/efiboot"; then
-    echo "The pre-installer boot menu still advertises an unavailable installer." >&2
+if grep -RniE "^[[:space:]]*(MENU[[:space:]]+LABEL|title)[[:space:]].*MineLinux Live Environment" "$PROFILE/syslinux" "$PROFILE/efiboot" | grep -qi "install"; then
+    echo "MineLinux live boot entry is incorrectly labelled as an installer." >&2
     exit 1
 fi
 
