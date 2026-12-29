@@ -12,25 +12,31 @@ Rectangle {
     property string activeCategory: "Appearance"
     property string wallpaperMode: "Panorama (when installed)"
     property bool showDate: true
+    property var bridge
     signal closeRequested()
     signal wallpaperModeSelected(string mode)
     signal showDateSelected(bool enabled)
 
     readonly property var categories: [
-        { name: "Appearance", glyph: "▧", note: "Wallpaper and visual preferences" },
-        { name: "Desktop", glyph: "▦", note: "Launcher, hotbar and workspace preferences" },
-        { name: "Display", glyph: "▣", note: "Monitor configuration integration pending" },
-        { name: "Audio", glyph: "♫", note: "PipeWire controls integration pending" },
-        { name: "Network", glyph: "◉", note: "NetworkManager controls integration pending" },
-        { name: "Bluetooth", glyph: "ᛒ", note: "BlueZ controls integration pending" },
-        { name: "Power", glyph: "ϟ", note: "Power profile integration pending" },
-        { name: "Users", glyph: "♙", note: "Local account management integration pending" },
-        { name: "Language", glyph: "文", note: "System locale integration pending" },
-        { name: "Accessibility", glyph: "◐", note: "Assistive technology integration pending" },
-        { name: "Security", glyph: "⬡", note: "Security status integration pending" },
-        { name: "Maintenance", glyph: "↻", note: "Updates, backup and recovery tools" },
-        { name: "Account & Cloud", glyph: "◇", note: "Optional Mine Account and provider links" }
+        { name: "Appearance", glyph: "▧" },
+        { name: "Desktop", glyph: "▦" },
+        { name: "Display", glyph: "▣" },
+        { name: "Audio", glyph: "♫" },
+        { name: "Network", glyph: "◉" },
+        { name: "Bluetooth", glyph: "ᛒ" },
+        { name: "Power", glyph: "ϟ" },
+        { name: "Users", glyph: "♙" },
+        { name: "Language", glyph: "文" },
+        { name: "Accessibility", glyph: "◐" },
+        { name: "Security", glyph: "⬡" },
+        { name: "Maintenance", glyph: "↻" },
+        { name: "Account & Cloud", glyph: "◇" }
     ]
+
+    function serviceText(key) {
+        return bridge ? (bridge.serviceStatus[key] || "Waiting for service status…")
+                      : "System integration is unavailable."
+    }
 
     RowLayout {
         anchors.fill: parent
@@ -47,11 +53,7 @@ Rectangle {
                 Item { Layout.fillWidth: true }
                 ToolButton { text: "×"; onClicked: root.closeRequested() }
             }
-            TextField {
-                id: categorySearch
-                Layout.fillWidth: true
-                placeholderText: "Find a setting"
-            }
+            TextField { id: categorySearch; Layout.fillWidth: true; placeholderText: "Find a setting" }
             ListView {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
@@ -73,21 +75,7 @@ Rectangle {
             Layout.fillHeight: true
             spacing: 14
 
-            Label {
-                text: root.activeCategory
-                color: "white"
-                font.pixelSize: 24
-                font.bold: true
-            }
-            Label {
-                Layout.fillWidth: true
-                text: {
-                    const entry = root.categories.find(category => category.name === root.activeCategory)
-                    return entry ? entry.note : ""
-                }
-                color: "#b9cbd7"
-                wrapMode: Text.WordWrap
-            }
+            Label { text: root.activeCategory; color: "white"; font.pixelSize: 24; font.bold: true }
 
             Flickable {
                 Layout.fillWidth: true
@@ -103,9 +91,7 @@ Rectangle {
                     Label {
                         visible: root.activeCategory === "Appearance"
                         text: "These preferences are saved for your user and applied by the desktop shell."
-                        color: "#dce8ef"
-                        wrapMode: Text.WordWrap
-                        Layout.fillWidth: true
+                        color: "#dce8ef"; wrapMode: Text.WordWrap; Layout.fillWidth: true
                     }
                     Label { visible: root.activeCategory === "Appearance"; text: "Wallpaper"; color: "white" }
                     ComboBox {
@@ -118,10 +104,10 @@ Rectangle {
                     Label {
                         visible: root.activeCategory === "Appearance"
                         Layout.fillWidth: true
-                        text: "The panorama is loaded only when an authorized image is installed at /usr/share/backgrounds/minelinux/panorama.jpg. Otherwise the desktop uses its built-in gradient."
-                        color: "#b9cbd7"
-                        wrapMode: Text.WordWrap
+                        text: "The panorama loads only when an authorized image is installed. Otherwise the desktop uses its built-in gradient."
+                        color: "#b9cbd7"; wrapMode: Text.WordWrap
                     }
+
                     CheckBox {
                         visible: root.activeCategory === "Desktop"
                         text: "Show date on desktop"
@@ -129,18 +115,103 @@ Rectangle {
                         onToggled: root.showDateSelected(checked)
                     }
                     Label {
-                        visible: root.activeCategory !== "Appearance" && root.activeCategory !== "Desktop"
-                        Layout.fillWidth: true
-                        text: "This section is part of the approved MineLinux settings design. Its system service connection is not implemented yet; no controls are presented as active until they can safely apply and verify a real system change."
-                        color: "#e5c98e"
-                        wrapMode: Text.WordWrap
-                    }
-                    Label {
                         visible: root.activeCategory === "Desktop"
                         Layout.fillWidth: true
-                        text: "Window management and workspace behavior are currently provided by labwc. Full MineLinux controls will be added after the compositor integration is available."
-                        color: "#b9cbd7"
-                        wrapMode: Text.WordWrap
+                        text: "labwc currently provides the underlying window management. MineLinux workspace and window controls are still in development."
+                        color: "#b9cbd7"; wrapMode: Text.WordWrap
+                    }
+
+                    Label {
+                        visible: root.activeCategory === "Network"
+                        text: "NetworkManager · live command status"
+                        color: "#dce8ef"; font.bold: true
+                    }
+                    Label {
+                        visible: root.activeCategory === "Network"
+                        Layout.fillWidth: true
+                        text: root.serviceText("network")
+                        color: "#b9cbd7"; wrapMode: Text.WordWrap
+                    }
+                    RowLayout {
+                        visible: root.activeCategory === "Network"
+                        Button { text: "Enable Wi-Fi"; onClicked: if (root.bridge) root.bridge.setWifiEnabled(true) }
+                        Button { text: "Disable Wi-Fi"; onClicked: if (root.bridge) root.bridge.setWifiEnabled(false) }
+                        Button { text: "Refresh"; onClicked: if (root.bridge) root.bridge.refreshServiceStatus() }
+                    }
+                    Label {
+                        visible: root.activeCategory === "Network"
+                        text: "These controls change the NetworkManager Wi-Fi radio setting. They do not connect to or forget a network."
+                        color: "#b9cbd7"; wrapMode: Text.WordWrap; Layout.fillWidth: true
+                    }
+
+                    Label {
+                        visible: root.activeCategory === "Audio"
+                        text: "PipeWire · default output device"
+                        color: "#dce8ef"; font.bold: true
+                    }
+                    Label {
+                        visible: root.activeCategory === "Audio"
+                        Layout.fillWidth: true
+                        text: root.serviceText("audio")
+                        color: "#b9cbd7"; wrapMode: Text.WordWrap
+                    }
+                    RowLayout {
+                        visible: root.activeCategory === "Audio"
+                        Button { text: "Unmute"; onClicked: if (root.bridge) root.bridge.setAudioMuted(false) }
+                        Button { text: "Mute"; onClicked: if (root.bridge) root.bridge.setAudioMuted(true) }
+                        Button { text: "Refresh"; onClicked: if (root.bridge) root.bridge.refreshServiceStatus() }
+                    }
+                    Label { visible: root.activeCategory === "Audio"; text: "Output volume"; color: "white" }
+                    Slider {
+                        visible: root.activeCategory === "Audio"
+                        Layout.fillWidth: true
+                        from: 0; to: 100; value: 50
+                        onMoved: if (root.bridge) root.bridge.setAudioVolume(Math.round(value))
+                    }
+                    Label {
+                        visible: root.activeCategory === "Audio"
+                        text: "Volume is applied to the current default PipeWire output. The slider starts at 50% and does not read or restore the current volume yet."
+                        color: "#b9cbd7"; wrapMode: Text.WordWrap; Layout.fillWidth: true
+                    }
+
+                    Label { visible: root.activeCategory === "Bluetooth"; text: "BlueZ · Bluetooth controller"; color: "#dce8ef"; font.bold: true }
+                    Label {
+                        visible: root.activeCategory === "Bluetooth"
+                        Layout.fillWidth: true
+                        text: root.serviceText("bluetooth")
+                        color: "#b9cbd7"; wrapMode: Text.WordWrap
+                    }
+                    RowLayout {
+                        visible: root.activeCategory === "Bluetooth"
+                        Button { text: "Power on"; onClicked: if (root.bridge) root.bridge.setBluetoothEnabled(true) }
+                        Button { text: "Power off"; onClicked: if (root.bridge) root.bridge.setBluetoothEnabled(false) }
+                        Button { text: "Refresh"; onClicked: if (root.bridge) root.bridge.refreshServiceStatus() }
+                    }
+
+                    Label { visible: root.activeCategory === "Display"; text: "Wayland display outputs · wlr-randr"; color: "#dce8ef"; font.bold: true }
+                    Label {
+                        visible: root.activeCategory === "Display"
+                        Layout.fillWidth: true
+                        text: root.serviceText("display")
+                        color: "#b9cbd7"; wrapMode: Text.WordWrap
+                    }
+                    Button {
+                        visible: root.activeCategory === "Display"
+                        text: "Refresh display information"
+                        onClicked: if (root.bridge) root.bridge.refreshServiceStatus()
+                    }
+                    Label {
+                        visible: root.activeCategory === "Display"
+                        Layout.fillWidth: true
+                        text: "Display detection is read-only in this build. Resolution, scale and output power controls will be enabled only with validated output selection and recovery safeguards."
+                        color: "#e5c98e"; wrapMode: Text.WordWrap
+                    }
+
+                    Label {
+                        visible: !["Appearance", "Desktop", "Network", "Audio", "Bluetooth", "Display"].includes(root.activeCategory)
+                        Layout.fillWidth: true
+                        text: "This section is part of the approved MineLinux settings design. Its system integration is not implemented yet; no controls are presented as active."
+                        color: "#e5c98e"; wrapMode: Text.WordWrap
                     }
                     Item { Layout.fillHeight: true; implicitHeight: 10 }
                 }
