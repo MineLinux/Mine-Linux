@@ -48,12 +48,12 @@ jobs:
             bash -euc '
               pacman -Syu --noconfirm --needed \
                 archiso cmake ninja qt6-base qt6-declarative qt6-wayland \
-                qt6-tools gtk3 labwc sddm xorg-server-xvfb pacman-contrib \
+                gtk3 labwc sddm xorg-server-xvfb pacman-contrib \
                 xorriso curl git
               cmake -S desktop -B build/desktop -G Ninja -DCMAKE_BUILD_TYPE=Release
               cmake --build build/desktop --parallel 2
               bash desktop/tests/check-source.sh
-              qmllint desktop/sddm-theme/Main.qml
+              /usr/lib/qt6/bin/qmllint desktop/sddm-theme/Main.qml
               bash desktop/tests/sddm-greeter-smoke.sh desktop/sddm-theme
               useradd --create-home builder
               cp -a desktop /tmp/minelinux-desktop-package
