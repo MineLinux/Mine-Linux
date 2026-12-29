@@ -363,3 +363,13 @@ Append chronological entries. Record exact commands, environment, exit status, r
 - Removed QEMU execution from the heavyweight Docker build job. Added portable relative-path SHA-256 manifests so checks work after artifact download on another runner.
 - Workflow modules: push, source-check, build-iso, qemu-bios, qemu-uefi, publish-validated.
 - Workflow syntax/runtime validation is pending on the next Actions run. Earlier monolithic workflow remains historical; no release has been published.
+
+
+## 2026-12-29 — QEMU boot-test diagnosis, repository checks and no-cancel policy
+
+- Inspected failed modular run #52539123502 and downloaded its BIOS diagnostics. The serial log proves the BIOS menu loaded the MineLinux entry and started loading the kernel/initramfs; the captured VNC framebuffer was entirely black. The test had used QEMU virtio VGA, which did not produce a usable framebuffer in this runner. Changed smoke-test VGA to standard VGA so the graphical greeter can be captured.
+- UEFI test failure was a hard-coded firmware path: the script searched only `/usr/share/edk2/x64`, while Ubuntu's OVMF package uses `/usr/share/OVMF`. Firmware discovery now searches common OVMF/edk2 directories and common CODE/VARS filenames.
+- Removed the workflow concurrency group entirely. New commits no longer cancel active or queued runs through this workflow's concurrency policy.
+- The ISO build already enabled the stable Arch repositories `core`, `extra`, and `multilib`. Strengthened build-time validation to verify all three in the live-image pacman configuration and verify `pacman-mirrorlist` is in the package manifest. The live configuration uses `Include = /etc/pacman.d/mirrorlist` for those repositories; the build snapshot URLs are not embedded into the installed live configuration.
+- Changes: QEMU smoke-test commit `8613801`, no-cancel workflow commit `68ffedd`, live repository validation commit `52001cf`.
+- Latest run #52543875020 was queued at recording time. A prior run #52543865725 was already in progress and was not cancelled. BIOS/UEFI greeter validation and final artifact publication remain unverified.
