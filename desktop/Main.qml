@@ -17,8 +17,8 @@ ApplicationWindow {
     property string statusMessage: ""
 
     function serviceAvailable(key) {
-        const value = String(shellBridge.serviceStatus[key] || "")
-        return value.length > 0 && !value.startsWith("Unavailable") && !value.startsWith("Checking")
+        const state = shellBridge.serviceStatus[key] || {}
+        return !!state.available
     }
 
     Settings {
@@ -218,7 +218,7 @@ ApplicationWindow {
                     font.pixelSize: 10
                     font.bold: true
                     ToolTip.visible: indicatorMouse.containsMouse
-                    ToolTip.text: String(shellBridge.serviceStatus[modelData.key] || "Checking service")
+                    ToolTip.text: { const state = shellBridge.serviceStatus[modelData.key] || {}; return state.summary || state.state || "Checking service" }
                     MouseArea { id: indicatorMouse; anchors.fill: parent; hoverEnabled: true }
                 }
             }
