@@ -84,6 +84,10 @@ repo-add "$REPO_DIR/minelinux-local.db.tar.gz" "$REPO_DIR"/*.pkg.tar.*
 
 sed -i "s|^Include = /etc/pacman.d/mirrorlist$|Server = https://archive.archlinux.org/repos/$ARCH_REPO_SNAPSHOT/\$repo/os/\$arch|" \
     "$PROFILE/pacman.conf"
+# The archive host can throttle large package batches. Disable pacman's
+# low-speed cutoff and limit parallel transfers for this pinned build only.
+sed -i '/^\[options\]/a ParallelDownloads = 2' "$PROFILE/pacman.conf"
+sed -i '/^\[options\]/a DisableDownloadTimeout' "$PROFILE/pacman.conf"
 sed -i '/^\[core\]/i [minelinux-local]\nSigLevel = Optional TrustAll\nServer = file:///workspace/repo\n' \
     "$PROFILE/pacman.conf"
 
@@ -175,6 +179,9 @@ test -f "$AIROOTFS/etc/pacman.conf" || {
     echo "Archiso did not place pacman.conf in the live root filesystem." >&2
     exit 1
 }
+# Do not carry build-only transfer settings into the user's live system.
+sed -i -e '/^DisableDownloadTimeout$/d' -e '/^ParallelDownloads = 2$/d' \
+    "$AIROOTFS/etc/pacman.conf"
 # The archive snapshot is a build input only. Restore the standard mirrorlist
 # in the booted system so Mine Update can follow Arch's rolling repositories.
 sed -i '/^Server = https:\/\/archive\.archlinux\.org\/repos\//c\Include = /etc/pacman.d/mirrorlist' \
