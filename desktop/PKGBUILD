@@ -1,11 +1,11 @@
 pkgname=minelinux-shell
-pkgver=0.1.0
-pkgrel=4
+pkgver=0.2.0
+pkgrel=1
 pkgdesc='MineLinux Qt 6/QML desktop shell for labwc'
 arch=('x86_64')
 url='https://github.com/MineLinux/Mine-Linux'
 license=('GPL-3.0-or-later')
-depends=('qt6-base' 'qt6-declarative' 'qt6-wayland' 'gtk3' 'labwc')
+depends=('qt6-base' 'qt6-declarative' 'qt6-wayland' 'gtk3' 'labwc' 'foot')
 makedepends=('cmake' 'ninja')
 source=()
 sha256sums=()
