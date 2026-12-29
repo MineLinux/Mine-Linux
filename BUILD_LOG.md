@@ -247,3 +247,14 @@ Append chronological entries. Record exact commands, environment, exit status, r
   drivers, Virtio-GPU for QEMU, and software Vulkan fallback.
 - ISO run #62 is validating the expanded package profile and the BIOS/UEFI
   live-session path.
+
+
+## 2026-12-29 — QEMU monitor input correction
+
+- Auditing the QEMU script found the screenshot commands used unidirectional
+  `socat -u`, but the keyboard `sendkey` command still used bidirectional
+  `socat`. A persistent QEMU monitor socket could therefore block the test.
+- Corrected every monitor send to use `socat -u` and tightened greeter
+  detection to unique MineLinux text (`Try MineLinux` or `Enter world`),
+  excluding generic password prompts that could appear in a fallback theme.
+- Run #62 was superseded; run #63 is queued with this correction.
