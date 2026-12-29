@@ -46,7 +46,7 @@ Use `MineTheme.qml` as the source of truth. Avoid introducing one-off hex values
 | Focus ring | focus | #A8F0B5 |
 | Border | border | #344754 |
 
-Green is an action/focus accent, not a background fill for every control. Reserve warning, danger and success colors for their semantic meanings.
+Green is an action/focus accent, not a background fill for every control. Primary green buttons use the dark `accentText` token for accessible foreground contrast; quiet and destructive buttons retain light text on their darker/transparent surfaces. Reserve warning, danger and success colors for their semantic meanings.
 
 Spacing uses an 8 px base rhythm (8, 12, 16, 20, 24, 32, 40). Use 6/10/16/18 px corner radii for small controls, cards, large panels and windows. Avoid excessive glass blur, thick outlines, bevels or shadows.
 
@@ -66,7 +66,7 @@ Build screens from shared components. The initial reusable primitives are:
 
 Next components should include `MineIconButton`, `MineTextField`, `MineSidebarItem`, `MineSectionHeader`, `MineToggleRow`, `MineDialog`, `MineToast` and `MineWindowFrame`.
 
-Every component must define disabled, hover, pressed, keyboard-focus and high-contrast behavior. Interactive targets should be at least 44×44 px unless a documented compact-density mode is active.
+Every component must define disabled, hover, pressed, keyboard-focus and high-contrast behavior. Standard interactive targets are at least 44×44 px; 32 px compact controls are permitted only for explicitly documented compact-density contexts and must not be used for primary actions.
 
 ## 5. Core screen specifications
 
