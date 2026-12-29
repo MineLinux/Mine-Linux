@@ -1,5 +1,5 @@
 pkgname=minelinux-shell
-pkgver=0.5.0
+pkgver=0.5.1
 pkgrel=1
 pkgdesc='MineLinux Qt 6/QML desktop shell for labwc'
 arch=('x86_64')
