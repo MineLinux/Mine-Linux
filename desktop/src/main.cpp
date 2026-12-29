@@ -47,7 +47,7 @@ int main(int argc, char *argv[])
         qmlLoadLoop.quit();
     });
     if (traceStartup) std::fprintf(stderr, "MineLinux startup: loading QML module.\\n");
-    engine.loadFromModule(QStringLiteral("MineLinux.Shell"), QStringLiteral("Main"));
+    engine.load(QUrl(QStringLiteral("qrc:/qt/qml/MineLinux/Shell/Main.qml")));
     if (!qmlLoadFinished && engine.rootObjects().isEmpty()) {
         QTimer::singleShot(10000, &qmlLoadLoop, &QEventLoop::quit);
         qmlLoadLoop.exec();
