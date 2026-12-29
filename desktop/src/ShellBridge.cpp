@@ -265,8 +265,8 @@ void ShellBridge::refreshApplications()
             const QString genericName = desktopEntry.value(QStringLiteral("GenericName")).toString().trimmed();
             const QString comment = desktopEntry.value(QStringLiteral("Comment")).toString().trimmed();
             const QString icon = desktopEntry.value(QStringLiteral("Icon")).toString().trimmed();
-            const QStringList keywords = desktopEntry.value(QStringLiteral("Keywords")).toStringList();
-            const QStringList categories = desktopEntry.value(QStringLiteral("Categories")).toStringList();
+            const QStringList keywords = desktopEntry.value(QStringLiteral("Keywords")).toString().split(QLatin1Char(';'), Qt::SkipEmptyParts);
+            const QStringList categories = desktopEntry.value(QStringLiteral("Categories")).toString().split(QLatin1Char(';'), Qt::SkipEmptyParts);
             desktopEntry.endGroup();
 
             if (type != QStringLiteral("Application") || hidden || noDisplay || name.isEmpty())
