@@ -106,6 +106,14 @@ grep -RIl 'Arch Linux install medium\|Arch Linux' "$PROFILE/syslinux" "$PROFILE/
 
 mkarchiso -v -w "$WORK_DIR" -o "$OUT_DIR" "$PROFILE"
 
+AIROOTFS="$WORK_DIR/x86_64/airootfs"
+if [[ -d "$AIROOTFS/var/lib/pacman/local" ]]; then
+    pacman --root "$AIROOTFS" -Q > "$OUT_DIR/PACKAGE-MANIFEST.txt"
+else
+    echo "Archiso did not retain the package database at the expected path." >&2
+    exit 1
+fi
+
 mapfile -t isos < <(find "$OUT_DIR" -maxdepth 1 -type f -name '*.iso' -print)
 [[ "${#isos[@]}" -eq 1 ]] || { echo "Expected exactly one ISO, found ${#isos[@]}" >&2; exit 1; }
 ISO="${isos[0]}"
