@@ -214,3 +214,16 @@ All requirements in `PROJECT_BLUEPRINT.md` remain approved. Documentation and pa
 - The archive index showed the latest available repository snapshot was
   `2026/12/27`. Both the container mirrorlist and generated profile are now
   pinned to that exact snapshot. The next workflow run will validate it.
+
+
+## Latest workflow correction — 2026-12-29
+
+- Run #58 confirmed the 2026/12/27 ALA snapshot was reachable and downloaded
+  Archiso `92-1`, but the workflow then hit a nested single-quote parsing
+  error in its version assertion.
+- Replaced the nested `awk` expression with a direct
+  `pacman -Q archiso | grep -qx "archiso 92-1"` assertion.
+- Run #59 was superseded by the clean workflow rewrite. Run #60 is executing
+  the previous revision; run #61 is queued with the duplicate artifact steps
+  removed. The clean workflow has one failure-diagnostics upload and one
+  success-only ISO upload.
