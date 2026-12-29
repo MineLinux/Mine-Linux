@@ -51,6 +51,13 @@ jobs:
         run: |
           curl --retry 4 --retry-delay 3 -fsSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/$GITHUB_REPOSITORY/tarball/$SOURCE_SHA" -o "$RUNNER_TEMP/minelinux-source.tar.gz"
           tar -xzf "$RUNNER_TEMP/minelinux-source.tar.gz" --strip-components=1 -C "$GITHUB_WORKSPACE"
+      - name: Restore Arch package cache
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/minelinux-pacman-cache
+          key: arch-pacman-2026-12-27-${{ hashFiles('iso/packages.x86_64', 'desktop/PKGBUILD') }}
+          restore-keys: |
+            arch-pacman-2026-12-27-
       - name: Build ISO in Arch Linux
         shell: bash
         run: |
@@ -64,6 +71,7 @@ jobs:
           docker run --rm --privileged \
             -e GITHUB_SHA="$GITHUB_SHA" \
             -e SOURCE_DATE_EPOCH="$SOURCE_DATE_EPOCH" \
+            -v "$RUNNER_TEMP/minelinux-pacman-cache:/var/cache/pacman/pkg" \
             -v "$GITHUB_WORKSPACE:/workspace" \
             -w /workspace \
             archlinux:base-devel \
@@ -71,7 +79,7 @@ jobs:
               SNAPSHOT_DATE="2026/12/27"
               printf "Server = https://archive.archlinux.org/repos/%s/\$repo/os/\$arch\n" "$SNAPSHOT_DATE" > /etc/pacman.d/mirrorlist
               sed -i "/^\[options\]/a DisableDownloadTimeout" /etc/pacman.conf
-              sed -i "/^\[options\]/a ParallelDownloads = 2" /etc/pacman.conf
+              sed -i "/^\[options\]/a ParallelDownloads = 8" /etc/pacman.conf
               if ! pacman-conf --repo-list | grep -Fxq multilib; then
                 printf "\n[multilib]\nInclude = /etc/pacman.d/mirrorlist\n" >> /etc/pacman.conf
               fi
