@@ -38,7 +38,8 @@ Append chronological entries. Record exact commands, environment, exit status, r
 - Added ShellBridge discovery of installed .desktop entries, normalized desktop-file IDs for gtk-launch, and respected hidden per-user overrides.
 - Added MineMonitor.qml and read-only live CPU utilisation, logical core count, physical memory usage and uptime from Linux /proc files.
 - Added MineNotes.qml with local automatic persistence; cloud sync is not enabled.
-- Registered monitor and notes components in CMake, bumped the Arch package to 0.5.0 and extended static source checks.
-- GitHub Actions run #42 / 52487185440 passed the previous frontend commit: Arch Linux CMake build, static source checks, five-second offscreen Qt/QML smoke test and unprivileged package build.
-- Mine Monitor and Mine Notes are newer than run #42; no test result is claimed for them until the latest CI run completes.
+- Added labwc autostart recovery terminal behavior if the shell exits or cannot start.
+- Registered monitor and notes components in CMake, set QTP0001 explicitly and bumped the Arch package to 0.5.1.
+- GitHub Actions run #61 / 52488560566 passed commit 1bbdee7 (package 0.5.0): CMake generated and compiled 31 Ninja steps; all five QML components compiled; static source checks passed; five-second offscreen Qt/QML smoke test passed; makepkg produced minelinux-shell and debug packages successfully.
+- Recovery startup, QTP0001 policy and package 0.5.1 were committed after run #61; their CI result is pending.
 - No live Wayland/labwc visual session test has been performed.
