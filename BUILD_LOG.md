@@ -303,4 +303,4 @@ Append chronological entries. Record exact commands, environment, exit status, r
 - Added build-time checks for the live repositories and preinstalled command; CI now runs bash -n and the Mine Update help smoke check.
 - These changes are committed on archiso-integration; the next Actions run must still pass BIOS and UEFI QEMU before an ISO artifact can be accepted. No ISO is declared complete yet.
 
-- Follow-up packaging refinement: Mine Update is now the canonical desktop package payload at desktop/scripts/mine-update, installed by minelinux-shell 0.7.0-4. This makes it part of both the live ISO and the eventual installed system instead of being a live-image-only overlay command.
+- Follow-up packaging refinement: Mine Update is now the canonical desktop package payload at desktop/scripts/mine-update, installed by minelinux-shell 0.7.0-5. This makes it part of both the live ISO and the eventual installed system instead of being a live-image-only overlay command.
