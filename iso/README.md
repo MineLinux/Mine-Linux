@@ -60,3 +60,21 @@ build manifests, and QEMU diagnostics are retained as one-day artifacts.
 
 An ISO build passing is not a release qualification. Never publish an
 unverified ISO.
+
+
+## Live repositories and Mine Update
+
+The live system enables the official Arch repositories `[core]`, `[extra]`
+and `[multilib]`. Their package servers are pinned to the same Arch Linux
+Archive snapshot used by the ISO build. The temporary CI-only
+`[minelinux-local]` repository is removed from the booted image after the
+MineLinux shell package has been installed; no CI filesystem path is left in
+the live system's pacman configuration.
+
+The image includes `/usr/bin/mine-update`. It provides an interactive
+check/apply menu, uses the configured pacman repositories and signature
+verification, serializes its own runs with a lock, respects pacman's existing
+database lock, asks pacman to display and confirm the full upgrade transaction,
+and records privileged update output in `/var/log/mine-update.log`. It never
+uses `--noconfirm`, deletes package locks, or performs cleanup operations.
+The command requires administrator authorization for package operations.
