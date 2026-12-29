@@ -171,10 +171,10 @@ All requirements in `PROJECT_BLUEPRINT.md` remain approved. Documentation and pa
 - Run #25 (ID `52503533690`) repeated the already-diagnosed empty
   `SOURCE_DATE_EPOCH` failure because it used the pre-fix workflow revision.
   It is not evidence of a new profile/package defect.
-- The current ISO workflow is queued with commit-date Arch Linux Archive
-  pinning, an enforced Archiso 92-1 tool version, BIOS/UEFI QEMU validation,
-  root-login denial and the final live-session integration. No ISO or QEMU pass
-  is claimed until the current run completes successfully.
+- ISO workflow run #53 (ID `52505393894`) is currently building the final
+  snapshot-pinned profile and running BIOS/UEFI QEMU validation. The older
+  run #30 was cancelled when the newer validation workflow superseded it. No
+  ISO or QEMU pass is claimed until run #53 completes successfully.
 - The QEMU smoke workflow now retains screen captures, OCR text and serial
   diagnostics for one day on failure; the ISO artifact is uploaded only after
   the complete validation job succeeds.
@@ -193,3 +193,14 @@ All requirements in `PROJECT_BLUEPRINT.md` remain approved. Documentation and pa
 - The ISO version and volume label now derive from the source epoch. Two
   independent builds still need to be compared before claiming bit-for-bit
   reproducibility.
+
+
+## Latest ISO validation run — 2026-12-29
+
+- ISO workflow run #53 (ID `52505393894`) is currently executing the
+  snapshot-pinned Archiso build and BIOS/UEFI QEMU smoke tests.
+- Run #30 (ID `52503927322`) was cancelled after the final workflow revision
+  superseded it; it is not counted as a build or boot result.
+- The active run asserts Archiso package `92-1`, pins build and ISO packages
+  to the commit-date Arch Linux Archive snapshot, and includes live-session
+  PAM/root-denial checks and QEMU first-run validation.
