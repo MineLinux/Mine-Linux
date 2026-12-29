@@ -42,3 +42,12 @@ Append chronological entries. Record exact commands, environment, exit status, r
 - Inspected the pinned Archiso source: its `_make_customize_airootfs` phase runs `root/customize_airootfs.sh` after pacstrap has installed packages (the upstream hook is marked deprecated but remains supported in this revision).
 - Moved MineLinux `os-release` branding into that post-package hook. It edits only NAME, PRETTY_NAME, ID and ID_LIKE, preserving Archiso IMAGE_ID and IMAGE_VERSION metadata.
 - Removed the conflicting pre-pacman `usr/lib/os-release` overlay and the NoExtract workaround. A fresh ISO build must verify the hook and complete the image build.
+
+
+## 2026-12-29 — Terminal and Mine Update integration
+- Repository: MineLinux/Mine-Linux.
+- Branches: `desktop-qt6-qml` (Qt/QML shell) and `iso-archiso` (Archiso image integration).
+- Added direct Mine Terminal launch through `/usr/bin/foot` and Ctrl+Alt+T to the shell.
+- Added Mine Update menu and `mine-update` CLI. `mine-update upgrade` runs the complete `sudo pacman -Syu` transaction; `mine-update check` uses `checkupdates` from `pacman-contrib`.
+- Added Mine Update launcher to the live image overlay and ensured executable mode is applied during profile assembly.
+- Desktop CI run #25 and ISO build run #27 were queued at the time of this entry. Their outcomes and ISO artifact upload remain unverified.
