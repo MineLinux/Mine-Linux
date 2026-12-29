@@ -398,6 +398,7 @@ ApplicationWindow {
     }
 
     MineSettings {
+        theme: mineTheme
         visible: root.settingsOpen
         anchors.centerIn: parent
         width: Math.min(parent.width - 36, 920)
@@ -411,6 +412,7 @@ ApplicationWindow {
     }
 
     MineMonitor {
+        theme: mineTheme
         visible: root.monitorOpen
         anchors.centerIn: parent
         width: Math.min(parent.width - 36, 900)
@@ -419,6 +421,7 @@ ApplicationWindow {
     }
 
     MineNotes {
+        theme: mineTheme
         visible: root.notesOpen
         anchors.centerIn: parent
         width: Math.min(parent.width - 36, 860)
@@ -427,6 +430,7 @@ ApplicationWindow {
     }
 
     MineWelcome {
+        theme: mineTheme
         visible: !preferences.welcomeComplete
         onFinished: {
             preferences.language = selectedLanguage
