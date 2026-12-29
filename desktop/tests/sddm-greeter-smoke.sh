@@ -4,7 +4,14 @@ set -euo pipefail
 theme_dir="${1:-desktop/sddm-theme}"
 log_file="${TMPDIR:-/tmp}/minelinux-sddm-greeter.log"
 
-command -v sddm-greeter >/dev/null
+if command -v sddm-greeter-qt6 >/dev/null; then
+    greeter="$(command -v sddm-greeter-qt6)"
+elif command -v sddm-greeter >/dev/null; then
+    greeter="$(command -v sddm-greeter)"
+else
+    echo "No SDDM greeter executable found." >&2
+    exit 127
+fi
 command -v xvfb-run >/dev/null
 command -v timeout >/dev/null
 test -s "$theme_dir/Main.qml"
@@ -13,7 +20,7 @@ test -s "$theme_dir/theme.conf"
 
 set +e
 timeout --signal=TERM --kill-after=2s 12s \
-    xvfb-run -a sddm-greeter --test-mode --theme "$theme_dir" \
+    xvfb-run -a "$greeter" --test-mode --theme "$theme_dir" \
     >"$log_file" 2>&1
 status=$?
 set -e
