@@ -116,6 +116,7 @@ ApplicationWindow {
             ]
 
             delegate: Button {
+                id: hotbarButton
                 required property var modelData
                 width: (hotbarItems.width - hotbarItems.spacing * 8) / 9
                 height: hotbarItems.height
@@ -128,7 +129,7 @@ ApplicationWindow {
                 ToolTip.delay: 450
 
                 contentItem: Text {
-                    text: parent.text
+                    text: hotbarButton.text
                     color: "#ffffff"
                     font.pixelSize: 21
                     font.bold: true
@@ -165,7 +166,8 @@ ApplicationWindow {
                         break
                     }
                 }
-            }        }
+            }
+        }
     }
 
     Rectangle {
@@ -356,6 +358,10 @@ ApplicationWindow {
                 model: launcherPanel.filteredApplications
                 Keys.onReturnPressed: function(event) {
                     if (currentItem) currentItem.click()
+                    event.accepted = true
+                }
+                Keys.onEscapePressed: function(event) {
+                    root.launcherOpen = false
                     event.accepted = true
                 }
 
