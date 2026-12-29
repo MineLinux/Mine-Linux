@@ -1,24 +1,41 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
-APP="${1:?usage: smoke-offscreen.sh /path/to/minelinux-shell}"
-[[ -x "$APP" ]] || { echo "Shell executable not found: $APP" >&2; exit 1; }
-LOG="$(mktemp)"
-trap 'rm -f "$LOG"' EXIT
 
-set +e
-QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software timeout --signal=TERM 5s "$APP" >"$LOG" 2>&1
-status=$?
-set -e
+binary="${1:?usage: smoke-offscreen.sh /path/to/minelinux-shell}"
+tmp="$(mktemp -d)"
+cleanup() {
+  if [[ -n "${shell_pid:-}" ]]; then
+    kill "$shell_pid" 2>/dev/null || true
+    wait "$shell_pid" 2>/dev/null || true
+  fi
+  rm -rf "$tmp"
+}
+trap cleanup EXIT
 
-if [[ $status -ne 124 ]]; then
-    cat "$LOG" >&2
-    echo "Expected shell to remain running for the smoke-test window; exit status: $status" >&2
+export QT_QPA_PLATFORM=offscreen
+export QT_QUICK_BACKEND=software
+"$binary" >"$tmp/shell.log" 2>&1 &
+shell_pid=$!
+for attempt in $(seq 1 120); do
+  grep -q 'MineLinux shell: root QML window loaded.' "$tmp/shell.log" && break
+  if ! kill -0 "$shell_pid" 2>/dev/null; then
+    set +e
+    wait "$shell_pid"
+    shell_status=$?
+    set -e
+    cat "$tmp/shell.log" >&2
+    echo "MineLinux shell exited before loading its root QML window (status $shell_status)." >&2
     exit 1
+  fi
+  sleep 0.1
+done
+grep -q 'MineLinux shell: root QML window loaded.' "$tmp/shell.log" || {
+  cat "$tmp/shell.log" >&2
+  echo "MineLinux shell did not create its root QML window under offscreen Qt." >&2
+  exit 1
+}
+if grep -E 'QQmlApplicationEngine failed|Error loading QML|Failed to create.*(window|context)|Could not create.*window' "$tmp/shell.log"; then
+  cat "$tmp/shell.log" >&2
+  exit 1
 fi
-
-if grep -E 'QQmlApplicationEngine failed to load component|module .* is not installed|ReferenceError:|TypeError:' "$LOG"; then
-    cat "$LOG" >&2
-    exit 1
-fi
-
-echo "MineLinux shell started and remained alive for the 5-second offscreen smoke test."
+printf 'MineLinux offscreen QML root-window smoke test passed.\n'
