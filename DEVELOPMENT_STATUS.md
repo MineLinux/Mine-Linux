@@ -66,3 +66,13 @@ All requirements in `PROJECT_BLUEPRINT.md` remain approved. Documentation and pa
 3. Integrate the desktop package into the Archiso profile and validate UEFI live boot.
 4. Continue real system service backends and first-party applications.
 5. Qualify installation, reboot, login, networking, audio, graphics, updates, backup and recovery before calling an ISO release-ready.
+
+
+## Custom desktop system integration (0.6.0)
+
+- Source implemented on branch `desktop-qt6-qml`: asynchronous NetworkManager, PipeWire/WirePlumber, BlueZ and wlroots display status integration.
+- Implemented controls: Wi-Fi radio on/off, default PipeWire output mute/unmute and volume setting, Bluetooth power on/off.
+- Display output discovery is read-only; no risky output power switching is exposed.
+- Desktop status indicators reflect whether each service tool query is available, not whether a network connection or peripheral is active.
+- Added required Arch package dependencies and CI source checks.
+- Verification status: fresh CI for 0.6.0 is pending; no live Wayland/labwc or real hardware validation has been performed.
