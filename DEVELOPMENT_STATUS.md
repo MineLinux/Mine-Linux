@@ -356,3 +356,11 @@ All requirements in `PROJECT_BLUEPRINT.md` remain approved. Documentation and pa
 - Latest failed ISO workflow #52530937813 reached the Archiso build stage but stopped at `iso/build-iso.sh:215` due to three malformed `if` block terminators (`}` used instead of `fi`).
 - All three corrected in commit `0597e50cc85301cb9659a8e4ef180171d202ebec0481e4ae34f377919dc6d689`.
 - Retry #52533784560 is queued. ISO build, checksum, BIOS/UEFI boot and Mine Welcome validation are still pending.
+
+
+## 2026-12-29 — Boot menu rebranding and installer guard
+
+- Root cause of workflow #52533784560: the no-installer check matched upstream Archiso help text mentioning "install MineLinux"; it was not an actual installer entry. The inherited boot menu still said "Arch Linux install medium", so the product-facing boot experience also needed correction.
+- Rebranded syslinux/BIOS menu labels and help text, plus UEFI boot entry titles, as "MineLinux Live Environment".
+- Narrowed validation to real boot-menu directive lines; installer package and explicit installer entry checks remain in place.
+- Latest workflow #52537447442 is running. ISO artifact publication is gated on successful validation; no release is declared yet.
