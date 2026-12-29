@@ -16,7 +16,6 @@ GREETER_TEXT="$OUT_DIR/qemu-$MODE-greeter.txt"
 DESKTOP_TEXT="$OUT_DIR/qemu-$MODE-desktop.txt"
 QEMU="$(command -v qemu-system-x86_64)"
 ARGS=(
-    -machine q35
     -cpu max
     -smp 2
     -m 3072
@@ -33,15 +32,17 @@ ARGS=(
 )
 
 if [[ "$MODE" == "uefi" ]]; then
+    ARGS+=(-machine q35,smm=on,usb=on)
     CODE="$(find /usr/share/edk2/x64 -maxdepth 1 -type f \( -name 'OVMF_CODE.4m.fd' -o -name 'OVMF_CODE.secboot.4m.fd' \) -print -quit)"
     VARS="$(find /usr/share/edk2/x64 -maxdepth 1 -type f -name 'OVMF_VARS.4m.fd' -print -quit)"
     [[ -n "$CODE" && -n "$VARS" ]]
     cp "$VARS" "$TMP/OVMF_VARS.4m.fd"
     ARGS+=(
-        -machine q35,smm=on,usb=on
         -drive "if=pflash,format=raw,unit=0,file=$CODE,readonly=on"
         -drive "if=pflash,format=raw,unit=1,file=$TMP/OVMF_VARS.4m.fd"
     )
+else
+    ARGS+=(-machine q35)
 fi
 
 "$QEMU" "${ARGS[@]}" &
