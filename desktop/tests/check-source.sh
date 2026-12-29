@@ -2,7 +2,7 @@
 set -Eeuo pipefail
 ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 
-for source in CMakeLists.txt src/main.cpp src/ShellBridge.cpp src/ShellBridge.h Main.qml MineWelcome.qml MineSettings.qml MineMonitor.qml MineNotes.qml session/autostart session/minelinux.desktop tests/check-autostart.sh; do
+for source in CMakeLists.txt src/main.cpp src/ShellBridge.cpp src/ShellBridge.h Main.qml MineWelcome.qml MineSettings.qml MineMonitor.qml MineNotes.qml session/autostart session/minelinux.desktop tests/check-autostart.sh tests/service-bridge-test.cpp tests/service-integration-smoke.sh; do
     test -s "$ROOT/$source"
 done
 
@@ -43,6 +43,14 @@ if grep -R -n -E 'PlasmaShell|plasmashell' \
 fi
 
 grep -q 'serviceStatusChanged' "$ROOT/src/ShellBridge.cpp"
+grep -q 'connectNetwork' "$ROOT/src/ShellBridge.cpp"
+grep -q 'applyDisplayConfiguration' "$ROOT/src/ShellBridge.cpp"
+grep -q 'rollbackDisplayConfiguration' "$ROOT/src/ShellBridge.cpp"
+grep -q 'networkConnections' "$ROOT/src/ShellBridge.h"
+grep -q 'bluetoothDevices' "$ROOT/src/ShellBridge.h"
+grep -q 'audioStatus' "$ROOT/src/ShellBridge.h"
+grep -q 'displayOutputs' "$ROOT/src/ShellBridge.h"
+grep -q 'service-bridge-test' "$ROOT/CMakeLists.txt"
 grep -q 'refreshServiceStatus' "$ROOT/src/ShellBridge.cpp"
 grep -q 'setWifiEnabled' "$ROOT/src/ShellBridge.cpp"
 grep -q 'setBluetoothEnabled' "$ROOT/src/ShellBridge.cpp"
