@@ -5,6 +5,7 @@
 #include <QVariantList>
 #include <QVariantMap>
 #include <QTimer>
+#include <functional>
 
 class ShellBridge final : public QObject
 {
