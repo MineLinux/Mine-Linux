@@ -9,11 +9,13 @@ immutable source revision and preserves its boot modes, initramfs and live
 media machinery. Only product identity, packages and documented overlays are
 changed.
 
-The Archiso package and Arch Linux package repositories are rolling. The
-workflow records the Archiso package version, source commit and build time.
-This is a repeatable profile build, not a claim of bit-for-bit reproducibility.
-A dated Arch Linux repository snapshot and two independent matching builds
-are required before making that stronger claim.
+The workflow derives `SOURCE_DATE_EPOCH` from the MineLinux commit timestamp and
+uses the matching immutable daily Arch Linux Archive snapshot for both the
+build container toolchain and the packages installed into the ISO. The
+Archiso package version, snapshot date, source commits and complete installed
+package manifest are recorded. This pins package inputs for a given commit;
+bit-for-bit reproducibility is still not claimed until two independent builds
+of the same commit are compared.
 
 ## Live experience
 
