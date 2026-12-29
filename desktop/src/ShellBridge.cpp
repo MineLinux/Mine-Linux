@@ -262,7 +262,11 @@ void ShellBridge::refreshApplications()
             const bool hidden = desktopEntry.value(QStringLiteral("Hidden"), false).toBool();
             const bool noDisplay = desktopEntry.value(QStringLiteral("NoDisplay"), false).toBool();
             const QString name = desktopEntry.value(QStringLiteral("Name")).toString().trimmed();
+            const QString genericName = desktopEntry.value(QStringLiteral("GenericName")).toString().trimmed();
+            const QString comment = desktopEntry.value(QStringLiteral("Comment")).toString().trimmed();
             const QString icon = desktopEntry.value(QStringLiteral("Icon")).toString().trimmed();
+            const QStringList keywords = desktopEntry.value(QStringLiteral("Keywords")).toStringList();
+            const QStringList categories = desktopEntry.value(QStringLiteral("Categories")).toStringList();
             desktopEntry.endGroup();
 
             if (type != QStringLiteral("Application") || hidden || noDisplay || name.isEmpty())
@@ -270,6 +274,10 @@ void ShellBridge::refreshApplications()
             discovered.insert(desktopId, {
                 {QStringLiteral("id"), desktopId},
                 {QStringLiteral("name"), name},
+                {QStringLiteral("genericName"), genericName},
+                {QStringLiteral("comment"), comment},
+                {QStringLiteral("keywords"), keywords},
+                {QStringLiteral("categories"), categories},
                 {QStringLiteral("icon"), icon}
             });
         }
