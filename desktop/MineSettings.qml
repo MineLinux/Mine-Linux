@@ -11,20 +11,17 @@ Rectangle {
     border.width: 1
 
     property string activeCategory: "Appearance"
-    property bool compactMode: false
     signal closeRequested()
 
     Settings {
         id: preferences
         category: "DesktopPreferences"
         property string wallpaperMode: "Panorama (when installed)"
-        property real uiScale: 1.0
-        property bool reducedMotion: false
         property bool showDate: true
     }
 
     readonly property var categories: [
-        { name: "Appearance", glyph: "▧", note: "Theme, wallpaper and visual preferences" },
+        { name: "Appearance", glyph: "▧", note: "Wallpaper and visual preferences" },
         { name: "Desktop", glyph: "▦", note: "Launcher, hotbar and workspace preferences" },
         { name: "Display", glyph: "▣", note: "Monitor configuration integration pending" },
         { name: "Audio", glyph: "♫", note: "PipeWire controls integration pending" },
@@ -109,39 +106,25 @@ Rectangle {
 
                     Label {
                         visible: root.activeCategory === "Appearance"
-                        text: "Desktop preferences are stored for this user. System-wide controls will request authorization when their service integrations are available."
+                        text: "These preferences are saved for your user and applied by the desktop shell."
                         color: "#dce8ef"
                         wrapMode: Text.WordWrap
                         Layout.fillWidth: true
                     }
-                    Label { visible: root.activeCategory === "Appearance"; text: "Wallpaper source"; color: "white" }
+                    Label { visible: root.activeCategory === "Appearance"; text: "Wallpaper"; color: "white" }
                     ComboBox {
                         visible: root.activeCategory === "Appearance"
                         Layout.fillWidth: true
-                        model: ["Panorama (when installed)", "System wallpaper", "Solid background"]
+                        model: ["Panorama (when installed)", "Solid background"]
                         currentIndex: Math.max(0, model.indexOf(preferences.wallpaperMode))
                         onActivated: preferences.wallpaperMode = currentText
                     }
-                    Label { visible: root.activeCategory === "Appearance"; text: "Interface scale"; color: "white" }
-                    Slider {
-                        visible: root.activeCategory === "Appearance"
-                        Layout.fillWidth: true
-                        from: 0.8
-                        to: 1.5
-                        stepSize: 0.05
-                        value: preferences.uiScale
-                        onMoved: preferences.uiScale = value
-                    }
                     Label {
                         visible: root.activeCategory === "Appearance"
-                        text: Math.round(preferences.uiScale * 100) + "%"
-                        color: "#c1d0da"
-                    }
-                    CheckBox {
-                        visible: root.activeCategory === "Appearance" || root.activeCategory === "Accessibility"
-                        text: "Reduce interface motion"
-                        checked: preferences.reducedMotion
-                        onToggled: preferences.reducedMotion = checked
+                        Layout.fillWidth: true
+                        text: "The panorama is loaded only when an authorized image is installed at /usr/share/backgrounds/minelinux/panorama.jpg. Otherwise the desktop uses its built-in gradient."
+                        color: "#b9cbd7"
+                        wrapMode: Text.WordWrap
                     }
                     CheckBox {
                         visible: root.activeCategory === "Desktop"
@@ -150,7 +133,7 @@ Rectangle {
                         onToggled: preferences.showDate = checked
                     }
                     Label {
-                        visible: root.activeCategory !== "Appearance" && root.activeCategory !== "Desktop" && root.activeCategory !== "Accessibility"
+                        visible: root.activeCategory !== "Appearance" && root.activeCategory !== "Desktop"
                         Layout.fillWidth: true
                         text: "This section is part of the approved MineLinux settings design. Its system service connection is not implemented yet; no controls are presented as active until they can safely apply and verify a real system change."
                         color: "#e5c98e"
