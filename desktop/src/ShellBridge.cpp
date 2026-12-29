@@ -1,6 +1,8 @@
 #include "ShellBridge.h"
 
 #include <QDir>
+#include <QDesktopServices>
+#include <QUrl>
 #include <QFile>
 #include <QFileInfo>
 #include <QMap>
@@ -360,6 +362,13 @@ bool ShellBridge::launchDesktopEntry(const QString &desktopId)
     static const QRegularExpression safeId(QStringLiteral("^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$"));
     if (!safeId.match(desktopId).hasMatch()) return false;
     return QProcess::startDetached(QStringLiteral("/usr/bin/gtk-launch"), {desktopId});
+}
+
+bool ShellBridge::launchFileManager()
+{
+    // Open the user's home directory through the desktop's registered default handler.
+    // This avoids assuming a particular file manager (for example Dolphin) is installed.
+    return QDesktopServices::openUrl(QUrl::fromLocalFile(QDir::homePath()));
 }
 
 bool ShellBridge::launchTerminal()
