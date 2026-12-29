@@ -97,3 +97,13 @@ All requirements in `PROJECT_BLUEPRINT.md` remain approved. Documentation and pa
 - Run #109 exposed a Wayland socket-name assumption; commit `dae5e680` now discovers the socket dynamically.
 - Run #110 verified the correction and passed the entire desktop CI pipeline.
 - See `BUILD_LOG.md` for run IDs, commit SHA and exact stage outcomes.
+
+
+## 2026-12-29 — GUI-first development branch
+
+- Created `feat/gui-first-development` from the existing `desktop-ui-foundation` branch; no changes were made to `main` and no branch was merged.
+- Added `desktop/GUI_FIRST_DEVELOPMENT_ROADMAP.md` defining the approved sequence: build GUI → integrate with Arch Linux → test the complete desktop → package into ISO → validate installation.
+- The existing detailed `desktop/GUI_AUDIT_AND_COMPLETION_PLAN.md` remains the subsystem backlog and source-level audit; the new roadmap is the delivery sequence.
+- Updated desktop CI push and pull-request branch filters so this branch receives the same desktop checks.
+- Current branch work is planning and CI wiring. No new GUI feature implementation or fresh CI success is claimed yet.
+- Next: run the desktop CI on this branch, then implement the P0 shared design-system adoption and keyboard-first hotbar/launcher work with test evidence.
