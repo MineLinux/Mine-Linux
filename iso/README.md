@@ -64,18 +64,17 @@ unverified ISO.
 
 ## Live repositories and Mine Update
 
-The live system enables the official Arch repositories `[core]`, `[extra]`
-and `[multilib]`. Image construction uses one immutable Arch Linux Archive
-snapshot for consistent package inputs, then restores the standard
-`/etc/pacman.d/mirrorlist` in the booted image so Mine Update follows Arch's
-rolling repositories. The temporary CI-only `[minelinux-local]` repository is
-removed before the image is finalized; no CI filesystem path or snapshot pin
-is left in the live system's pacman configuration.
+The live image enables Arch's official `[core]`, `[extra]` and `[multilib]`
+repositories. The build uses a pinned Arch Linux Archive snapshot for
+reproducible package inputs. Before `mkarchiso` creates the image, the live
+rootfs overlay receives a separate runtime `pacman.conf` that uses
+`/etc/pacman.d/mirrorlist` for all three repositories. The ISO includes
+`pacman-mirrorlist`; no build snapshot URL or CI-local package repository is
+allowed in the live configuration.
 
-The image includes `/usr/bin/mine-update` through the MineLinux desktop
-package. It provides an interactive check/apply menu, uses pacman signature
-verification, serializes its own runs with a lock, respects pacman's existing
-database lock, asks pacman to display and confirm the full upgrade transaction,
-and records privileged update output in `/var/log/mine-update.log`. It never
-uses `--noconfirm`, deletes package locks, or performs cleanup operations.
-Administrator authorization is required for package operations.
+The image includes `/usr/bin/mine-update`. It offers an interactive check/apply
+menu, checks the required repositories, requests administrator authorization,
+uses pacman's normal signature verification and transaction confirmation,
+serializes its own runs, respects pacman's existing database lock, and logs
+privileged operations to `/var/log/mine-update.log`. It does not use
+`--noconfirm`, remove packages, delete locks, or perform automatic cleanup.
