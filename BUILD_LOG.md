@@ -373,3 +373,12 @@ Append chronological entries. Record exact commands, environment, exit status, r
 - The ISO build already enabled the stable Arch repositories `core`, `extra`, and `multilib`. Strengthened build-time validation to verify all three in the live-image pacman configuration and verify `pacman-mirrorlist` is in the package manifest. The live configuration uses `Include = /etc/pacman.d/mirrorlist` for those repositories; the build snapshot URLs are not embedded into the installed live configuration.
 - Changes: QEMU smoke-test commit `8613801`, no-cancel workflow commit `68ffedd`, live repository validation commit `52001cf`.
 - Latest run #52543875020 was queued at recording time. A prior run #52543865725 was already in progress and was not cancelled. BIOS/UEFI greeter validation and final artifact publication remain unverified.
+
+
+## 2026-12-29 — BIOS live-session login and Mine Welcome detection
+
+- Inspected BIOS diagnostics from run #52543875020, including both PPM framebuffer captures and OCR output. The screenshot at the end of the test still showed the SDDM login screen; it had not entered labwc. The prior smoke test's OCR gate was too permissive because it treated the text "Try MineLinux (Live)" on the greeter as sufficient proof that the greeter was ready, then sent Enter and never verified that the live action was actually activated.
+- Tightened greeter detection to require the heading, live action and normal login action together. Replaced the ambiguous Enter key with a QEMU mouse click on the visible "Try MineLinux (Live)" button, then retained the separate Mine Welcome OCR gate. This tests the actual live action rather than assuming keyboard focus.
+- Strengthened live-user preparation: systemd-sysusers now explicitly creates the live user's home directory, and the SDDM service pre-start ensures the account and private home exist before authentication.
+- Commits: smoke-test click and strict OCR `476b067`; sysusers home `1bedb91`; SDDM preflight `0cee3af`.
+- Latest run #52549233158 passed source validation; ISO build is queued. The BIOS live login and Mine Welcome test are not yet verified on this new ISO.
