@@ -2,21 +2,23 @@
 set -Eeuo pipefail
 ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 
-test -s "$ROOT/CMakeLists.txt"
-test -s "$ROOT/src/main.cpp"
-test -s "$ROOT/src/ShellBridge.cpp"
-test -s "$ROOT/Main.qml"
+for source in CMakeLists.txt src/main.cpp src/ShellBridge.cpp Main.qml MineWelcome.qml MineSettings.qml; do
+    test -s "$ROOT/$source"
+done
 
 grep -q 'visibility: Window.FullScreen' "$ROOT/Main.qml"
 grep -q 'ToolTip.text: modelData.label' "$ROOT/Main.qml"
-grep -q 'launchTerminal' "$ROOT/Main.qml"
-grep -q 'launchUpdater' "$ROOT/Main.qml"
+grep -q 'MineWelcome' "$ROOT/Main.qml"
+grep -q 'MineSettings' "$ROOT/Main.qml"
+grep -q 'welcomeComplete' "$ROOT/Main.qml"
+grep -q 'Settings {' "$ROOT/MineWelcome.qml" && exit 1 || true
+grep -q 'category: "DesktopPreferences"' "$ROOT/MineSettings.qml"
 grep -q 'QProcess::startDetached' "$ROOT/src/ShellBridge.cpp"
 
-# Inspect production source only. The test itself documents the legacy
-# desktop names and must not cause a self-matching false positive.
+# Inspect production source only; legacy desktop names are not allowed.
 if grep -R -n -E 'PlasmaShell|plasmashell' \
-    "$ROOT/src" "$ROOT/Main.qml" "$ROOT/CMakeLists.txt"; then
+    "$ROOT/src" "$ROOT/Main.qml" "$ROOT/MineWelcome.qml" \
+    "$ROOT/MineSettings.qml" "$ROOT/CMakeLists.txt"; then
     echo "Unexpected Plasma dependency in MineLinux desktop production source." >&2
     exit 1
 fi
