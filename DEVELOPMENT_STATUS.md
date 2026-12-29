@@ -382,3 +382,11 @@ All requirements in `PROJECT_BLUEPRINT.md` remain approved. Documentation and pa
 - Workflow-level concurrency cancellation has been removed entirely; active and queued runs are not automatically cancelled by a newer push.
 - Live image repository validation now requires `core`, `extra`, and `multilib`, plus the `pacman-mirrorlist` package. Runtime repo configuration uses the mirrorlist include for all three.
 - Latest run #52543875020 queued; validation is pending.
+
+
+## 2026-12-29 — Live login path correction
+
+- Root cause confirmed from captured BIOS framebuffer: the test remained on the custom SDDM greeter. The prior test accepted a weak OCR match and sent Enter without confirming the live button was activated.
+- Smoke test now requires all key greeter labels and clicks the actual live-session button before waiting for Mine Welcome.
+- The live account's home directory is now created during sysusers setup and checked/created in SDDM ExecStartPre before the login UI starts.
+- Latest workflow #52549233158 passed source validation; ISO build queued. Final BIOS/UEFI verification pending.
