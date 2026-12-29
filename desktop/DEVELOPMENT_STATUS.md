@@ -81,3 +81,11 @@ labwc remains the compositor/window manager. The MineLinux Qt/QML shell is a Way
 - Added active-window label and hotbar active indicators from the native labwc tracker state.
 - Added quick settings backed by the existing NetworkManager, BlueZ and PipeWire bridge. Added original first-party MineLinux SVG icon artwork and hicolor packaging.
 - CI validation is pending; no successful build or visual runtime test is claimed.
+
+
+## 2026-12-30 — First tracker CI failure and correction
+
+- Desktop CI run #171 (`52590018465`) configured the project, generated the Wayland protocol C/C++ sources, and generated the QML cache sources. Compilation then failed in `src/window-tracker.cpp`: `wl_array_for_each` assigns a `void *` to a typed C++ pointer.
+- Corrected the state parser to iterate the byte array with a bounds-checked `uint32_t` read. The fix is committed on this branch.
+- Extended the labwc smoke test to start the shell and native tracker together and assert structured window snapshots. The workflow now passes the tracker executable to that test.
+- Validation after the correction is pending; run #171 remains a failed result for the earlier source revision.

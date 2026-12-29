@@ -158,3 +158,11 @@ Append chronological entries. Record exact commands, environment, exit status, r
 - Added real-state quick settings controls for Wi-Fi, Bluetooth and audio.
 - Added seven original MineLinux SVG icon assets and package installation into hicolor scalable apps.
 - Tests remain pending for this commit; do not treat the feature set as validated until desktop CI and labwc runtime tests pass.
+
+
+## 2026-12-30 — CI failure diagnosis and tracker test correction
+
+- Run #171 (`52590018465`) failed at the native tracker C++ compile step. The exact compiler diagnostic was an invalid conversion from `void*` to `uint32_t*` caused by the C-oriented `wl_array_for_each` macro.
+- Replaced the macro with a bounds-checked iteration over `wl_array::data` and `wl_array::size`, preserving the protocol state parsing behavior.
+- Added a headless labwc integration smoke test that launches the shell and verifies the tracker produces JSON snapshots containing availability and app IDs.
+- A fresh CI run is required; the failure is not being represented as a pass.
