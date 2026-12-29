@@ -328,3 +328,11 @@ All requirements in `PROJECT_BLUEPRINT.md` remain approved. Documentation and pa
 - Removed the upstream boot-menu help text claiming MineLinux could be installed. The current pre-installer image advertises only trying the live environment and checks for any remaining Install MineLinux wording.
 - Desktop CI run 52519938305 built package 0.7.0-6 but failed because the CI package-discovery glob was stale at pkgrel 3. Updated the glob and added a post-install check for /usr/bin/mine-update.
 - Archiso run 52520354432 is currently in progress. ISO completion and BIOS/UEFI validation are not yet verified.
+
+
+## 2026-12-29 — Archive transfer reliability
+
+- Workflow #52520354432 failed because the pinned archive host throttled several package downloads below pacman's default low-speed threshold. No ISO was retained.
+- Build-only pacman configuration now disables the low-speed cutoff and limits parallel transfers to two for both the build container and Archiso package installation. These settings are stripped from the final live pacman.conf.
+- A local transformation test passed: the final live config uses the standard mirrorlist for core, extra and multilib, and has no build snapshot pin or CI-local repository.
+- Workflow #52520769869 is in progress. The ISO remains unqualified pending checksum, BIOS/UEFI, greeter and Mine Welcome validation.
