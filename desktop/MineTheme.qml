@@ -17,6 +17,7 @@ QtObject {
     readonly property color textSecondary: "#B7C5CD"
     readonly property color textMuted: "#8496A1"
     readonly property color accent: "#65C879"
+    readonly property color accentText: "#101820"
     readonly property color accentHover: "#7DDB8E"
     readonly property color accentPressed: "#3E9E58"
     readonly property color accentSubtle: "#203F30"
@@ -46,7 +47,7 @@ QtObject {
     readonly property int textHeading: 20
     readonly property int textTitle: 28
 
-    readonly property int controlHeight: 40
+    readonly property int controlHeight: 44
     readonly property int controlHeightCompact: 32
     readonly property int hitTarget: 44
 }
