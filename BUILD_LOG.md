@@ -78,3 +78,9 @@ Append chronological entries. Record exact commands, environment, exit status, r
 
 - Follow-up run #108 / `52498728094` tested intermediate commit `d427921` with the previous workflow version. It reproduced the same direct-execution failure at the diagnostic `labwc --version` (exit 126); it did not reach the updated smoke script. This run does not evaluate the ELF-loader workaround.
 - Current-head run #109 / `52498732751` uses workflow commit `f5846df` and the updated smoke script; it was still in progress at the time of this log update.
+
+## 2026-12-29 — labwc smoke-test socket discovery correction
+- Current-head run #109 / `52498732751` successfully launched labwc through its ELF interpreter. The compositor initialized its headless output and created the default `wayland-0` socket.
+- The smoke test failed because it pre-exported `WAYLAND_DISPLAY=minelinux-test-wayland` and waited for that exact socket, while labwc selected `wayland-0`. This was a test harness assumption mismatch; compositor startup itself succeeded.
+- Commit `dae5e680` unsets WAYLAND_DISPLAY before starting labwc, discovers the compositor-created `wayland-*` socket in XDG_RUNTIME_DIR, and exports the discovered name for the Qt client. This does not alter compositor or runtime security settings.
+- Validation of this correction is pending a fresh current-head workflow. The offscreen smoke test and package build remain unverified for 0.7.0 until the full job passes.
