@@ -89,3 +89,12 @@ Append chronological entries. Record exact commands, environment, exit status, r
 - Unprivileged Arch `makepkg` completed successfully and produced `minelinux-shell 0.7.0-1` and its debug package.
 - This is verified desktop CI evidence only. It does not establish physical hardware compatibility, an Archiso build, UEFI boot, SDDM integration, Calamares installation, installed-system boot, or ISO release qualification.
 - Main branch was not modified or merged.
+
+
+## 2026-12-29 — GUI-first development branch created
+- Created `feat/gui-first-development` from `desktop-ui-foundation` in `MineLinux/Mine-Linux`.
+- Added `desktop/GUI_FIRST_DEVELOPMENT_ROADMAP.md` with five gated phases: GUI, Arch integration, complete desktop testing, ISO packaging and installation validation.
+- Updated `desktop/DEVELOPMENT_STATUS.md` and root `DEVELOPMENT_STATUS.md` to record the branch and distinguish planning/CI setup from GUI implementation.
+- Updated `.github/workflows/desktop-ci.yml` so push and pull-request events on `feat/gui-first-development` run the desktop validation workflow.
+- Verification: GitHub confirmed the branch and committed files. Workflow run lookup for the latest commit returned no run at the time of checking; CI is therefore not yet reported as passed.
+- No merge, force-push, destructive operation or ISO build was performed.
