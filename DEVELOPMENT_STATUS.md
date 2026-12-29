@@ -23,7 +23,7 @@ All requirements in `PROJECT_BLUEPRINT.md` remain approved. Documentation and pa
 
 | Area | Status | Evidence / next gate |
 |---|---|---|
-| Arch base / Archiso | In progress | Pinned releng-derived profile builder and ISO workflow added; desktop greeter validation passed, ISO build retry #27 is pending after fixing SOURCE_DATE_EPOCH |
+| Arch base / Archiso | In progress | Pinned releng-derived profile builder and ISO workflow added; desktop greeter validation passed in runs #125 and #126; ISO build/QEMU run #30 is in progress after the source-epoch fix |
 | systemd integration | Pending | Unit review, dependency ordering and boot tests |
 | Wayland / labwc | In progress | Session/autostart source; headless labwc session and recovery smoke tests passed in CI #110; real display session pending |
 | Qt 6/QML shell | In progress | Full-screen shell, launcher, first-run, settings, monitor and notes; CI #110 passed all build/smoke/package stages for 0.7.0 |
@@ -161,3 +161,20 @@ All requirements in `PROJECT_BLUEPRINT.md` remain approved. Documentation and pa
 - The current ISO workflow also adds BIOS and UEFI QEMU tests. It checks the
   custom SDDM greeter, explicitly selects the live session and checks that
   Mine Welcome appears. QEMU execution has not yet passed.
+
+
+## CI update — 2026-12-29 (latest)
+
+- Desktop CI run #126 (ID `52503754664`) passed for the selected-session
+  login fix. It rebuilt `minelinux-shell 0.7.0-3`, installed the package,
+  and successfully loaded the Qt 6 SDDM theme in test mode under Xvfb.
+- Run #25 (ID `52503533690`) repeated the already-diagnosed empty
+  `SOURCE_DATE_EPOCH` failure because it used the pre-fix workflow revision.
+  It is not evidence of a new profile/package defect.
+- The latest ISO workflow run #30 (ID `52503927322`) is building the pinned
+  Archiso image and will then test BIOS and UEFI boot, greeter visibility,
+  explicit live-session login and Mine Welcome. No ISO or QEMU pass is claimed
+  until that run completes successfully.
+- The QEMU smoke workflow now retains screen captures, OCR text and serial
+  diagnostics for one day on failure; the ISO artifact is uploaded only after
+  the complete validation job succeeds.
