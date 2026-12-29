@@ -1,6 +1,6 @@
 # MineLinux GUI-First Development Roadmap
 
-**Status:** Approved execution plan; implementation is in progress on `feat/gui-first-development`.
+**Status:** Approved execution plan; initial launcher/hotbar implementation is committed on `feat/gui-first-development`; latest CI verification is pending.
 **Repository:** `MineLinux/Mine-Linux`
 **Product target:** A complete custom MineLinux desktop environment, not a static theme or mockup.
 **Desktop stack:** Qt 6/QML + Wayland + labwc, with XWayland compatibility.
@@ -146,10 +146,10 @@ In disposable virtual machines and supported hardware where available:
 ## Immediate execution order
 
 1. Review the current QML screens and ShellBridge against the existing GUI audit.
-2. Fix the known desktop 0.7.0 service-test include-path issue and obtain a fresh green CI run.
-3. Adopt shared design tokens across existing screens.
-4. Complete keyboard-first hotbar and launcher behavior; replace placeholder icons with original/licensed assets.
-5. Improve Mine Settings and Mine Welcome state correctness.
-6. Implement the real top panel/quick settings and panorama engine.
-7. Expand first-party applications in approved priority order.
-8. Run the complete desktop validation matrix before returning to ISO work.
+2. Keep the 0.7.0 service-test include-path fix protected by the successful run #110 baseline; verify every new GUI commit with CI.
+3. Complete launcher behavior: generic file-manager launch, favorites/recent apps, empty/loading states and focus restoration.
+4. Adopt shared design tokens across Main, launcher, Settings, Welcome, Monitor and Notes.
+5. Complete keyboard-first hotbar behavior and replace placeholder glyphs with original/licensed icons.
+6. Improve Mine Settings and Mine Welcome state correctness.
+7. Implement the real top panel/quick settings and shared panorama engine.
+8. Expand first-party applications in approved priority order; run the complete desktop validation matrix before returning to ISO work.
