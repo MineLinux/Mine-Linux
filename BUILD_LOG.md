@@ -382,3 +382,14 @@ Append chronological entries. Record exact commands, environment, exit status, r
 - Strengthened live-user preparation: systemd-sysusers now explicitly creates the live user's home directory, and the SDDM service pre-start ensures the account and private home exist before authentication.
 - Commits: smoke-test click and strict OCR `476b067`; sysusers home `1bedb91`; SDDM preflight `0cee3af`.
 - Latest run #52549233158 passed source validation; ISO build is queued. The BIOS live login and Mine Welcome test are not yet verified on this new ISO.
+
+
+## 2026-12-29 — SDDM display-manager registration audit (workflow not run)
+
+- Reviewed failed workflow #52563307357 logs for both BIOS and UEFI. The ISO build and checksum succeeded; both QEMU jobs reported `[FAILED] Failed to start Simple Desktop Display Manager`. The greeter OCR failure is a downstream symptom, not the root cause.
+- The live profile previously created a direct `graphical.target.wants/sddm.service` link but omitted systemd's conventional `display-manager.service` alias.
+- Added the standard `/etc/systemd/system/display-manager.service -> /usr/lib/systemd/system/sddm.service` alias and a `graphical.target.wants/display-manager.service` dependency, retaining the direct SDDM wants link.
+- Added build-time assertions for the alias target and graphical-target dependency.
+- Static validation performed locally: `bash -n` passed for the isolated enablement block; symlink target and dependency assertions passed.
+- Change committed on `fix-sddm-display-manager`: `72df34c1b76ca222dc5b0ab673714f6a30274d934890a60882098abfea299a45`.
+- Important limitation: the previous QEMU logs do not contain SDDM's underlying journal/status output, so the precise reason the service exited has not yet been proven. This change corrects display-manager registration but is not claimed as a verified SDDM startup fix. No workflow was triggered, per instruction.
