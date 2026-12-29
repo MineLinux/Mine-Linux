@@ -109,3 +109,15 @@ Append chronological entries. Record exact commands, environment, exit status, r
 - GitHub Actions desktop CI run #146 / `52586097173` was still `in_progress` when checked; do not mark this commit tested until a final conclusion is available.
 - Source review finding: `Files` hotbar action hard-codes `org.kde.dolphin`; Dolphin is not a dependency in `desktop/PKGBUILD`. This may fail on a minimal installation and is queued for correction.
 - No main-branch changes, merge, PR, ISO build or destructive operation.
+
+
+## 2026-12-30 — GUI-first implementation CI #146 passed
+- Workflow run #146 / `52586097173` completed successfully for exact source commit `4f77427f68c3999aed392a2a8375c083ef6e04a0a163bf8357002b98f01dac2c`.
+- Environment: GitHub Actions Ubuntu runner; build and test steps executed inside `archlinux:base-devel` with current Arch Qt 6 and labwc packages.
+- CMake configured and all 42 Ninja compile/link steps passed, including QML cache generation/compilation for Main, MineTheme, MineSurface, MineActionButton, MineWelcome, MineSettings, MineMonitor and MineNotes.
+- MineLinux service bridge integration tests passed; service command safety checks passed.
+- labwc 0.20.3 started and created `wayland-0`; MineLinux shell remained alive in the headless Wayland session.
+- labwc autostart recovery tests and desktop static source checks passed.
+- Five-second offscreen shell smoke test passed.
+- Unprivileged `makepkg` successfully produced `minelinux-shell 0.7.0-1` and its debug package.
+- This validates the source commit in CI. It does not establish pointer/keyboard interaction behavior in a real visual session, physical hardware compatibility, installed-system behavior or ISO readiness.
