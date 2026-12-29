@@ -62,6 +62,7 @@ jobs:
               cmake -S desktop -B build/desktop -G Ninja -DCMAKE_BUILD_TYPE=Release
               cmake --build build/desktop --parallel 2
               bash desktop/tests/check-source.sh
+              for script in iso/build-iso.sh iso/qemu-smoke.sh desktop/tests/sddm-greeter-smoke.sh; do bash -n "$script"; done
               /usr/lib/qt6/bin/qmllint desktop/sddm-theme/Main.qml
               useradd --create-home builder
               cp -a desktop /tmp/minelinux-desktop-package
