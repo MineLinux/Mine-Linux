@@ -8,6 +8,7 @@ fi
 
 ROOT="${ROOT:-/workspace}"
 ARCHISO_COMMIT="8e3ead17e1e5cfde503534d23be918b8787d3dd3"
+SNAPSHOT_DATE="$(date -u -d "@$SOURCE_DATE_EPOCH" +%Y/%m/%d)"
 UPSTREAM_ARCHIVE="$ROOT/archiso-upstream.tar.gz"
 UPSTREAM_DIR="$ROOT/archiso-upstream"
 PROFILE="$ROOT/profile"
@@ -66,6 +67,8 @@ PACKAGES
 cp "$ROOT"/desktop/minelinux-shell-*.pkg.tar.* "$REPO_DIR/"
 repo-add "$REPO_DIR/minelinux-local.db.tar.gz" "$REPO_DIR"/*.pkg.tar.*
 
+sed -i "s|^Include = /etc/pacman.d/mirrorlist$|Server = https://archive.archlinux.org/repos/$SNAPSHOT_DATE/\\$repo/os/\\$arch|" \
+    "$PROFILE/pacman.conf"
 sed -i '/^\[core\]/i [minelinux-local]\nSigLevel = Optional TrustAll\nServer = file:///workspace/repo\n' \
     "$PROFILE/pacman.conf"
 
@@ -122,8 +125,9 @@ grep -RIl 'Arch Linux install medium\|Arch Linux' "$PROFILE/syslinux" "$PROFILE/
     printf 'Archiso source commit: %s\n' "$ARCHISO_COMMIT"
     printf 'Archiso package: '
     pacman -Q archiso
-    printf 'Build UTC: %s\n' "$(date -u +%FT%TZ)"
-    printf 'Repository snapshot: rolling Arch repositories at build time\n'
+    printf 'SOURCE_DATE_EPOCH: %s\n' "$SOURCE_DATE_EPOCH"
+    printf 'Build UTC: %s\n' "$(date -u -d "@$SOURCE_DATE_EPOCH" +%FT%TZ)"
+    printf 'Arch Linux Archive snapshot: %s\n' "$SNAPSHOT_DATE"
 } > "$OUT_DIR/BUILD-MANIFEST.txt"
 
 mkarchiso -v -w "$WORK_DIR" -o "$OUT_DIR" "$PROFILE"
