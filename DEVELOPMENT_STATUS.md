@@ -349,3 +349,10 @@ All requirements in `PROJECT_BLUEPRINT.md` remain approved. Documentation and pa
 - Build uses pinned Arch Linux Archive package inputs; the live image enables core, extra and multilib through /etc/pacman.d/mirrorlist. Added pacman-mirrorlist to the ISO package list.
 - Mine Update remains included and is checked in the generated live rootfs. Desktop package CI #52520533453 passed.
 - Pending: latest ISO build, checksum, BIOS/UEFI QEMU boot and Mine Welcome first-run validation.
+
+
+## 2026-12-29 — ISO syntax failure corrected
+
+- Latest failed ISO workflow #52530937813 reached the Archiso build stage but stopped at `iso/build-iso.sh:215` due to three malformed `if` block terminators (`}` used instead of `fi`).
+- All three corrected in commit `0597e50cc85301cb9659a8e4ef180171d202ebec0481e4ae34f377919dc6d689`.
+- Retry #52533784560 is queued. ISO build, checksum, BIOS/UEFI boot and Mine Welcome validation are still pending.
