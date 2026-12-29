@@ -8,6 +8,7 @@
 #include <QEventLoop>
 #include <QTimer>
 #include <QDirIterator>
+#include <QFile>
 #include <QDebug>
 #include <cstdio>
 
@@ -26,8 +27,10 @@ int main(int argc, char *argv[])
     }
     QQmlApplicationEngine engine;
     QObject::connect(&engine, &QQmlApplicationEngine::warnings, &app, [](const QList<QQmlError> &warnings) {
-        for (const QQmlError &warning : warnings)
+        for (const QQmlError &warning : warnings) {
             qWarning().noquote() << warning.toString();
+            std::fprintf(stderr, "MineLinux QML warning: %s\\n", warning.toString().toUtf8().constData());
+        }
     });
     ShellBridge bridge;
     engine.rootContext()->setContextProperty(QStringLiteral("shellBridge"), &bridge);
@@ -35,18 +38,19 @@ int main(int argc, char *argv[])
     bool qmlLoadFinished = false;
     QObject::connect(&engine, &QQmlApplicationEngine::objectCreated, &app,
                      [&qmlLoadLoop, &qmlLoadFinished](QObject *object, const QUrl &url) {
-        Q_UNUSED(url);
         qmlLoadFinished = true;
-        if (!object) qCritical() << "MineLinux shell: QML root object creation returned null.";
+        std::fprintf(stderr, "MineLinux QML objectCreated: object=%p url=%s\\n", static_cast<void *>(object), url.toString().toUtf8().constData());
         qmlLoadLoop.quit();
     });
     QObject::connect(&engine, &QQmlApplicationEngine::objectCreationFailed, &app,
                      [&qmlLoadLoop, &qmlLoadFinished](const QUrl &url) {
         qmlLoadFinished = true;
-        qCritical() << "MineLinux shell: QML object creation failed at" << url;
+        std::fprintf(stderr, "MineLinux QML objectCreationFailed: url=%s\\n", url.toString().toUtf8().constData());
         qmlLoadLoop.quit();
     });
     if (traceStartup) std::fprintf(stderr, "MineLinux startup: loading QML module.\\n");
+    QFile qmlResource(QStringLiteral(":/qt/qml/MineLinux/Shell/Main.qml"));
+    if (traceStartup) std::fprintf(stderr, "MineLinux startup: qml resource open=%d\\n", qmlResource.open(QIODevice::ReadOnly));
     engine.load(QUrl(QStringLiteral("qrc:/qt/qml/MineLinux/Shell/Main.qml")));
     if (!qmlLoadFinished && engine.rootObjects().isEmpty()) {
         QTimer::singleShot(10000, &qmlLoadLoop, &QEventLoop::quit);
