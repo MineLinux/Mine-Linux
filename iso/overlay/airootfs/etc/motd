@@ -1,0 +1,7 @@
+Welcome to MineLinux Live.
+
+Choose “Try MineLinux (Live)” on the login screen to enter the temporary,
+unprivileged live session. It has no administrator privileges and its changes
+are discarded when the live environment is shut down.
+
+This image does not include an installer. Do not use it to install to disk.
