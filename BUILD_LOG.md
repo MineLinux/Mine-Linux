@@ -44,9 +44,7 @@ Append chronological entries. Record exact commands, environment, exit status, r
 - Recovery startup, QTP0001 policy and package 0.5.1 were committed after run #61; their CI result is pending.
 - No live Wayland/labwc visual session test has been performed.
 
-
 ## 2026-12-29 — Real desktop system service integration (0.6.0)
-
 - Added an asynchronous QProcess-backed system service layer to ShellBridge with bounded command execution and explicit unavailable/error reporting.
 - Integrated NetworkManager status and Wi-Fi radio enable/disable controls using nmcli.
 - Integrated PipeWire/WirePlumber default output status, mute/unmute and volume setting using wpctl. Volume is applied after slider release to avoid spawning a process for every drag event.
@@ -58,7 +56,6 @@ Append chronological entries. Record exact commands, environment, exit status, r
 - Tests: pending fresh GitHub Actions run for this commit. No live hardware or Wayland service tests have been run.
 
 ## 2026-12-29 — Structured service integration and safe device/display controls (0.7.0)
-
 - Replaced plain command-output service status with structured Qt state maps and dedicated properties for audio, saved network profiles, Bluetooth devices and display outputs.
 - Added current PipeWire default-output volume/mute parsing and live slider initialization.
 - Added saved NetworkManager profile listing and UUID-validated connection activation.
@@ -67,4 +64,5 @@ Append chronological entries. Record exact commands, environment, exit status, r
 - Added a C++ integration test executable with mocked command tools and a shell harness checking structured parsing and command arguments.
 - Added a headless labwc + Qt Wayland smoke test to the Arch CI workflow.
 - Bumped package version to 0.7.0.
-- CI status: pending; no claim of test success until GitHub Actions completes. Headless CI is not physical hardware validation.
+- Initial CI run #103 / 52493222469 failed during compilation: service test source included ShellBridge.h but its CMake target lacked the desktop/src include path. The main shell target compiled; downstream tests did not run.
+- Corrective CMake change adds desktop/src to the service test target include directories. A fresh CI run is required; no successful validation is claimed yet.
