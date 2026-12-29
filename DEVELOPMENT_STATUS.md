@@ -93,3 +93,5 @@ All requirements in `PROJECT_BLUEPRINT.md` remain approved. Documentation and pa
 - The offscreen QML smoke test, source checks and unprivileged package build remain unverified for 0.7.0 because run #107 stopped before those stages.
 
 - Follow-up run #108 / `52498728094` failed at the old workflow's direct `labwc --version` diagnostic, before reaching the revised smoke script. It does not test the ELF-loader workaround. Current-head run #109 / `52498732751` is the first run using the revised workflow and remains pending final log inspection.
+
+- Run #109 / `52498732751`: the ELF-loader workaround worked and labwc started its headless output, but the test expected a preselected socket name while labwc created `wayland-0`. Commit `dae5e680` now discovers the socket dynamically. Current-head validation is pending; no 0.7.0 full CI pass is claimed.
