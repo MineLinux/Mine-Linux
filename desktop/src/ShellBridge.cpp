@@ -250,7 +250,8 @@ void ShellBridge::rollbackDisplayConfiguration()
 }
 void ShellBridge::startWindowTracker(){if(qEnvironmentVariableIsEmpty("WAYLAND_DISPLAY"))return;m_windowTracker.setProgram(QStringLiteral("/usr/bin/minelinux-window-tracker"));m_windowTracker.setProcessChannelMode(QProcess::SeparateChannels);m_windowTracker.start();}
 void ShellBridge::consumeWindowTrackerOutput(){while(m_windowTracker.canReadLine()){const QByteArray line=m_windowTracker.readLine().trimmed();QJsonParseError error;const QJsonDocument doc=QJsonDocument::fromJson(line,&error);if(error.error!=QJsonParseError::NoError||!doc.isObject())continue;const QJsonObject payload=doc.object();if(!payload.value(QStringLiteral("available")).toBool())continue;const QVariantList next=payload.value(QStringLiteral("windows")).toArray().toVariantList();if(!m_windowTrackingAvailable||next!=m_runningWindows){m_windowTrackingAvailable=true;m_runningWindows=next;emit runningWindowsChanged();}}}
-\nvoid ShellBridge::refreshApplications()
+
+void ShellBridge::refreshApplications()
 {
     QMap<QString, QVariantMap> discovered;
     QSet<QString> seenIds;
