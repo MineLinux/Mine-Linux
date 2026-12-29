@@ -25,14 +25,14 @@ All requirements in `PROJECT_BLUEPRINT.md` remain approved. Documentation and pa
 |---|---|---|
 | Arch base / Archiso | Pending | Reproducible profile build and live boot |
 | systemd integration | Pending | Unit review, dependency ordering and boot tests |
-| Wayland / labwc | In progress | Session/autostart package source exists; live session stability test pending |
-| Qt 6/QML shell | In progress | Full-screen shell, launcher, first-run, settings, monitor and notes; latest CI pending |
+| Wayland / labwc | In progress | Session/autostart source and recovery terminal fallback; live session test pending |
+| Qt 6/QML shell | In progress | Full-screen shell, launcher, first-run, settings, monitor and notes; CI #61 passed for 0.5.0 |
 | SDDM | Pending | Branded login and session selection test |
 | Java hotbar | In progress | Nine action slots exist; authentic licensed texture and full interaction still pending |
 | Mine Welcome | In progress | Resumable local preferences; system locale/timezone/input/network/account integrations pending |
 | Mine Settings | In progress | Wallpaper/date preferences work locally; system service backends pending |
-| Mine Monitor | In progress | Live CPU, memory and uptime source implemented; latest CI and runtime validation pending |
-| Mine Notes | In progress | Local auto-save editor implemented in QML; latest CI/runtime validation pending |
+| Mine Monitor | In progress | Live CPU, memory and uptime source; CI #61 passed |
+| Mine Notes | In progress | Local auto-save editor; CI #61 passed |
 | Mine Software | Pending | Arch package and Flatpak UI/backend |
 | First-party applications | Pending | Launcher discovers installed desktop entries; remaining Mine apps pending |
 | Mine Explorer / Ender Chest | Pending | File operations and consent-based provider integrations |
@@ -47,9 +47,9 @@ All requirements in `PROJECT_BLUEPRINT.md` remain approved. Documentation and pa
 
 ## Verified tests
 
-- Baseline desktop CI run `52319228877` passed on 2026-12-28: CMake configure, Ninja build, static source checks, five-second offscreen Qt/QML smoke test and unprivileged Arch package build.
-- GitHub Actions run `52487185440` (run #42) passed on 2026-12-29 for the earlier desktop frontend.
-- Mine Monitor, shared settings state and Mine Notes were added after run #42; their fresh CI result is pending.
+- Baseline desktop CI run `52319228877` passed on 2026-12-28.
+- GitHub Actions run `52488560566` (run #61) passed for commit `1bbdee7`: 31-step Ninja compile, all five QML components compiled, static source checks, five-second offscreen Qt/QML smoke test and unprivileged Arch package build (0.5.0-1).
+- Recovery terminal startup, QTP0001 policy and package 0.5.1 were added after run #61; a fresh CI result is pending.
 - No live Wayland/labwc session, installer run or full ISO qualification is claimed.
 
 ## Blockers and constraints
@@ -61,9 +61,8 @@ All requirements in `PROJECT_BLUEPRINT.md` remain approved. Documentation and pa
 
 ## Next engineering gates
 
-1. Complete CI build and QML runtime smoke test for the latest Mine Monitor and Mine Notes changes.
-2. Fix any actual compiler, QML or package errors shown by CI.
-3. Run the desktop in a real Wayland/labwc session and validate first boot, launcher, application discovery, monitor, notes and preferences.
-4. Integrate the desktop package into the Archiso profile and validate UEFI live boot.
-5. Continue real system service backends and first-party applications.
-6. Qualify installation, reboot, login, networking, audio, graphics, updates, backup and recovery before calling an ISO release-ready.
+1. Complete CI for package 0.5.1 and recovery startup.
+2. Run the desktop in a real Wayland/labwc session and validate first boot, launcher, application discovery, monitor, notes, preferences and fallback behavior.
+3. Integrate the desktop package into the Archiso profile and validate UEFI live boot.
+4. Continue real system service backends and first-party applications.
+5. Qualify installation, reboot, login, networking, audio, graphics, updates, backup and recovery before calling an ISO release-ready.
