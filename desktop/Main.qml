@@ -15,6 +15,7 @@ ApplicationWindow {
     property bool settingsOpen: false
     property bool monitorOpen: false
     property bool notesOpen: false
+    property bool quickSettingsOpen: false
     property string statusMessage: ""
 
     MineTheme { id: mineTheme }
@@ -41,6 +42,9 @@ ApplicationWindow {
         property string language: "English (United States)"
         property string keyboard: "Default"
         property string timezone: "System default"
+        property var pinnedApplicationIds: ["__terminal", "__files", "__settings", "__notes", "__monitor", "__update"]
+        property var favoriteApplicationIds: []
+        property var recentApplicationIds: []
     }
 
     Settings {
@@ -116,17 +120,7 @@ ApplicationWindow {
         spacing: 2
 
         Repeater {
-            model: [
-                { label: "Launcher", glyph: "◆", action: "launcher" },
-                { label: "Mine Terminal", glyph: ">_", action: "terminal" },
-                { label: "Files", glyph: "▤", action: "files" },
-                { label: "Web Browser", glyph: "◎", action: "web" },
-                { label: "Mine Settings", glyph: "⚙", action: "settings" },
-                { label: "Mine Update", glyph: "↻", action: "update" },
-                { label: "Mine Notes", glyph: "▧", action: "notes" },
-                { label: "Mine Monitor", glyph: "▥", action: "monitor" },
-                { label: "Workspaces", glyph: "▦", action: "workspace" }
-            ]
+            model: root.hotbarModel()
 
             delegate: Button {
                 id: hotbarButton
@@ -138,7 +132,7 @@ ApplicationWindow {
                 Accessible.name: modelData.label
                 Accessible.description: "Open " + modelData.label
                 ToolTip.visible: hovered
-                ToolTip.text: modelData.label
+                ToolTip.text: modelData.name
                 ToolTip.delay: 450
 
                 contentItem: Text {
@@ -157,30 +151,10 @@ ApplicationWindow {
                 }
 
                 onClicked: {
-                    switch (modelData.action) {
-                    case "launcher":
+                    if (modelData.action === "launcher") {
                         if (root.launcherOpen) root.launcherOpen = false
                         else { root.launcherFocusReturnItem = hotbarButton; root.launcherOpen = true }
-                        break
-                    case "terminal":
-                        if (!shellBridge.launchTerminal()) root.statusMessage = "Mine Terminal could not be started."
-                        break
-                    case "files":
-                        if (!shellBridge.launchFileManager()) root.statusMessage = "The default file manager could not open your home folder."
-                        break
-                    case "web":
-                        if (!shellBridge.launchDesktopEntry("firefox")) root.statusMessage = "No Firefox desktop entry was found."
-                        break
-                    case "settings": root.settingsOpen = true; break
-                    case "update":
-                        if (!shellBridge.launchUpdater()) root.statusMessage = "Mine Update is not installed yet."
-                        break
-                    case "notes": root.notesOpen = true; break
-                    case "monitor": root.monitorOpen = true; break
-                    default:
-                        root.statusMessage = modelData.label + " integration is not available in this build."
-                        break
-                    }
+                    } else root.launchApplication(modelData)
                 }
             }
         }
@@ -368,7 +342,7 @@ ApplicationWindow {
                 Layout.fillHeight: true
                 clip: true
                 cellWidth: 142
-                cellHeight: 92
+                cellHeight: 122
                 keyNavigationEnabled: true
                 keyNavigationWraps: true
                 model: launcherPanel.filteredApplications
@@ -381,24 +355,22 @@ ApplicationWindow {
                     event.accepted = true
                 }
 
-                delegate: Button {
+                delegate: Item {
                     required property var modelData
                     width: appGrid.cellWidth - 8
                     height: appGrid.cellHeight - 8
-                    text: modelData.name
-                    icon.name: modelData.icon
-                    display: AbstractButton.TextUnderIcon
-                    onClicked: {
-                        if (modelData.id === "__settings") {
-                            root.settingsOpen = true
-                        } else if (modelData.id === "__monitor") {
-                            root.monitorOpen = true
-                        } else if (modelData.id === "__notes") {
-                            root.notesOpen = true
-                        } else if (!shellBridge.launchDesktopEntry(modelData.id)) {
-                            root.statusMessage = "Could not launch " + modelData.name + "."
+                    ColumnLayout {
+                        anchors.fill: parent
+                        spacing: 1
+                        Button { Layout.fillWidth: true; Layout.fillHeight: true; text: modelData.name; icon.name: modelData.icon; display: AbstractButton.TextUnderIcon; onClicked: root.launchApplication(modelData) }
+                        RowLayout {
+                            Layout.fillWidth: true
+                            spacing: 0
+                            ToolButton { text: desktopPreferences.favoriteApplicationIds.includes(modelData.id) ? "★" : "☆"; Accessible.name: "Toggle favorite for " + modelData.name; onClicked: root.toggleFavorite(modelData.id) }
+                            ToolButton { text: desktopPreferences.pinnedApplicationIds.includes(modelData.id) ? "Unpin" : "Pin"; Accessible.name: "Toggle hotbar pin for " + modelData.name; onClicked: root.togglePinned(modelData.id) }
+                            ToolButton { text: "↑"; enabled: desktopPreferences.pinnedApplicationIds.indexOf(modelData.id) > 0; onClicked: root.movePinned(modelData.id, -1) }
+                            ToolButton { text: "↓"; enabled: desktopPreferences.pinnedApplicationIds.indexOf(modelData.id) >= 0 && desktopPreferences.pinnedApplicationIds.indexOf(modelData.id) < desktopPreferences.pinnedApplicationIds.length - 1; onClicked: root.movePinned(modelData.id, 1) }
                         }
-                        root.launcherOpen = false
                     }
                 }
             }

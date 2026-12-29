@@ -24,6 +24,8 @@ package() {
     DESTDIR="$pkgdir" cmake --install "$startdir/../minelinux-shell-build"
     install -Dm644 "$startdir/session/minelinux.desktop" \
         "$pkgdir/usr/share/wayland-sessions/minelinux.desktop"
+    install -d "$pkgdir/usr/share/icons/hicolor/scalable/apps"
+    install -m644 "$startdir"/assets/icons/minelinux-*.svg "$pkgdir/usr/share/icons/hicolor/scalable/apps/"
     install -Dm755 "$startdir/session/autostart" \
         "$pkgdir/etc/xdg/labwc/autostart"
 }
