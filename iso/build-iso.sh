@@ -115,6 +115,29 @@ done
 
 cp -a "$ROOT/iso/overlay/airootfs/." "$PROFILE/airootfs/"
 
+# Install the runtime pacman configuration into the live-root overlay BEFORE
+# mkarchiso snapshots the root filesystem into the ISO.
+install -d -m 0755 "$PROFILE/airootfs/etc"
+cp /etc/pacman.conf "$PROFILE/airootfs/etc/pacman.conf"
+sed -i -e '/^DisableDownloadTimeout$/d' -e '/^ParallelDownloads = 2$/d' \
+    -e 's|^Server = https://archive\\.archlinux\\.org/repos/[^ ]*/\\$repo/os/\\$arch$|Include = /etc/pacman.d/mirrorlist|' \
+    "$PROFILE/airootfs/etc/pacman.conf"
+if grep -q 'archive.archlinux.org/repos' "$PROFILE/airootfs/etc/pacman.conf"; then
+    echo "Runtime pacman.conf still contains the build snapshot URL." >&2
+    exit 1
+fi
+for repo in core extra multilib; do
+    awk -v section="[$repo]" '
+        $0 == section { found=1; next }
+        /^\\[/ { if (found) exit }
+        found && $0 == "Include = /etc/pacman.d/mirrorlist" { valid=1 }
+        END { exit !(found && valid) }
+    ' "$PROFILE/airootfs/etc/pacman.conf" || {
+        echo "Runtime pacman.conf is missing rolling repository [$repo]." >&2
+        exit 1
+    }
+done
+
 # Preserve upstream licensing and attribution in the generated live image.
 mkdir -p "$PROFILE/airootfs/usr/share/doc/minelinux/archiso"
 install -m 0644 "$UPSTREAM_DIR/LICENSE" \
@@ -180,43 +203,32 @@ test -f "$AIROOTFS/etc/pacman.conf" || {
     exit 1
 }
 
-# Do not carry build-only transfer settings into the user's live system.
-sed -i -e '/^DisableDownloadTimeout$/d' -e '/^ParallelDownloads = 2$/d' \
-    "$AIROOTFS/etc/pacman.conf"
-# The archive snapshot is a build input only. Restore the standard mirrorlist
-# in the booted system so Mine Update can follow Arch's rolling repositories.
-sed -i '/^Server = https:\/\/archive\.archlinux\.org\/repos\//c\Include = /etc/pacman.d/mirrorlist' \
-    "$AIROOTFS/etc/pacman.conf"
-# The temporary CI-local repository is also build-only.
-sed -i '/^\[minelinux-local\]$/,/^$/d' "$AIROOTFS/etc/pacman.conf"
-
-if grep -q 'archive.archlinux.org/repos' "$AIROOTFS/etc/pacman.conf"; then
-    echo "The live pacman.conf is still pinned to the build snapshot." >&2
-    exit 1
-fi
-if grep -q '^Server = file:///workspace/repo$' "$AIROOTFS/etc/pacman.conf"; then
-    echo "The live pacman.conf still contains the temporary CI repository." >&2
-    exit 1
-fi
-if [[ "$(grep -c '^Include = /etc/pacman.d/mirrorlist$' "$AIROOTFS/etc/pacman.conf")" -ne 3 ]]; then
-    echo "Expected exactly three live rolling mirrorlist entries for core, extra and multilib." >&2
-    exit 1
-fi
-test -s "$AIROOTFS/etc/pacman.d/mirrorlist" || {
-    echo "The live system's standard Arch mirrorlist is missing or empty." >&2
+# Validate the generated live filesystem only. Do not modify it after mkarchiso
+# has produced the bootable ISO.
+if ! cmp -s "$PROFILE/airootfs/etc/pacman.conf" "$AIROOTFS/etc/pacman.conf"; then
+    echo "The generated live rootfs pacman.conf differs from the approved runtime configuration." >&2
+    diff -u "$PROFILE/airootfs/etc/pacman.conf" "$AIROOTFS/etc/pacman.conf" || true
     exit 1
 }
 for repo in core extra multilib; do
     awk -v section="[$repo]" '
         $0 == section { found=1; next }
-        /^\[/ { if (found) exit }
+        /^\\[/ { if (found) exit }
         found && $0 == "Include = /etc/pacman.d/mirrorlist" { valid=1 }
         END { exit !(found && valid) }
     ' "$AIROOTFS/etc/pacman.conf" || {
-        echo "The live system repository [$repo] is not configured with the rolling mirrorlist." >&2
+        echo "The live system is missing rolling repository [$repo]." >&2
         exit 1
     }
 done
+test -s "$AIROOTFS/etc/pacman.d/mirrorlist" || {
+    echo "The live system mirrorlist is missing or empty." >&2
+    exit 1
+}
+if grep -q "archive.archlinux.org/repos" "$AIROOTFS/etc/pacman.conf" || grep -q "^Server = file:///workspace/repo$" "$AIROOTFS/etc/pacman.conf"; then
+    echo "A build-only repository URL leaked into the live rootfs." >&2
+    exit 1
+}
 
 if [[ -d "$AIROOTFS/var/lib/pacman/local" ]]; then
     pacman --config "$AIROOTFS/etc/pacman.conf" --root "$AIROOTFS" \
@@ -224,11 +236,11 @@ if [[ -d "$AIROOTFS/var/lib/pacman/local" ]]; then
 else
     echo "Archiso did not retain the package database at the expected path." >&2
     exit 1
-fi
+}
 
-ISO="$(find "$OUT_DIR" -maxdepth 1 -type f -name '*.iso' -print -quit)"
+ISO="$(find "$OUT_DIR" -maxdepth 1 -type f -name "*.iso" -print -quit)"
 test -n "$ISO" || { echo "No ISO was generated." >&2; exit 1; }
-if [[ -n "$(find "$OUT_DIR" -maxdepth 1 -type f -name '*.iso' -print | sed -n '2p')" ]]; then
+if [[ -n "$(find "$OUT_DIR" -maxdepth 1 -type f -name "*.iso" -print | sed -n "2p")" ]]; then
     echo "Expected exactly one ISO in the output directory." >&2
     exit 1
 fi
@@ -237,35 +249,30 @@ test -x "$AIROOTFS/usr/bin/mine-update" || {
     echo "Preinstalled mine-update command is missing from the live rootfs." >&2
     exit 1
 }
-grep -q '^\[multilib\]$' "$AIROOTFS/etc/pacman.conf" || {
-    echo "The live system pacman.conf does not enable [multilib]." >&2
-    exit 1
-}
 
 sha256sum "$ISO" > "$ISO.sha256"
 sha256sum -c "$ISO.sha256"
 
 command -v xorriso >/dev/null
 xorriso -indev "$ISO" -report_el_torito plain > "$OUT_DIR/ELTORITO-REPORT.txt" 2>&1
-grep -q 'El Torito' "$OUT_DIR/ELTORITO-REPORT.txt"
-grep -q 'MineLinux' "$PROFILE/syslinux/archiso_sys-linux.cfg" 2>/dev/null || \
-    grep -Rqs 'MineLinux' "$PROFILE/syslinux" "$PROFILE/efiboot"
+grep -q "El Torito" "$OUT_DIR/ELTORITO-REPORT.txt"
+grep -q "MineLinux" "$PROFILE/syslinux/archiso_sys-linux.cfg" 2>/dev/null || \
+    grep -Rqs "MineLinux" "$PROFILE/syslinux" "$PROFILE/efiboot"
 
 # Installer must not be shipped or advertised in this pre-installer image.
-if grep -Eq '^[[:space:]]*(archinstall|calamares)[[:space:]]*$' "$PROFILE/packages.x86_64"; then
+if grep -Eq "^[[:space:]]*(archinstall|calamares)[[:space:]]*$" "$PROFILE/packages.x86_64"; then
     echo "Installer package unexpectedly present in packages.x86_64:" >&2
-    grep -En '^[[:space:]]*(archinstall|calamares)[[:space:]]*$' "$PROFILE/packages.x86_64" >&2
+    grep -En "^[[:space:]]*(archinstall|calamares)[[:space:]]*$" "$PROFILE/packages.x86_64" >&2
     exit 1
 fi
-if grep -RniE '^[[:space:]]*(menu[[:space:]]+label|label|title)[[:space:]].*([Ii]nstall[[:space:]]+MineLinux|[Cc]alamares)' \
-    "$PROFILE/syslinux" "$PROFILE/efiboot"; then
+if grep -RniE "^[[:space:]]*(menu[[:space:]]+label|label|title)[[:space:]].*([Ii]nstall[[:space:]]+MineLinux|[Cc]alamares)" "$PROFILE/syslinux" "$PROFILE/efiboot"; then
     echo "Installer boot-menu entry unexpectedly present." >&2
     exit 1
 fi
-if grep -Rni 'install MineLinux' "$PROFILE/syslinux" "$PROFILE/efiboot"; then
+if grep -Rni "install MineLinux" "$PROFILE/syslinux" "$PROFILE/efiboot"; then
     echo "The pre-installer boot menu still advertises an unavailable installer." >&2
     exit 1
 fi
 
-printf 'ISO: %s\n' "$ISO"
-printf 'SHA256: %s\n' "$(cut -d' ' -f1 "$ISO.sha256")"
+printf "ISO: %s\\n" "$ISO"
+printf "SHA256: %s\\n" "$(cut -d" " -f1 "$ISO.sha256")"
