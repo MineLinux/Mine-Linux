@@ -6,6 +6,8 @@ for source in CMakeLists.txt src/main.cpp src/ShellBridge.cpp src/ShellBridge.h 
     test -s "$ROOT/$source"
 done
 
+sh -n "$ROOT/session/autostart"
+
 grep -q 'visibility: Window.FullScreen' "$ROOT/Main.qml"
 grep -q 'ToolTip.text: modelData.label' "$ROOT/Main.qml"
 grep -q 'MineWelcome' "$ROOT/Main.qml"
@@ -29,6 +31,7 @@ grep -q 'QFile uptimeFile' "$ROOT/src/ShellBridge.cpp"
 grep -q 'systemStatsChanged' "$ROOT/src/ShellBridge.cpp"
 grep -q 'QProcess::startDetached' "$ROOT/src/ShellBridge.cpp"
 grep -q 'MineLinux-Recovery' "$ROOT/session/autostart"
+grep -q 'MINELINUX_SHELL_EXIT' "$ROOT/session/autostart"
 grep -q 'qt_policy(SET QTP0001 NEW)' "$ROOT/CMakeLists.txt"
 
 if grep -R -n -E 'PlasmaShell|plasmashell' \
