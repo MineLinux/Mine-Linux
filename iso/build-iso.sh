@@ -172,8 +172,22 @@ grep -RIl 'Arch Linux install medium\|Arch Linux' "$PROFILE/syslinux" "$PROFILE/
 mkarchiso -v -w "$WORK_DIR" -o "$OUT_DIR" "$PROFILE"
 
 AIROOTFS="$WORK_DIR/x86_64/airootfs"
+test -f "$AIROOTFS/etc/pacman.conf" || {
+    echo "Archiso did not place pacman.conf in the live root filesystem." >&2
+    exit 1
+}
+# The temporary CI-local repository is only a build input. Do not leave a
+# file:///workspace entry in the booted live system.
+sed -i '/^\\[minelinux-local\\]$/,/^$/d' "$AIROOTFS/etc/pacman.conf"
+for repo in core extra multilib; do
+    pacman-conf --config "$AIROOTFS/etc/pacman.conf" --repo-list | grep -Fxq "$repo" || {
+        echo "The live system is missing the [$repo] repository." >&2
+        exit 1
+    }
+done
 if [[ -d "$AIROOTFS/var/lib/pacman/local" ]]; then
-    pacman --root "$AIROOTFS" -Q > "$OUT_DIR/PACKAGE-MANIFEST.txt"
+    pacman --config "$AIROOTFS/etc/pacman.conf" --root "$AIROOTFS" \
+        --dbpath "$AIROOTFS/var/lib/pacman" -Q > "$OUT_DIR/PACKAGE-MANIFEST.txt"
 else
     echo "Archiso did not retain the package database at the expected path." >&2
     exit 1
