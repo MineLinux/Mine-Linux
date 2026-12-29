@@ -57,6 +57,10 @@ jobs:
             bash -euc '
               SNAPSHOT_DATE="2026/12/27"
               printf "Server = https://archive.archlinux.org/repos/%s/\$repo/os/\$arch\n" "$SNAPSHOT_DATE" > /etc/pacman.d/mirrorlist
+              sed -i '/^#\\[multilib\\]/,/^#Include =/s/^#//' /etc/pacman.conf
+              for repo in core extra multilib; do
+                pacman-conf --repo-list | grep -Fxq "$repo"
+              done
               pacman -Syyuu --noconfirm --needed archlinux-keyring
               pacman -Syyuu --noconfirm --needed \
                 archiso cmake ninja qt6-base qt6-declarative qt6-wayland \
