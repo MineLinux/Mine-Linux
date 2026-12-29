@@ -5,10 +5,14 @@
 #include <QQmlContext>
 #include <QQmlError>
 #include <QDebug>
+#include <cstdio>
 
 int main(int argc, char *argv[])
 {
+    const bool traceStartup = qEnvironmentVariableIsSet("MINELINUX_DEBUG_STARTUP");
+    if (traceStartup) std::fprintf(stderr, "MineLinux startup: entering QGuiApplication.\\n");
     QGuiApplication app(argc, argv);
+    if (traceStartup) std::fprintf(stderr, "MineLinux startup: QGuiApplication ready.\\n");
     QGuiApplication::setApplicationName(QStringLiteral("MineLinux Shell"));
     QGuiApplication::setOrganizationName(QStringLiteral("MineLinux"));
 
@@ -19,7 +23,9 @@ int main(int argc, char *argv[])
     });
     ShellBridge bridge;
     engine.rootContext()->setContextProperty(QStringLiteral("shellBridge"), &bridge);
+    if (traceStartup) std::fprintf(stderr, "MineLinux startup: loading QML module.\\n");
     engine.loadFromModule(QStringLiteral("MineLinux.Shell"), QStringLiteral("Main"));
+    if (traceStartup) std::fprintf(stderr, "MineLinux startup: root object count=%lld.\\n", static_cast<long long>(engine.rootObjects().size()));
 
     if (engine.rootObjects().isEmpty()) {
         qCritical() << "MineLinux shell: QML engine created no root objects.";
