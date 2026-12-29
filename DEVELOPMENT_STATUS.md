@@ -123,5 +123,6 @@ All requirements in `PROJECT_BLUEPRINT.md` remain approved. Documentation and pa
 
 - Replaced the Files hotbar's hard-coded Dolphin desktop ID with `ShellBridge::launchFileManager()`, using Qt's default URL/file handler to open the user's home directory.
 - Added `xdg-utils` to `desktop/PKGBUILD` and regression assertions for the generic handler path.
-- Began shared theme adoption in `Main.qml` by consuming `MineTheme` tokens for the desktop canvas, primary/secondary text, surfaces, borders, focus and semantic service/status colors.
-- New CI is pending for this increment; the previously passed run #146 applies only to the earlier source commit.
+- Adopted shared `MineTheme` tokens across `Main.qml`, `MineSettings.qml`, `MineWelcome.qml`, `MineMonitor.qml` and `MineNotes.qml`; these core screens no longer contain hard-coded hex color literals.
+- Added static regression checks for theme injection and absence of local palette literals.
+- Latest source commit `e91c080fd7eaee3f535eeaf46414ce2b78630aa218a8c373101c8eefeeb83c17` is covered by desktop CI run #163 (`52587708193`), which was pending at the time of the check. Earlier intermediate runs were cancelled as subsequent source commits superseded them; no success is claimed for this increment.
