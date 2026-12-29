@@ -75,3 +75,6 @@ Append chronological entries. Record exact commands, environment, exit status, r
 - Corrective attempt: commit `d427921` updates the headless smoke script to invoke the installed labwc ELF through its declared dynamic loader, avoiding a direct execve of the labwc file without relaxing container security. Commit `f5846df` removes the earlier direct `labwc --version` diagnostic from the workflow so the test can exercise this path.
 - Validation: run #108 / `52498728094` was queued/in progress on the intermediate commit; run #109 / `52498732751` was pending for the current branch head at the time of this entry. No pass is claimed for either run yet.
 - The later source checks, offscreen QML smoke test and unprivileged package build were not reached in run #107. Main remains untouched.
+
+- Follow-up run #108 / `52498728094` tested intermediate commit `d427921` with the previous workflow version. It reproduced the same direct-execution failure at the diagnostic `labwc --version` (exit 126); it did not reach the updated smoke script. This run does not evaluate the ELF-loader workaround.
+- Current-head run #109 / `52498732751` uses workflow commit `f5846df` and the updated smoke script; it was still in progress at the time of this log update.
