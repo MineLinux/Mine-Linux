@@ -98,7 +98,7 @@ import sys
 path = Path(sys.argv[1])
 lines = path.read_text().splitlines()
 for repo in ("core", "extra", "multilib"):
-    header = re.compile(r"^\\s*#?\\s*\\[\\s*" + re.escape(repo) + r"\\s*\\]\\s*$")
+    header = re.compile(r"^\s*#?\s*\[\s*" + re.escape(repo) + r"\s*\]\s*$")
     start = next((i for i, line in enumerate(lines) if header.match(line)), None)
     if start is None:
         if lines and lines[-1].strip():
@@ -107,14 +107,14 @@ for repo in ("core", "extra", "multilib"):
         continue
     lines[start] = f"[{repo}]"
     end = next((i for i in range(start + 1, len(lines))
-                if re.match(r"^\\s*#?\\s*\\[", lines[i])), len(lines))
+                if re.match(r"^\s*#?\s*\[", lines[i])), len(lines))
     include = next((i for i in range(start + 1, end)
-                    if re.match(r"^\\s*#?\\s*Include\\s*=", lines[i])), None)
+                    if re.match(r"^\s*#?\s*Include\s*=", lines[i])), None)
     if include is None:
         lines.insert(end, "Include = /etc/pacman.d/mirrorlist")
     else:
-        lines[include] = re.sub(r"^\\s*#\\s*", "", lines[include])
-path.write_text("\\n".join(lines) + "\\n")
+        lines[include] = re.sub(r"^\s*#\s*", "", lines[include])
+path.write_text("\n".join(lines) + "\n")
 PY
 }
 
@@ -127,7 +127,7 @@ ensure_official_repositories "$LIVE_PACMAN_CONF"
 # Fail the build early if any official repository is not active in either config.
 for conf in "$PROFILE_DIR/pacman.conf" "$LIVE_PACMAN_CONF"; do
   for repo in core extra multilib; do
-    grep -Eq "^[[:space:]]*\\[$repo\\][[:space:]]*$" "$conf" ||
+    grep -Eq "^[[:space:]]*\[$repo\][[:space:]]*$" "$conf" ||
       die "[$repo] is not enabled in $conf"
   done
 done
