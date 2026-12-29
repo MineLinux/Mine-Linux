@@ -46,6 +46,12 @@ jobs:
               cmake -S desktop -B build/desktop -G Ninja -DCMAKE_BUILD_TYPE=Release
               cmake --build build/desktop --parallel 2
               bash desktop/tests/service-integration-smoke.sh build/desktop/minelinux-service-bridge-test
+              echo "labwc executable diagnostics:"
+              command -v labwc
+              stat "$(command -v labwc)"
+              file "$(command -v labwc)"
+              findmnt -T "$(command -v labwc)" || true
+              labwc --version
               bash desktop/tests/live-labwc-smoke.sh build/desktop/minelinux-shell
               bash desktop/tests/check-source.sh
               bash desktop/tests/smoke-offscreen.sh build/desktop/minelinux-shell
