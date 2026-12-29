@@ -7,6 +7,8 @@
 #include <QUrl>
 #include <QTimer>
 #include <QDebug>
+#include <QFile>
+#include <cstdio>
 
 int main(int argc, char *argv[])
 {
@@ -17,8 +19,10 @@ int main(int argc, char *argv[])
     QQmlApplicationEngine engine;
     QObject::connect(&engine, &QQmlApplicationEngine::warnings, &app,
                      [](const QList<QQmlError> &warnings) {
-        for (const QQmlError &warning : warnings)
+        for (const QQmlError &warning : warnings) {
             qWarning().noquote() << warning.toString();
+            std::fprintf(stderr, "MineLinux QML warning: %s\\n", warning.toString().toUtf8().constData());
+        }
     });
 
     ShellBridge bridge;
@@ -36,15 +40,18 @@ int main(int argc, char *argv[])
             return;
         }
         rootLoaded = true;
-        qWarning() << "MineLinux shell: root QML window loaded.";
+        std::fprintf(stderr, "MineLinux shell: root QML window loaded.\\n");
     });
     QObject::connect(&engine, &QQmlApplicationEngine::objectCreationFailed, &app,
                      [&app, &loadFailed](const QUrl &url) {
         loadFailed = true;
+        std::fprintf(stderr, "MineLinux shell: QML object creation failed at %s\\n", url.toString().toUtf8().constData());
         qCritical() << "MineLinux shell: QML object creation failed at" << url;
         app.exit(1);
     });
 
+    engine.addImportPath(QStringLiteral("qrc:/qt/qml"));
+    std::fprintf(stderr, "MineLinux QML resource present: %d\\n", QFile::exists(QStringLiteral(":/qt/qml/MineLinux/Shell/Main.qml")) ? 1 : 0);
     engine.load(QUrl(QStringLiteral("qrc:/qt/qml/MineLinux/Shell/Main.qml")));
     if (loadFailed)
         return 1;
