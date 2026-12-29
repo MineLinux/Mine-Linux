@@ -228,11 +228,10 @@ jobs:
           retention-days: 1
 
   publish-validated:
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.build_mode == 'full' && success() }}
     name: 05 · Publish validated ISO artifact
     needs: [build-iso, qemu-bios, qemu-uefi]
     runs-on: ubuntu-latest
-    if: success()
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.build_mode == 'full' && success() }}
     steps:
       - name: Download ISO checkpoint
         uses: actions/download-artifact@v4
