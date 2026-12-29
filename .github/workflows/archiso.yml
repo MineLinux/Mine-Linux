@@ -55,7 +55,10 @@ jobs:
             -w /workspace \
             archlinux:base-devel \
             bash -euc '
-              pacman -Syu --noconfirm --needed \
+              SNAPSHOT_DATE="$(date -u -d "@$SOURCE_DATE_EPOCH" +%Y/%m/%d)"
+              printf "Server = https://archive.archlinux.org/repos/%s/\\$repo/os/\\$arch\\n" "$SNAPSHOT_DATE" > /etc/pacman.d/mirrorlist
+              pacman -Syyuu --noconfirm --needed archlinux-keyring
+              pacman -Syyuu --noconfirm --needed \
                 archiso cmake ninja qt6-base qt6-declarative qt6-wayland \
                 gtk3 labwc sddm xorg-server-xvfb pacman-contrib \
                 xorriso curl git qemu-desktop edk2-ovmf tesseract tesseract-data-eng tesseract-data-osd socat
