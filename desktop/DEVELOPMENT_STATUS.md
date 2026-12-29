@@ -17,13 +17,21 @@
 
 - Earlier package 0.5.0 CI run #61 passed build, QML compilation, source checks, offscreen smoke test and unprivileged Arch package build.
 - Package 0.7.0's service-test include-path failure from run #103 was corrected; run #110 subsequently passed the 0.7.0 build, mocked service tests, headless labwc smoke, offscreen smoke, static checks and Arch package build on its exact tested commit.
-- The current GUI-first branch adds desktop-entry metadata search, category filtering, keyboard-first launcher navigation and accessible hotbar buttons.
+- The current GUI-first branch adds desktop-entry metadata search, category filtering, keyboard-first launcher navigation, accessible hotbar buttons and generic default-file-manager launching.
 - Current branch commit `4f77427f68c3999aed392a2a8375c083ef6e04a0a163bf8357002b98f01dac2c` passed workflow run #146 (`52586097173`). The run compiled 42 Ninja steps, passed service-bridge integration and command-safety tests, launched the shell in a headless labwc Wayland session, passed autostart recovery and static source checks, passed the five-second offscreen smoke test, and built the Arch package as an unprivileged user.
 - No local CMake build, independent QML compile, visual labwc session or physical hardware test was performed in this review.
 
 ## Current milestone
 
 **G1 — Initial keyboard-first launcher/hotbar implementation:** source changes committed on `feat/gui-first-development` (commits `7507be3`, `7b948d6`, `01184c2`, `07499f7`, `4f77427`). CI run #146 passed for exact implementation commit `4f77427f68c3999aed392a2a8375c083ef6e04a0a163bf8357002b98f01dac2c`. This is a verified CI milestone, not a complete GUI or physical hardware validation claim.
+
+## 2026-12-30 — Default file-manager portability and initial theme adoption
+
+- Added `ShellBridge::launchFileManager()` using `QDesktopServices::openUrl(QUrl::fromLocalFile(QDir::homePath()))`; the hotbar no longer hard-codes Dolphin.
+- Added `xdg-utils` to the Arch runtime dependencies for desktop URL/file handlers.
+- Added static regression assertions for the new API, its QML call site, dependency and absence of the Dolphin-specific ID.
+- Began shared design-system adoption in `Main.qml`: instantiated `MineTheme` and replaced shell canvas, text, surface, border, focus and semantic status colors with theme tokens. Other screens still need a systematic token migration.
+- CI for these new commits has not yet completed; no new build/test success is claimed.
 
 ## Next implementation tasks
 
@@ -54,5 +62,5 @@ labwc remains the compositor/window manager. The MineLinux Qt/QML shell is a Way
 - Launcher opens with search focus, supports Down to enter the grid, arrow-key grid navigation, Enter activation and Escape dismissal.
 - Hotbar actions are now accessible Qt Quick Buttons with accessible names/descriptions, hover labels and visible keyboard focus.
 - Static regression checks assert the new metadata and accessibility paths. These are source assertions, not runtime interaction tests.
-- Follow-up defect/risk: the hotbar's `Files` action is hard-coded to desktop ID `org.kde.dolphin`, but `desktop/PKGBUILD` does not install or depend on Dolphin. On a minimal MineLinux install this action may fail; replace with a generic default-file-manager launch or a verified installed file-manager choice before sign-off.
+- Resolved: the Files hotbar action now opens the home directory through `QDesktopServices::openUrl`, delegating to the user's registered default handler rather than assuming Dolphin. `xdg-utils` is declared as a runtime dependency.
 - Remaining launcher gaps: favorites/recent apps, focus restoration on close, explicit no-results/loading states and runtime verification. Hotbar running/active-window awareness and pinning remain unimplemented.
