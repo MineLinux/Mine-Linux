@@ -17,6 +17,7 @@ command -v timeout >/dev/null
 test -s "$theme_dir/Main.qml"
 test -s "$theme_dir/metadata.desktop"
 test -s "$theme_dir/theme.conf"
+grep -qx "QtVersion=6" "$theme_dir/metadata.desktop"
 
 set +e
 timeout --signal=TERM --kill-after=2s 12s \
