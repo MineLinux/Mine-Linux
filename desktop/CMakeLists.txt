@@ -56,7 +56,7 @@ add_executable(minelinux-service-bridge-test
 target_include_directories(minelinux-service-bridge-test PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/src
 )
-target_link_libraries(minelinux-service-bridge-test PRIVATE Qt6::Core)
+target_link_libraries(minelinux-service-bridge-test PRIVATE Qt6::Core Qt6::Gui)
 
 install(TARGETS minelinux-shell minelinux-window-tracker RUNTIME DESTINATION bin)
 install(FILES assets/README.md DESTINATION share/minelinux/assets)
