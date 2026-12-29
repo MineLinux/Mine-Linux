@@ -95,4 +95,5 @@ grep -q 'networkmanager' "$ROOT/PKGBUILD"
 grep -q 'pipewire' "$ROOT/PKGBUILD"
 grep -q 'bluez-utils' "$ROOT/PKGBUILD"
 grep -q 'wlr-randr' "$ROOT/PKGBUILD"
+grep -q 'xdg-utils' "$ROOT/PKGBUILD"
 printf 'MineLinux desktop static source checks passed.\n'
