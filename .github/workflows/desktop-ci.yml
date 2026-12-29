@@ -2,7 +2,7 @@ name: MineLinux desktop CI
 
 on:
   pull_request:
-    branches: [desktop-qt6-qml]
+    branches: [desktop-qt6-qml, feat/gui-first-development]
     paths:
       - "desktop/**"
       - ".github/workflows/desktop-ci.yml"
