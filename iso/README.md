@@ -39,8 +39,10 @@ are required before making that stronger claim.
 The GitHub Actions workflow builds the desktop package, creates a temporary
 local package repository, derives the profile from the pinned upstream source
 and builds the ISO in an Arch Linux container. It verifies SHA-256 and the
-El Torito boot catalog and uploads the ISO, checksum and provenance manifest
-with a one-day artifact retention period.
+El Torito boot catalog, then boots both BIOS and UEFI variants in QEMU. The
+QEMU smoke test checks the SDDM greeter, selects the explicit live-session
+action and verifies that Mine Welcome appears. The ISO, checksum, package and
+build manifests, and QEMU diagnostics are retained as one-day artifacts.
 
 ## Release gates
 
