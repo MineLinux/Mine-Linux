@@ -5,6 +5,7 @@
 #include <QVariantList>
 #include <QVariantMap>
 #include <QTimer>
+#include <QProcess>
 #include <functional>
 
 class ShellBridge final : public QObject
@@ -18,6 +19,9 @@ class ShellBridge final : public QObject
     Q_PROPERTY(QVariantList displayOutputs READ displayOutputs NOTIFY displayOutputsChanged)
     Q_PROPERTY(QVariantMap audioStatus READ audioStatus NOTIFY audioStatusChanged)
     Q_PROPERTY(bool displayChangePending READ displayChangePending NOTIFY displayChangePendingChanged)
+    Q_PROPERTY(QVariantList runningWindows READ runningWindows NOTIFY runningWindowsChanged)
+    Q_PROPERTY(QString activeWindowAppId READ activeWindowAppId NOTIFY runningWindowsChanged)
+    Q_PROPERTY(bool windowTrackingAvailable READ windowTrackingAvailable NOTIFY runningWindowsChanged)
 public:
     explicit ShellBridge(QObject *parent = nullptr);
     QVariantList applications() const;
@@ -28,6 +32,9 @@ public:
     QVariantList displayOutputs() const;
     QVariantMap audioStatus() const;
     bool displayChangePending() const;
+    QVariantList runningWindows() const;
+    QString activeWindowAppId() const;
+    bool windowTrackingAvailable() const;
 
     Q_INVOKABLE void refreshApplications();
     Q_INVOKABLE void refreshSystemStats();
@@ -61,6 +68,7 @@ signals:
     void displayOutputsChanged();
     void audioStatusChanged();
     void displayChangePendingChanged();
+    void runningWindowsChanged();
 private:
     using CommandCallback = std::function<void(bool, const QString &, const QString &)>;
     void runCommand(const QString &program, const QStringList &arguments, CommandCallback callback);
@@ -68,6 +76,8 @@ private:
                            const QString &successValue = QStringLiteral("Available"));
     void setServiceValue(const QString &key, const QVariant &value);
     void updateAudioStatus(const QString &output);
+    void consumeWindowTrackerOutput();
+    void startWindowTracker();
     QVariantList m_applications;
     QVariantMap m_systemStats;
     QVariantMap m_serviceStatus;
@@ -75,6 +85,9 @@ private:
     QVariantList m_bluetoothDevices;
     QVariantList m_displayOutputs;
     QVariantMap m_audioStatus{{QStringLiteral("available"), false}, {QStringLiteral("volume"), 0}, {QStringLiteral("muted"), false}};
+    QVariantList m_runningWindows;
+    bool m_windowTrackingAvailable = false;
+    QProcess m_windowTracker;
     QTimer m_statsTimer;
     QTimer m_serviceTimer;
     QTimer m_displayRollbackTimer;

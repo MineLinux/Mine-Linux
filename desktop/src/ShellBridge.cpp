@@ -14,6 +14,10 @@
 #include <QTextStream>
 #include <QThread>
 #include <QVariantMap>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QJsonParseError>
 
 #include <algorithm>
 #include <functional>
@@ -32,6 +36,8 @@ ShellBridge::ShellBridge(QObject *parent) : QObject(parent)
     m_serviceTimer.setInterval(8000); m_serviceTimer.start();
     connect(&m_displayRollbackTimer, &QTimer::timeout, this, &ShellBridge::rollbackDisplayConfiguration);
     refreshApplications(); refreshSystemStats(); refreshServiceStatus();
+    connect(&m_windowTracker,&QProcess::readyReadStandardOutput,this,&ShellBridge::consumeWindowTrackerOutput);
+    startWindowTracker();
 }
 QVariantList ShellBridge::applications() const { return m_applications; }
 QVariantMap ShellBridge::systemStats() const { return m_systemStats; }
@@ -41,6 +47,9 @@ QVariantList ShellBridge::bluetoothDevices() const { return m_bluetoothDevices; 
 QVariantList ShellBridge::displayOutputs() const { return m_displayOutputs; }
 QVariantMap ShellBridge::audioStatus() const { return m_audioStatus; }
 bool ShellBridge::displayChangePending() const { return m_displayChangePending; }
+QVariantList ShellBridge::runningWindows() const { return m_runningWindows; }
+QString ShellBridge::activeWindowAppId() const { for (const QVariant &entry : m_runningWindows) { const QVariantMap w=entry.toMap(); if(w.value(QStringLiteral("activated")).toBool()) return w.value(QStringLiteral("appId")).toString(); } return {}; }
+bool ShellBridge::windowTrackingAvailable() const { return m_windowTrackingAvailable; }
 
 void ShellBridge::setServiceValue(const QString &key, const QVariant &value)
 {
@@ -239,7 +248,9 @@ void ShellBridge::rollbackDisplayConfiguration()
         runCommand("wlr-randr",{"--output",output,"--mode",mode,"--scale",QString::number(scale,'f',2)},[](bool,const QString &,const QString &){});
     refreshDisplayOutputs();
 }
-void ShellBridge::refreshApplications()
+void ShellBridge::startWindowTracker(){if(qEnvironmentVariableIsEmpty(QStringLiteral("WAYLAND_DISPLAY")))return;m_windowTracker.setProgram(QStringLiteral("/usr/bin/minelinux-window-tracker"));m_windowTracker.setProcessChannelMode(QProcess::SeparateChannels);m_windowTracker.start();}
+void ShellBridge::consumeWindowTrackerOutput(){while(m_windowTracker.canReadLine()){const QByteArray line=m_windowTracker.readLine().trimmed();QJsonParseError error;const QJsonDocument doc=QJsonDocument::fromJson(line,&error);if(error.error!=QJsonParseError::NoError||!doc.isObject())continue;const QJsonObject payload=doc.object();if(!payload.value(QStringLiteral("available")).toBool())continue;const QVariantList next=payload.value(QStringLiteral("windows")).toArray().toVariantList();if(!m_windowTrackingAvailable||next!=m_runningWindows){m_windowTrackingAvailable=true;m_runningWindows=next;emit runningWindowsChanged();}}}
+\nvoid ShellBridge::refreshApplications()
 {
     QMap<QString, QVariantMap> discovered;
     QSet<QString> seenIds;
