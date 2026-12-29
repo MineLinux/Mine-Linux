@@ -8,14 +8,18 @@ Button {
     property bool destructive: false
     property bool quiet: false
 
-    implicitHeight: theme.controlHeight
+    implicitHeight: Math.max(theme.controlHeight, theme.hitTarget)
     implicitWidth: Math.max(96, contentItem.implicitWidth + 32)
     padding: 16
     hoverEnabled: true
 
     contentItem: Text {
         text: root.text
-        color: root.enabled ? theme.textPrimary : theme.textMuted
+        color: {
+            if (!root.enabled) return theme.textMuted
+            if (root.destructive || root.quiet) return theme.textPrimary
+            return theme.accentText
+        }
         font.pixelSize: theme.textBody
         font.weight: Font.DemiBold
         horizontalAlignment: Text.AlignHCenter
