@@ -72,6 +72,7 @@ rm -rf -- "$PROFILE_DIR"
 mkdir -p "$PROFILE_DIR"
 cp -a "$UPSTREAM_DIR/configs/releng/." "$PROFILE_DIR/"
 rsync -a "$ROOT/iso/profile-overlay/" "$PROFILE_DIR/"
+chmod 0755 "$PROFILE_DIR/airootfs/usr/bin/mine-update"
 
 # Keep upstream boot layouts, package signing settings and technical identifiers.
 # Change only user-facing ISO metadata.
