@@ -6,6 +6,7 @@ on:
     paths:
       - "desktop/**"
       - "iso/build-iso.sh"
+      - "iso/qemu-smoke.sh"
       - "iso/overlay/**"
       - ".github/workflows/archiso.yml"
   workflow_dispatch:
