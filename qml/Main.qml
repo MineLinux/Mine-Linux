@@ -17,11 +17,8 @@ ApplicationWindow {
         id: preferences
         category: "desktop"
         property bool firstRunComplete: false
-        property bool reducedMotion: false
-        property bool highContrast: false
         property bool showWidgets: true
         property bool achievementNotices: true
-        property real uiScale: 1.0
         property string accent: "#91c83e"
     }
 
@@ -179,6 +176,7 @@ ApplicationWindow {
                 Text { text: "Wi-Fi"; color: "#edf3e8"; Layout.fillWidth: true }
                 Switch {
                     checked: systemBridge.wifiEnabled; enabled: systemBridge.wifiAvailable
+                    Accessible.name: "Toggle Wi-Fi radio"
                     onToggled: if (!systemBridge.setWifiEnabled(checked)) root.notify("Wi-Fi change failed or NetworkManager is unavailable.")
                 }
             }
@@ -187,6 +185,7 @@ ApplicationWindow {
                 Text { text: "Bluetooth"; color: "#edf3e8"; Layout.fillWidth: true }
                 Switch {
                     checked: systemBridge.bluetoothPowered; enabled: systemBridge.bluetoothAvailable
+                    Accessible.name: "Toggle Bluetooth power"
                     onToggled: if (!systemBridge.setBluetoothPowered(checked)) root.notify("Bluetooth change failed or the adapter is unavailable.")
                 }
             }
@@ -195,6 +194,7 @@ ApplicationWindow {
                 Text { text: "Mute audio"; color: "#edf3e8"; Layout.fillWidth: true }
                 Switch {
                     checked: systemBridge.audioMuted; enabled: systemBridge.audioAvailable
+                    Accessible.name: "Mute default audio output"
                     onToggled: if (!systemBridge.setAudioMuted(checked)) root.notify("Audio change failed or PipeWire is unavailable.")
                 }
             }
@@ -202,6 +202,7 @@ ApplicationWindow {
             Slider {
                 Layout.fillWidth: true; from: 0; to: 100; value: systemBridge.audioVolume
                 enabled: systemBridge.audioAvailable
+                Accessible.name: "Default audio output volume"
                 onPressedChanged: if (!pressed) systemBridge.setAudioVolume(value)
             }
             Text {
@@ -289,24 +290,22 @@ ApplicationWindow {
             anchors.centerIn: parent; spacing: 2
             Repeater {
                 model: root.hotbarSlots
-                delegate: Rectangle {
-                    width: 44; height: 44; radius: 2
-                    color: mouse.containsMouse ? "#43523f" : "#29352f"
-                    border.width: mouse.containsMouse ? 2 : 1
-                    border.color: mouse.containsMouse ? preferences.accent : "#566358"
-                    Text {
-                        anchors.centerIn: parent; text: modelData.glyph
-                        color: modelData.appId === "" ? "#68766b" : "#e7eee3"
-                        font.pixelSize: modelData.appId === "" ? 20 : 18
-                    }
-                    MouseArea {
-                        id: mouse; anchors.fill: parent; hoverEnabled: true
-                        onClicked: modelData.appId === "" ? root.launcherOpen = true : root.openApp(modelData.appId)
-                    }
-                    ToolTip.visible: mouse.containsMouse
-                    ToolTip.text: modelData.label
+                delegate: Button {
+                    id: slotButton
+                    width: 44; height: 44
+                    text: modelData.glyph
+                    font.pixelSize: modelData.appId === "" ? 20 : 18
                     Accessible.name: modelData.label
                     Accessible.role: Accessible.Button
+                    ToolTip.visible: hovered
+                    ToolTip.text: modelData.label
+                    onClicked: modelData.appId === "" ? root.launcherOpen = true : root.openApp(modelData.appId)
+                    background: Rectangle {
+                        radius: 2
+                        color: slotButton.hovered || slotButton.activeFocus ? "#43523f" : "#29352f"
+                        border.width: slotButton.activeFocus ? 3 : 1
+                        border.color: slotButton.activeFocus ? preferences.accent : "#566358"
+                    }
                 }
             }
         }

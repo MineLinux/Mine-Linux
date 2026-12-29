@@ -36,11 +36,15 @@ Item {
                         Text { text: "Accent color"; color: "#edf2e9"; Layout.fillWidth: true }
                         Repeater {
                             model: ["#91c83e", "#d6a84d", "#65b7c2", "#c68ad6"]
-                            delegate: Rectangle {
-                                width: 28; height: 28; radius: 4; color: modelData
-                                border.width: root.preferences.accent === modelData ? 3 : 1
-                                border.color: "#edf2e9"
-                                MouseArea { anchors.fill: parent; onClicked: root.preferences.accent = modelData }
+                            delegate: Button {
+                                width: 28; height: 28
+                                Accessible.name: "Set accent color " + modelData
+                                onClicked: root.preferences.accent = modelData
+                                background: Rectangle {
+                                    radius: 4; color: modelData
+                                    border.width: root.preferences.accent === modelData ? 3 : 1
+                                    border.color: "#edf2e9"
+                                }
                             }
                         }
                     }
