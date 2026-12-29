@@ -5,7 +5,6 @@
 #include <QQmlContext>
 #include <QQmlError>
 #include <QUrl>
-#include <QEventLoop>
 #include <QTimer>
 #include <QDebug>
 
@@ -25,34 +24,39 @@ int main(int argc, char *argv[])
     ShellBridge bridge;
     engine.rootContext()->setContextProperty(QStringLiteral("shellBridge"), &bridge);
 
-    QEventLoop qmlLoadLoop;
-    bool qmlLoadFinished = false;
+    bool rootLoaded = false;
+    bool loadFailed = false;
     QObject::connect(&engine, &QQmlApplicationEngine::objectCreated, &app,
-                     [&qmlLoadLoop, &qmlLoadFinished](QObject *object, const QUrl &url) {
+                     [&app, &rootLoaded, &loadFailed](QObject *object, const QUrl &url) {
         Q_UNUSED(url);
-        qmlLoadFinished = true;
-        if (!object)
+        if (!object) {
+            loadFailed = true;
             qCritical() << "MineLinux shell: QML root object creation returned null.";
-        qmlLoadLoop.quit();
+            app.exit(1);
+            return;
+        }
+        rootLoaded = true;
+        qWarning() << "MineLinux shell: root QML window loaded.";
     });
     QObject::connect(&engine, &QQmlApplicationEngine::objectCreationFailed, &app,
-                     [&qmlLoadLoop, &qmlLoadFinished](const QUrl &url) {
-        qmlLoadFinished = true;
+                     [&app, &loadFailed](const QUrl &url) {
+        loadFailed = true;
         qCritical() << "MineLinux shell: QML object creation failed at" << url;
-        qmlLoadLoop.quit();
+        app.exit(1);
     });
 
     engine.load(QUrl(QStringLiteral("qrc:/qt/qml/MineLinux/Shell/Main.qml")));
-    if (!qmlLoadFinished && engine.rootObjects().isEmpty()) {
-        QTimer::singleShot(10000, &qmlLoadLoop, &QEventLoop::quit);
-        qmlLoadLoop.exec();
-    }
-
-    if (engine.rootObjects().isEmpty()) {
-        qCritical() << "MineLinux shell: QML engine created no root objects.";
+    if (loadFailed)
         return 1;
+
+    if (!rootLoaded) {
+        QTimer::singleShot(10000, &app, [&app, &rootLoaded]() {
+            if (!rootLoaded) {
+                qCritical() << "MineLinux shell: timed out waiting for the root QML window.";
+                app.exit(1);
+            }
+        });
     }
-    qInfo() << "MineLinux shell: root QML window loaded.";
 
     return app.exec();
 }
