@@ -57,6 +57,8 @@ jobs:
             bash -euc '
               SNAPSHOT_DATE="2026/12/27"
               printf "Server = https://archive.archlinux.org/repos/%s/\$repo/os/\$arch\n" "$SNAPSHOT_DATE" > /etc/pacman.d/mirrorlist
+              sed -i "/^\[options\]/a DisableDownloadTimeout" /etc/pacman.conf
+              sed -i "/^\[options\]/a ParallelDownloads = 2" /etc/pacman.conf
               if ! pacman-conf --repo-list | grep -Fxq multilib; then
                 printf "\n[multilib]\nInclude = /etc/pacman.d/mirrorlist\n" >> /etc/pacman.conf
               fi
