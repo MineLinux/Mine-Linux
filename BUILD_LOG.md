@@ -304,3 +304,12 @@ Append chronological entries. Record exact commands, environment, exit status, r
 - These changes are committed on archiso-integration; the next Actions run must still pass BIOS and UEFI QEMU before an ISO artifact can be accepted. No ISO is declared complete yet.
 
 - Follow-up packaging refinement: Mine Update is now the canonical desktop package payload at desktop/scripts/mine-update, installed by minelinux-shell 0.7.0-6. This makes it part of both the live ISO and the eventual installed system instead of being a live-image-only overlay command.
+
+
+## 2026-12-29 — Follow-up CI corrections
+
+- Runs 52519242644 and 52519537855 exposed a malformed multilib-enablement sed expression in the outer quoted Arch container command. Replaced it with a guarded printf append of the multilib repository section, then corrected newline escaping. The workflow now verifies core, extra and multilib are enabled in the build container.
+- The build profile uses the pinned Arch Linux Archive snapshot, but the finalized live pacman.conf is restored to /etc/pacman.d/mirrorlist for core, extra and multilib. This keeps Mine Update on Arch's rolling stream rather than freezing the installed/live system at the build snapshot. The temporary local repository is removed from the live config.
+- Removed upstream boot help text that incorrectly said MineLinux could be installed; the pre-installer ISO now describes trying the live session and has an explicit check against advertising an unavailable installer.
+- Desktop CI run 52519938305 successfully compiled the shell and created package 0.7.0-6, but its package-discovery check still searched for 0.7.0-3. Updated desktop CI to expect 0.7.0-6 and to verify that /usr/bin/mine-update is present and its help command runs.
+- Follow-up Archiso run 52520354432 is in progress. The full QEMU BIOS/UEFI and Mine Welcome checks remain pending; no release ISO is declared complete.
