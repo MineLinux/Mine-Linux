@@ -227,3 +227,14 @@ All requirements in `PROJECT_BLUEPRINT.md` remain approved. Documentation and pa
   the previous revision; run #61 is queued with the duplicate artifact steps
   removed. The clean workflow has one failure-diagnostics upload and one
   success-only ISO upload.
+
+
+## Current clean ISO workflow — 2026-12-29
+
+- Run #61 (ID `52506240561`) is executing the rewritten workflow. Its
+  job graph now contains exactly one QEMU-diagnostics upload and one
+  success-only ISO artifact upload.
+- The fixed 2026/12/27 Arch Linux Archive snapshot, Archiso 92-1 assertion,
+  SDDM greeter/package test, live-user PAM policy, BIOS/UEFI QEMU checks and
+  one-day artifact retention are all included in this run.
+- Result is pending; no ISO build or boot success is claimed.
