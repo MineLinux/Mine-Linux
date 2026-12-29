@@ -119,8 +119,6 @@ jobs:
               bash iso/build-iso.sh
               iso="$(find /workspace/out -maxdepth 1 -type f -name "*.iso" -print -quit)"
               test -n "$iso"
-              bash iso/qemu-smoke.sh "$iso" bios
-              bash iso/qemu-smoke.sh "$iso" uefi
             '
       - name: Upload ISO checkpoint
         uses: actions/upload-artifact@v4
@@ -146,6 +144,16 @@ jobs:
         with:
           name: minelinux-iso-checkpoint-${{ github.sha }}
           path: out
+      - name: Download exact smoke-test script
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_SHA: ${{ github.sha }}
+        run: |
+          curl --retry 4 --retry-delay 3 -fsSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/$GITHUB_REPOSITORY/tarball/$SOURCE_SHA" -o "$RUNNER_TEMP/source.tar.gz"
+          mkdir -p source
+          tar -xzf "$RUNNER_TEMP/source.tar.gz" --strip-components=1 -C source
+          mkdir -p iso
+          cp source/iso/qemu-smoke.sh iso/qemu-smoke.sh
       - name: Install QEMU test tools
         run: |
           sudo apt-get update
@@ -175,6 +183,16 @@ jobs:
         with:
           name: minelinux-iso-checkpoint-${{ github.sha }}
           path: out
+      - name: Download exact smoke-test script
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_SHA: ${{ github.sha }}
+        run: |
+          curl --retry 4 --retry-delay 3 -fsSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/$GITHUB_REPOSITORY/tarball/$SOURCE_SHA" -o "$RUNNER_TEMP/source.tar.gz"
+          mkdir -p source
+          tar -xzf "$RUNNER_TEMP/source.tar.gz" --strip-components=1 -C source
+          mkdir -p iso
+          cp source/iso/qemu-smoke.sh iso/qemu-smoke.sh
       - name: Install QEMU and UEFI firmware
         run: |
           sudo apt-get update
