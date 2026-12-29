@@ -296,3 +296,9 @@ All requirements in `PROJECT_BLUEPRINT.md` remain approved. Documentation and pa
 - Run #65 (ID `52509120970`) is executing the full profile build with
   five-second QEMU monitor command bounds. The run is pending final build,
   checksum, BIOS/UEFI and first-run results.
+
+
+### Current ISO validation correction
+- Runs #65 and #66 exposed two separate CI issues: an over-broad installer guard falsely rejected upstream boot config text after a valid ISO/checksum build (#65), and a malformed shell edit broke iso/build-iso.sh syntax before ISO generation (#66).
+- Replaced the guard with exact installer package checks and explicit boot-menu action checks. Local shell syntax and positive/negative guard tests passed.
+- Run #68 (commit e1a3a38) is the current end-to-end retry. ISO/QEMU status remains pending until GitHub Actions completes.
