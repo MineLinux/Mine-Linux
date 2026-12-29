@@ -2,7 +2,7 @@
 set -Eeuo pipefail
 ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 
-for source in CMakeLists.txt src/main.cpp src/ShellBridge.cpp src/ShellBridge.h Main.qml MineWelcome.qml MineSettings.qml MineMonitor.qml MineNotes.qml session/autostart session/minelinux.desktop tests/check-autostart.sh tests/service-bridge-test.cpp tests/service-integration-smoke.sh tests/live-labwc-smoke.sh; do
+for source in CMakeLists.txt src/main.cpp src/ShellBridge.cpp src/ShellBridge.h Main.qml MineTheme.qml MineSurface.qml MineActionButton.qml MineWelcome.qml MineSettings.qml MineMonitor.qml MineNotes.qml UI_DESIGN_REFERENCE.md session/autostart session/minelinux.desktop tests/check-autostart.sh tests/service-bridge-test.cpp tests/service-integration-smoke.sh tests/live-labwc-smoke.sh; do
     test -s "$ROOT/$source"
 done
 
@@ -34,6 +34,12 @@ grep -q 'QProcess::startDetached' "$ROOT/src/ShellBridge.cpp"
 grep -q 'MineLinux-Recovery' "$ROOT/session/autostart"
 grep -q 'MINELINUX_SHELL_EXIT' "$ROOT/session/autostart"
 grep -q 'qt_policy(SET QTP0001 NEW)' "$ROOT/CMakeLists.txt"
+
+grep -q 'readonly property color accent: "#65C879"' "$ROOT/MineTheme.qml"
+grep -q 'required property QtObject theme' "$ROOT/MineSurface.qml"
+grep -q 'required property QtObject theme' "$ROOT/MineActionButton.qml"
+grep -q 'WCAG AA' "$ROOT/UI_DESIGN_REFERENCE.md"
+grep -q 'labwc owns Wayland compositing' "$ROOT/UI_DESIGN_REFERENCE.md"
 
 if grep -R -n -E 'PlasmaShell|plasmashell' \
     "$ROOT/src" "$ROOT/Main.qml" "$ROOT/MineWelcome.qml" \
