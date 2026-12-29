@@ -166,7 +166,7 @@ Rectangle {
                         visible: root.activeCategory === "Audio"
                         Layout.fillWidth: true
                         from: 0; to: 100; value: 50
-                        onMoved: if (root.bridge) root.bridge.setAudioVolume(Math.round(value))
+                        onPressedChanged: if (!pressed && root.bridge) root.bridge.setAudioVolume(Math.round(value))
                     }
                     Label {
                         visible: root.activeCategory === "Audio"
