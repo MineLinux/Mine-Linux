@@ -71,7 +71,7 @@ for _ in $(seq 1 36); do
     printf 'screendump %s\\n' "$GREETER_IMAGE" | socat - "UNIX-CONNECT:$MONITOR" >/dev/null
     if [[ -s "$GREETER_IMAGE" ]]; then
         tesseract "$GREETER_IMAGE" stdout 2>/dev/null > "$GREETER_TEXT"
-        if grep -Eiq 'MineLinux|MINE LINUX|Try MineLinux' "$GREETER_TEXT"; then
+        if grep -Eiq 'Try MineLinux|Enter world|Password' "$GREETER_TEXT"; then
             greeter_found=1
             break
         fi
