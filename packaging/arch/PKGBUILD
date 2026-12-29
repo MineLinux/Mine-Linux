@@ -16,7 +16,7 @@ optdepends=(
   'thunar: optional file manager'
 )
 makedepends=('cmake' 'ninja')
-source=("minelinux-desktop::git+https://github.com/MineLinux/Mine-Linux.git#branch=feat/mine-desktop-foundation")
+source=("minelinux-desktop::git+https://github.com/MineLinux/Mine-Linux.git#commit=60212940c630ec7235eabc73f01e42b03b5b93f28b2b07a8b411e3912affdf1a")
 sha256sums=('SKIP')
 build() {
   cmake -S "$srcdir/minelinux-desktop" -B "$srcdir/minelinux-desktop/build" \
