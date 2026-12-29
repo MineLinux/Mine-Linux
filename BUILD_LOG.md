@@ -199,3 +199,12 @@ Append chronological entries. Record exact commands, environment, exit status, r
   manifest records the snapshot date and installed package manifest.
 - This makes the package/tool inputs stable for a given commit; two independent
   builds still must be compared before claiming bit-for-bit reproducibility.
+
+
+## 2026-12-29 — Current snapshot-pinned ISO validation
+
+- Run #30 was cancelled when the newer workflow revision superseded it.
+- Run #53 (`52505393894`) is the active end-to-end ISO attempt. It validates
+  the pinned Archiso 92-1 tool package, commit-date ALA snapshot, ISO package
+  manifest, SHA-256, El Torito metadata, BIOS and UEFI QEMU boot, custom SDDM
+  greeter, explicit live login and Mine Welcome. Results are pending.
