@@ -50,6 +50,26 @@ Rectangle {
         return null
     }
 
+    Connections {
+        target: root.bridge
+        function onNetworkConnectionsChanged() {
+            if (!root.selectedNetworkUuid && root.bridge.networkConnections.length > 0)
+                root.selectedNetworkUuid = root.bridge.networkConnections[0].uuid
+        }
+        function onBluetoothDevicesChanged() {
+            if (!root.selectedBluetoothAddress && root.bridge.bluetoothDevices.length > 0)
+                root.selectedBluetoothAddress = root.bridge.bluetoothDevices[0].address
+        }
+        function onDisplayOutputsChanged() {
+            if (!root.selectedOutputName && root.bridge.displayOutputs.length > 0) {
+                const out = root.bridge.displayOutputs[0]
+                root.selectedOutputName = out.name
+                root.selectedDisplayMode = out.currentMode
+                root.selectedDisplayScale = out.scale
+            }
+        }
+    }
+
     RowLayout {
         anchors.fill: parent
         anchors.margins: 16
