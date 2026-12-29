@@ -281,3 +281,11 @@ All requirements in `PROJECT_BLUEPRINT.md` remain approved. Documentation and pa
 - The current source includes the corrected QEMU monitor command escaping,
   Mesa and Vulkan drivers, pinned Archiso 92-1 and the 2026/12/27 ALA
   snapshot. The workflow retains the ISO only after all validation steps pass.
+
+
+## QEMU monitor timeout hardening — 2026-12-29
+
+- Added a five-second timeout to each QEMU monitor socket command. The boot
+  polling loops are already bounded; this also prevents a stalled monitor
+  connection from holding the CI job indefinitely.
+- Run #64 was superseded; run #65 includes this bounded monitor interaction.
