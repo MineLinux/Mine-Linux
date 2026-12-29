@@ -1,6 +1,28 @@
 #!/bin/sh
-# Start the MineLinux Qt/QML shell as a Wayland client.
-# labwc owns compositor and window-management responsibilities.
-if command -v minelinux-shell >/dev/null 2>&1; then
-    minelinux-shell &
-fi
+# Start MineLinux as a Wayland client under labwc. labwc remains the compositor.
+# If the shell exits or cannot start, keep the user out of a blank session by
+# opening a recovery terminal with the exit status and basic recovery guidance.
+(
+    if command -v minelinux-shell >/dev/null 2>&1; then
+        minelinux-shell
+        shell_status=$?
+    else
+        shell_status=127
+    fi
+
+    if command -v foot >/dev/null 2>&1; then
+        MINELINUX_SHELL_EXIT="$shell_status" exec foot \
+            --title=MineLinux-Recovery \
+            -e /usr/bin/sh -c '
+                printf "\nMineLinux desktop could not remain running.\n"
+                printf "Shell exit status: %s\n\n" "$MINELINUX_SHELL_EXIT"
+                printf "Your files have not been changed by this recovery screen.\n"
+                printf "You can inspect logs with: journalctl --user -b\n"
+                printf "You can try starting the shell again with: minelinux-shell\n\n"
+                printf "Press Enter to close this recovery terminal.\n"
+                read -r _
+            '
+    else
+        logger -t minelinux-session "Desktop shell exited with status $shell_status; foot recovery terminal is unavailable."
+    fi
+) &
