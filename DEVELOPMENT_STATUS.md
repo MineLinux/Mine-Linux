@@ -390,3 +390,11 @@ All requirements in `PROJECT_BLUEPRINT.md` remain approved. Documentation and pa
 - Smoke test now requires all key greeter labels and clicks the actual live-session button before waiting for Mine Welcome.
 - The live account's home directory is now created during sysusers setup and checked/created in SDDM ExecStartPre before the login UI starts.
 - Latest workflow #52549233158 passed source validation; ISO build queued. Final BIOS/UEFI verification pending.
+
+
+## 2026-12-29 — SDDM boot failure investigation
+
+- Latest available BIOS and UEFI logs show SDDM service startup failure; greeter-not-detected is a secondary symptom.
+- Added systemd-standard display-manager alias and build-time symlink assertions on branch `fix-sddm-display-manager`.
+- Static link/syntax checks passed. No workflow run was started.
+- Blocker: exact SDDM service exit reason still requires journal diagnostics from a booted guest. Do not claim BIOS/UEFI fixed until a later authorized QEMU run proves SDDM and Mine Welcome.
