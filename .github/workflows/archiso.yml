@@ -54,12 +54,21 @@ jobs:
               cmake --build build/desktop --parallel 2
               bash desktop/tests/check-source.sh
               /usr/lib/qt6/bin/qmllint desktop/sddm-theme/Main.qml
-              bash desktop/tests/sddm-greeter-smoke.sh desktop/sddm-theme
               useradd --create-home builder
               cp -a desktop /tmp/minelinux-desktop-package
               chown -R builder:builder /tmp/minelinux-desktop-package
               cd /tmp/minelinux-desktop-package
               runuser -u builder -- makepkg --nodeps --noconfirm --clean
+              pkg="$(find . -maxdepth 1 -type f -name "minelinux-shell-0.7.0-3-*.pkg.tar.*" ! -name "*debug*" -print -quit)"
+              test -n "$pkg"
+              pacman -U --nodeps --noconfirm "$pkg"
+              test -f /etc/sddm.conf.d/10-minelinux-theme.conf
+              grep -qx "Current=minelinux" /etc/sddm.conf.d/10-minelinux-theme.conf
+              test -f /usr/share/wayland-sessions/minelinux.desktop
+              bash /workspace/desktop/tests/sddm-greeter-smoke.sh /usr/share/sddm/themes/minelinux
+              grep -q 'ExecStartPre=/usr/bin/install -m 0644 /etc/minelinux/sddm-live.pam /etc/pam.d/sddm' /workspace/iso/overlay/airootfs/etc/systemd/system/sddm.service.d/10-minelinux-live.conf
+              grep -q 'user = mine-live' /workspace/iso/overlay/airootfs/etc/minelinux/sddm-live.pam
+              grep -q '^u mine-live 1000 ' /workspace/iso/overlay/airootfs/etc/sysusers.d/minelinux-live.conf
               mkdir -p /workspace/desktop
               cp minelinux-shell-*.pkg.tar.* /workspace/desktop/
               cd /workspace
