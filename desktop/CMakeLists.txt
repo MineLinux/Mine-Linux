@@ -20,6 +20,9 @@ qt_add_qml_module(minelinux-shell
     VERSION 1.0
     QML_FILES
         Main.qml
+        MineTheme.qml
+        MineSurface.qml
+        MineActionButton.qml
         MineWelcome.qml
         MineSettings.qml
         MineMonitor.qml
