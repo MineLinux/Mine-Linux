@@ -393,3 +393,12 @@ Append chronological entries. Record exact commands, environment, exit status, r
 - Static validation performed locally: `bash -n` passed for the isolated enablement block; symlink target and dependency assertions passed.
 - Change committed on `fix-sddm-display-manager`: `72df34c1b76ca222dc5b0ab673714f6a30274d934890a60882098abfea299a45`.
 - Important limitation: the previous QEMU logs do not contain SDDM's underlying journal/status output, so the precise reason the service exited has not yet been proven. This change corrects display-manager registration but is not claimed as a verified SDDM startup fix. No workflow was triggered, per instruction.
+
+
+## 2026-12-29 — Re-audit: SDDM assertion ordering defect
+
+- Re-audited `iso/build-iso.sh`, `iso/qemu-smoke.sh`, the modular Archiso workflow and current project status without starting a workflow.
+- Found a definite regression in the prior SDDM alias patch: its `test -L` assertions ran immediately after copying the overlay, before the script created the SDDM and display-manager symlinks later in the build. With `set -e`, this would abort every ISO build at the first assertion.
+- Moved all three assertions to immediately after creation of the display-manager alias and both graphical.target wants links.
+- Verified from the current source ordering that overlay copy precedes link creation and all assertions follow link creation. Verified the workflow only auto-triggers on pushes to `archiso-integration`; this correction branch is not in that push filter. No workflow was triggered or dispatched.
+- Remaining unverified issue: prior QEMU output reports SDDM startup failure but does not include the guest journal's underlying service error. This static correction fixes the assertion-order regression; it does not prove SDDM starts.
