@@ -34,6 +34,8 @@ public:
     Q_INVOKABLE void refreshServiceStatus();
     Q_INVOKABLE void refreshNetworkConnections();
     Q_INVOKABLE void refreshBluetoothDevices();
+    Q_INVOKABLE void startBluetoothDiscovery();
+    Q_INVOKABLE void stopBluetoothDiscovery();
     Q_INVOKABLE void refreshDisplayOutputs();
     Q_INVOKABLE void setWifiEnabled(bool enabled);
     Q_INVOKABLE void connectNetwork(const QString &uuid);
