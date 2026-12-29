@@ -2,6 +2,7 @@
 
 #include <QFileInfo>
 #include <QProcess>
+#include <QRegularExpression>
 
 bool ShellBridge::launchDesktopEntry(const QString &desktopId)
 {
