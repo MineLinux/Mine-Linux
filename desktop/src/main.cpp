@@ -5,6 +5,8 @@
 #include <QQmlContext>
 #include <QQmlError>
 #include <QUrl>
+#include <QEventLoop>
+#include <QTimer>
 #include <QDebug>
 #include <cstdio>
 
@@ -24,8 +26,27 @@ int main(int argc, char *argv[])
     });
     ShellBridge bridge;
     engine.rootContext()->setContextProperty(QStringLiteral("shellBridge"), &bridge);
+    QEventLoop qmlLoadLoop;
+    bool qmlLoadFinished = false;
+    QObject::connect(&engine, &QQmlApplicationEngine::objectCreated, &app,
+                     [&qmlLoadLoop, &qmlLoadFinished](QObject *object, const QUrl &url) {
+        Q_UNUSED(url);
+        qmlLoadFinished = true;
+        if (!object) qCritical() << "MineLinux shell: QML root object creation returned null.";
+        qmlLoadLoop.quit();
+    });
+    QObject::connect(&engine, &QQmlApplicationEngine::objectCreationFailed, &app,
+                     [&qmlLoadLoop, &qmlLoadFinished](const QUrl &url) {
+        qmlLoadFinished = true;
+        qCritical() << "MineLinux shell: QML object creation failed at" << url;
+        qmlLoadLoop.quit();
+    });
     if (traceStartup) std::fprintf(stderr, "MineLinux startup: loading QML module.\\n");
-    engine.load(QUrl(QStringLiteral("qrc:/qt/qml/MineLinux/Shell/Main.qml")));
+    engine.loadFromModule(QStringLiteral("MineLinux.Shell"), QStringLiteral("Main"));
+    if (!qmlLoadFinished && engine.rootObjects().isEmpty()) {
+        QTimer::singleShot(10000, &qmlLoadLoop, &QEventLoop::quit);
+        qmlLoadLoop.exec();
+    }
     if (traceStartup) std::fprintf(stderr, "MineLinux startup: root object count=%lld.\\n", static_cast<long long>(engine.rootObjects().size()));
 
     if (engine.rootObjects().isEmpty()) {
