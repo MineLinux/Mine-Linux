@@ -1,0 +1,7 @@
+[Desktop Entry]
+Name=MineLinux Desktop
+Comment=Original Qt 6 desktop shell for MineLinux
+Exec=/usr/bin/minelinux-session
+TryExec=/usr/bin/minelinux-session
+Type=Application
+DesktopNames=MineLinux

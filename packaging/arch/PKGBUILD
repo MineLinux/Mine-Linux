@@ -1,0 +1,31 @@
+pkgname=minelinux-desktop
+pkgver=0.1.0
+pkgrel=1
+pkgdesc='Original Qt 6/QML desktop shell for MineLinux'
+arch=('x86_64' 'aarch64')
+url='https://github.com/MineLinux/Mine-Linux'
+license=('GPL-3.0-or-later')
+depends=('qt6-base' 'qt6-declarative' 'qt6-wayland' 'labwc')
+optdepends=(
+  'networkmanager: Wi-Fi and network controls'
+  'pipewire: audio controls'
+  'wireplumber: PipeWire session management'
+  'bluez: Bluetooth controls'
+  'bluez-utils: bluetoothctl integration'
+  'foot: optional terminal shortcut'
+  'thunar: optional file manager'
+)
+makedepends=('cmake' 'ninja')
+source=("minelinux-desktop::git+https://github.com/MineLinux/Mine-Linux.git#branch=feat/mine-desktop-foundation")
+sha256sums=('SKIP')
+build() {
+  cmake -S "$srcdir/minelinux-desktop" -B "$srcdir/minelinux-desktop/build" \
+    -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr
+  cmake --build "$srcdir/minelinux-desktop/build"
+}
+check() {
+  ctest --test-dir "$srcdir/minelinux-desktop/build" --output-on-failure
+}
+package() {
+  DESTDIR="$pkgdir" cmake --install "$srcdir/minelinux-desktop/build"
+}

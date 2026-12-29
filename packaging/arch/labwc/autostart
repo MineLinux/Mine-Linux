@@ -1,0 +1,4 @@
+#!/bin/sh
+# labwc runs this script after the Wayland session is ready.
+# The shell runs as the logged-in user and must never run as root.
+/usr/bin/minelinux-shell &

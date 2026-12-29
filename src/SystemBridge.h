@@ -1,6 +1,7 @@
 #pragma once
 #include <QObject>
 #include <QString>
+#include <QStringList>
 class SystemBridge final : public QObject
 {
     Q_OBJECT
