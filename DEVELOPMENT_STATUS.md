@@ -364,3 +364,12 @@ All requirements in `PROJECT_BLUEPRINT.md` remain approved. Documentation and pa
 - Rebranded syslinux/BIOS menu labels and help text, plus UEFI boot entry titles, as "MineLinux Live Environment".
 - Narrowed validation to real boot-menu directive lines; installer package and explicit installer entry checks remain in place.
 - Latest workflow #52537447442 is running. ISO artifact publication is gated on successful validation; no release is declared yet.
+
+
+## 2026-12-29 — Modular ISO workflow architecture
+
+- Implemented five workflow modules: source-check, build-iso, qemu-bios, qemu-uefi and publish-validated.
+- BIOS and UEFI tests run in parallel from the same one-day ISO checkpoint artifact. Failed QEMU jobs can be rerun independently without repeating desktop compilation or ISO generation.
+- Source checks are a fast gate. Build and packaging remain consolidated in one heavyweight job to minimize runner startup, Arch container setup and package transfer overhead.
+- ISO checksum manifest now uses relative filenames, making verification portable across jobs.
+- Pending: workflow YAML validation and live execution. ISO remains unapproved until both boot tests and first-boot checks pass.
