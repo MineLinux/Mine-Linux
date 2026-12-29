@@ -66,3 +66,12 @@ Append chronological entries. Record exact commands, environment, exit status, r
 - Bumped package version to 0.7.0.
 - Initial CI run #103 / 52493222469 failed during compilation: service test source included ShellBridge.h but its CMake target lacked the desktop/src include path. The main shell target compiled; downstream tests did not run.
 - Corrective CMake change adds desktop/src to the service test target include directories. A fresh CI run is required; no successful validation is claimed yet.
+
+
+## 2026-12-29 — Desktop CI compositor execution failure and corrective attempt
+- GitHub Actions run #107 / `52498329775` tested commit `d93cdba` and failed in the headless labwc stage.
+- Verified from the job log: Arch package installation completed; CMake configured; all 36 Ninja build steps compiled and linked; mocked service bridge integration passed; service command safety checks passed.
+- First failing operation: executing `/usr/sbin/labwc` returned `Operation not permitted` (exit 126). Diagnostics showed a regular x86-64 ELF executable with mode 0755 on the container overlay filesystem; the mount options did not include `noexec`. The log does not establish a MineLinux compositor or QML defect.
+- Corrective attempt: commit `d427921` updates the headless smoke script to invoke the installed labwc ELF through its declared dynamic loader, avoiding a direct execve of the labwc file without relaxing container security. Commit `f5846df` removes the earlier direct `labwc --version` diagnostic from the workflow so the test can exercise this path.
+- Validation: run #108 / `52498728094` was queued/in progress on the intermediate commit; run #109 / `52498732751` was pending for the current branch head at the time of this entry. No pass is claimed for either run yet.
+- The later source checks, offscreen QML smoke test and unprivileged package build were not reached in run #107. Main remains untouched.
