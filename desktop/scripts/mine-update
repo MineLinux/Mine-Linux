@@ -25,7 +25,7 @@ log() {
 
 run_privileged() {
     if (( EUID == 0 )); then
-        "$@"
+        root_action "$@"
         return
     fi
 
