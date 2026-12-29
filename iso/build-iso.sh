@@ -54,6 +54,14 @@ qt6-base
 qt6-declarative
 qt6-wayland
 qt6-svg
+mesa
+vulkan-icd-loader
+vulkan-radeon
+vulkan-intel
+vulkan-nouveau
+vulkan-virtio
+vulkan-swrast
+vulkan-mesa-implicit-layers
 xorg-server
 xorg-xwayland
 networkmanager
