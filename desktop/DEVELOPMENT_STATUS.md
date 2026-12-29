@@ -40,14 +40,17 @@
 labwc is the compositor/window manager. The MineLinux Qt/QML process is the desktop shell client. Qt Wayland Compositor is not introduced as a second compositor; that would conflict with the approved labwc foundation.
 
 
-## System service integration — source implemented, CI pending
 
-- Added asynchronous service command execution through QProcess with a six-second execution bound and visible failure/unavailable states.
-- NetworkManager: reads Wi-Fi radio and general connection state with nmcli; Mine Settings can enable or disable the Wi-Fi radio. It does not yet manage saved networks or credentials.
-- PipeWire/WirePlumber: reads the default output volume with wpctl and provides mute/unmute and volume controls. The slider currently applies an explicitly selected value; it does not yet initialize from the live volume.
-- BlueZ: reads controller information with bluetoothctl and provides Bluetooth power on/off controls.
-- labwc/wlroots display: reads connected output information through wlr-randr. Resolution, scaling and output power changes remain deliberately read-only until safe selection and recovery behavior is implemented.
-- Desktop status area reports whether each command-backed service query is available; it does not claim that a network is connected or that an audio device is playing.
-- Added package dependencies for NetworkManager, PipeWire, WirePlumber, BlueZ tools and wlr-randr. Package/CMake version is 0.6.0.
-- CI static source assertions were expanded for the new service integrations. A fresh CI run is required before these changes can be marked tested.
-- No real hardware/service interaction or live labwc session has yet been verified.
+## System service integration — source implemented, automated validation pending
+
+- Structured service state is exposed through typed Qt properties for NetworkManager, PipeWire, BlueZ and wlroots display outputs; Mine Settings no longer treats raw command output as its primary state model.
+- NetworkManager: parses Wi-Fi enabled state and connection state, lists saved connection profiles, and can activate a selected saved profile by validated UUID. No passwords are requested or stored.
+- PipeWire: parses current default-sink volume and mute state; the slider initializes from live volume and refreshes after changes.
+- BlueZ: parses controller power state, lists known devices, supports bounded 15-second discovery, pairing, connecting and disconnecting validated device addresses.
+- Display: parses connected outputs, supported modes, current mode and scale. A selected output can be changed using a 15-second test window; users must confirm to keep it, otherwise the previous mode and scale are restored. Multiple outputs can be selected and configured individually; output positioning and rotation are not yet implemented.
+- Commands are asynchronous, have bounded execution time, and use argument arrays rather than shell interpolation.
+- Added a C++ service-bridge integration harness with mocked NetworkManager, PipeWire, BlueZ and wlr-randr command responses. It verifies parsing, device/profile discovery, command argument safety and display rollback.
+- Added a headless labwc Wayland session smoke test to CI. This exercises the real compositor + Qt Wayland shell process in CI, but is not equivalent to testing physical GPU, monitor, Bluetooth radio or network hardware.
+- Package/CMake version: 0.7.0.
+- Latest automated validation for these changes is pending; do not treat this source implementation as tested until the new CI run succeeds.
+- Physical hardware validation remains outstanding.
