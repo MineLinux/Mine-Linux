@@ -1,9 +1,4 @@
-                onClicked: {
-                    if (modelData.action === "launcher") {
-                        if (root.launcherOpen) root.launcherOpen = false
-                        else { root.launcherFocusReturnItem = hotbarButton; root.launcherOpen = true }
-                    } else root.launchApplication(modelData)
-                }import QtQuick
+import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import Qt.labs.settings
@@ -28,6 +23,76 @@ ApplicationWindow {
     function serviceAvailable(key) {
         const state = shellBridge.serviceStatus[key] || {}
         return !!state.available
+    }
+
+    function appForId(id) {
+        const builtins = {
+            "__terminal": { id: id, name: "Mine Terminal", icon: "minelinux-terminal", action: "terminal" },
+            "__files": { id: id, name: "Mine Explorer", icon: "minelinux-explorer", action: "files" },
+            "__settings": { id: id, name: "Mine Settings", icon: "minelinux-settings", action: "settings" },
+            "__notes": { id: id, name: "Mine Notes", icon: "minelinux-notes", action: "notes" },
+            "__monitor": { id: id, name: "Mine Monitor", icon: "minelinux-monitor", action: "monitor" },
+            "__update": { id: id, name: "Mine Update", icon: "minelinux-update", action: "update" },
+            "__launcher": { id: id, name: "Applications", icon: "minelinux-launcher", action: "launcher" },
+            "__workspace": { id: id, name: "Workspaces", icon: "minelinux-workspaces", action: "workspace" }
+        }
+        if (builtins[id]) return builtins[id]
+        return shellBridge.applications.find(app => app.id === id) || null
+    }
+    function hotbarModel() {
+        const items = [appForId("__launcher")]
+        desktopPreferences.pinnedApplicationIds.forEach(id => {
+            const app = appForId(id)
+            if (app && items.length < 9) items.push(app)
+        })
+        return items
+    }
+    function recordRecent(id) {
+        const recent = desktopPreferences.recentApplicationIds.filter(value => value !== id)
+        recent.unshift(id)
+        desktopPreferences.recentApplicationIds = recent.slice(0, 12)
+    }
+    function launchApplication(app) {
+        if (!app) return
+        let ok = false
+        switch (app.action || app.id) {
+        case "terminal": case "__terminal": ok = shellBridge.launchTerminal(); break
+        case "files": case "__files": ok = shellBridge.launchFileManager(); break
+        case "settings": case "__settings": root.settingsOpen = true; ok = true; break
+        case "notes": case "__notes": root.notesOpen = true; ok = true; break
+        case "monitor": case "__monitor": root.monitorOpen = true; ok = true; break
+        case "update": case "__update": ok = shellBridge.launchUpdater(); break
+        case "workspace": case "__workspace": root.statusMessage = "Workspace controls are not available yet."; break
+        default: ok = shellBridge.launchDesktopEntry(app.id)
+        }
+        if (ok) recordRecent(app.id)
+        else root.statusMessage = "Could not open " + app.name + "."
+        root.launcherOpen = false
+    }
+    function toggleFavorite(id) {
+        let values = desktopPreferences.favoriteApplicationIds.slice()
+        values = values.includes(id) ? values.filter(value => value !== id) : [id].concat(values)
+        desktopPreferences.favoriteApplicationIds = values.slice(0, 12)
+    }
+    function togglePinned(id) {
+        let values = desktopPreferences.pinnedApplicationIds.slice()
+        values = values.includes(id) ? values.filter(value => value !== id) : values.concat([id])
+        desktopPreferences.pinnedApplicationIds = values.slice(0, 8)
+    }
+    function movePinned(id, delta) {
+        let values = desktopPreferences.pinnedApplicationIds.slice()
+        const index = values.indexOf(id)
+        const target = index + delta
+        if (index < 0 || target < 0 || target >= values.length) return
+        const item = values[index]
+        values.splice(index, 1)
+        values.splice(target, 0, item)
+        desktopPreferences.pinnedApplicationIds = values
+    }
+    function isAppActive(id) {
+        const active = shellBridge.activeWindowAppId.toLowerCase()
+        const appId = id.toLowerCase().replace(/\.desktop$/, "")
+        return active.length > 0 && (active === appId || active === appId.replace(/^__/, ""))
     }
 
     onLauncherOpenChanged: {
@@ -103,6 +168,13 @@ ApplicationWindow {
             color: mineTheme.textSecondary
             font.pixelSize: 14
         }
+        Text {
+            text: shellBridge.windowTrackingAvailable
+                ? (shellBridge.activeWindowAppId.length ? "Active: " + shellBridge.activeWindowAppId : "No active window")
+                : "Window tracking unavailable"
+            color: mineTheme.textMuted
+            font.pixelSize: 12
+        }
     }
 
     Image {
@@ -133,9 +205,13 @@ ApplicationWindow {
                 width: (hotbarItems.width - hotbarItems.spacing * 8) / 9
                 height: hotbarItems.height
                 hoverEnabled: true
-                text: modelData.glyph
-                Accessible.name: modelData.label
-                Accessible.description: "Open " + modelData.label
+                text: ""
+                icon.name: modelData.icon
+                icon.width: 22
+                icon.height: 22
+                display: AbstractButton.IconOnly
+                Accessible.name: modelData.name
+                Accessible.description: "Open " + modelData.name
                 ToolTip.visible: hovered
                 ToolTip.text: modelData.name
                 ToolTip.delay: 450
@@ -143,8 +219,8 @@ ApplicationWindow {
                 background: Rectangle {
                     radius: 4
                     color: parent.down ? "mineTheme.surfaceOverlay" : parent.hovered ? "mineTheme.border" : "transparent"
-                    border.width: parent.activeFocus ? 2 : 0
-                    border.color: mineTheme.focus
+                    border.width: root.isAppActive(modelData.id) ? 3 : (parent.activeFocus ? 2 : 0)
+                    border.color: root.isAppActive(modelData.id) ? mineTheme.accent : mineTheme.focus
                 }
 
                 onClicked: {
@@ -215,6 +291,65 @@ ApplicationWindow {
                     MouseArea { id: indicatorMouse; anchors.fill: parent; hoverEnabled: true }
                 }
             }
+            ToolButton { text: "☷"; Accessible.name: "Open quick settings"; onClicked: root.quickSettingsOpen = !root.quickSettingsOpen }
+        }
+    }
+
+    Rectangle {
+        id: quickSettingsPanel
+        visible: root.quickSettingsOpen
+        anchors.right: parent.right
+        anchors.top: parent.top
+        anchors.topMargin: 118
+        anchors.rightMargin: 24
+        width: 310
+        height: 270
+        radius: 10
+        color: mineTheme.surfaceRaised
+        border.color: mineTheme.borderStrong
+        z: 20
+        ColumnLayout {
+            anchors.fill: parent
+            anchors.margins: 16
+            Label { text: "Quick Settings"; color: mineTheme.textPrimary; font.pixelSize: 18; font.bold: true }
+            RowLayout {
+                Layout.fillWidth: true
+                Label { text: "Wi-Fi"; color: mineTheme.textPrimary }
+                Item { Layout.fillWidth: true }
+                Button {
+                    text: (shellBridge.serviceStatus.network || {}).wifiEnabled ? "Turn off" : "Turn on"
+                    enabled: root.serviceAvailable("network")
+                    onClicked: shellBridge.setWifiEnabled(!(shellBridge.serviceStatus.network || {}).wifiEnabled)
+                }
+            }
+            RowLayout {
+                Layout.fillWidth: true
+                Label { text: "Bluetooth"; color: mineTheme.textPrimary }
+                Item { Layout.fillWidth: true }
+                Button {
+                    text: (shellBridge.serviceStatus.bluetooth || {}).powered ? "Turn off" : "Turn on"
+                    enabled: root.serviceAvailable("bluetooth")
+                    onClicked: shellBridge.setBluetoothEnabled(!(shellBridge.serviceStatus.bluetooth || {}).powered)
+                }
+            }
+            Label { text: "Output volume"; color: mineTheme.textPrimary }
+            Slider {
+                Layout.fillWidth: true
+                from: 0; to: 100
+                value: shellBridge.audioStatus.volume || 0
+                enabled: !!shellBridge.audioStatus.available
+                onMoved: shellBridge.setAudioVolume(Math.round(value))
+            }
+            RowLayout {
+                Layout.fillWidth: true
+                Button {
+                    text: shellBridge.audioStatus.muted ? "Unmute" : "Mute"
+                    enabled: !!shellBridge.audioStatus.available
+                    onClicked: shellBridge.setAudioMuted(!shellBridge.audioStatus.muted)
+                }
+                Item { Layout.fillWidth: true }
+                ToolButton { text: "Close"; onClicked: root.quickSettingsOpen = false }
+            }
         }
     }
 
@@ -261,9 +396,9 @@ ApplicationWindow {
         function updateFilter(query) {
             const term = query.trim().toLowerCase()
             const builtins = [
-                { id: "__settings", name: "Mine Settings", icon: "preferences-system", genericName: "System preferences", categories: ["Settings"] },
-                { id: "__monitor", name: "Mine Monitor", icon: "utilities-system-monitor", genericName: "System monitor", categories: ["System", "Utilities"] },
-                { id: "__notes", name: "Mine Notes", icon: "accessories-text-editor", genericName: "Text editor", categories: ["Office", "Utilities"] }
+                { id: "__settings", name: "Mine Settings", icon: "minelinux-settings", genericName: "System preferences", categories: ["Settings"] },
+                { id: "__monitor", name: "Mine Monitor", icon: "minelinux-monitor", genericName: "System monitor", categories: ["System", "Utilities"] },
+                { id: "__notes", name: "Mine Notes", icon: "minelinux-notes", genericName: "Text editor", categories: ["Office", "Utilities"] }
             ]
             const allApplications = builtins.concat(shellBridge.applications)
             const selectedCategory = categoryFilter.currentText
@@ -333,6 +468,30 @@ ApplicationWindow {
                 onCurrentTextChanged: launcherPanel.updateFilter(search.text)
             }
 
+            Label { text: "Favorites"; color: mineTheme.textSecondary; font.bold: true }
+            RowLayout {
+                Layout.fillWidth: true
+                Repeater {
+                    model: desktopPreferences.favoriteApplicationIds.slice(0, 5)
+                    delegate: ToolButton {
+                        required property string modelData
+                        text: root.appForId(modelData) ? root.appForId(modelData).name : modelData
+                        onClicked: root.launchApplication(root.appForId(modelData))
+                    }
+                }
+            }
+            Label { text: "Recent"; color: mineTheme.textSecondary; font.bold: true }
+            RowLayout {
+                Layout.fillWidth: true
+                Repeater {
+                    model: desktopPreferences.recentApplicationIds.slice(0, 5)
+                    delegate: ToolButton {
+                        required property string modelData
+                        text: root.appForId(modelData) ? root.appForId(modelData).name : modelData
+                        onClicked: root.launchApplication(root.appForId(modelData))
+                    }
+                }
+            }
             GridView {
                 id: appGrid
                 Layout.fillWidth: true
@@ -354,12 +513,13 @@ ApplicationWindow {
 
                 delegate: Item {
                     required property var modelData
+                    function click() { launchButton.click() }
                     width: appGrid.cellWidth - 8
                     height: appGrid.cellHeight - 8
                     ColumnLayout {
                         anchors.fill: parent
                         spacing: 1
-                        Button { Layout.fillWidth: true; Layout.fillHeight: true; text: modelData.name; icon.name: modelData.icon; display: AbstractButton.TextUnderIcon; onClicked: root.launchApplication(modelData) }
+                        Button { id: launchButton; Layout.fillWidth: true; Layout.fillHeight: true; text: modelData.name; icon.name: modelData.icon; display: AbstractButton.TextUnderIcon; onClicked: root.launchApplication(modelData) }
                         RowLayout {
                             Layout.fillWidth: true
                             spacing: 0
