@@ -92,7 +92,7 @@ void ShellBridge::refreshServiceStatus()
 {
     runServiceCommand(QStringLiteral("network"), QStringLiteral("nmcli"),
                       {QStringLiteral("-t"), QStringLiteral("-f"),
-                       QStringLiteral("WIFI,STATE,CONNECTION"), QStringLiteral("general")});
+                       QStringLiteral("WIFI,STATE"), QStringLiteral("general")});
     runServiceCommand(QStringLiteral("audio"), QStringLiteral("wpctl"),
                       {QStringLiteral("get-volume"), QStringLiteral("@DEFAULT_AUDIO_SINK@")});
     runServiceCommand(QStringLiteral("bluetooth"), QStringLiteral("bluetoothctl"),
