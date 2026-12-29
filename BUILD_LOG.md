@@ -221,3 +221,18 @@ Append chronological entries. Record exact commands, environment, exit status, r
   commit timestamp.
 - `SOURCE_DATE_EPOCH` remains commit-derived for ISO metadata; package
   repository selection is now a separate explicit fixed input.
+
+
+## 2026-12-29 — Workflow shell quoting and duplicate-step correction
+
+- Run #58 successfully synchronized package databases from the pinned
+  2026/12/27 ALA snapshot and downloaded/installed Archiso `92-1`.
+- It then failed because an `awk '{print $2}'` expression was nested inside
+  a single-quoted `bash -euc` command, terminating the outer command string.
+  Replaced it with `pacman -Q archiso | grep -qx "archiso 92-1"`.
+- The workflow file had also accumulated duplicated artifact steps during
+  iterative edits. Rewrote the workflow from a clean, single copy and verified
+  the resulting file has one diagnostics upload and one success-only ISO
+  upload.
+- Run #59 was cancelled by the workflow rewrite; run #60 was active and #61
+  queued when this entry was recorded.
