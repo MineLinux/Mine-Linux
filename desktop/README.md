@@ -53,3 +53,10 @@ Run `desktop/tests/check-source.sh` for static source checks. CI compiles the
 application, runs a five-second offscreen QML smoke test and builds the Arch
 package. A real Wayland/labwc session test is still required before calling
 this a working desktop release.
+
+## GUI audit and remaining work
+
+See [GUI Audit and Completion Plan](GUI_AUDIT_AND_COMPLETION_PLAN.md) for the
+source-level audit, remaining work by subsystem, safety boundaries, validation
+matrix and definition of GUI completion. The plan distinguishes existing
+behavior from work that still needs implementation and runtime evidence.
