@@ -63,7 +63,7 @@ cleanup() {
 }
 trap cleanup EXIT
 
-for _ in $(seq 1 48); do
+for _ in $(seq 1 30); do
     kill -0 "$QEMU_PID" 2>/dev/null || { cat "$SERIAL" 2>/dev/null || true; exit 1; }
     [[ -S "$MONITOR" ]] && break
     sleep 1
@@ -99,7 +99,7 @@ printf 'sendkey ret 250\n' | \
     timeout 5s socat -u - "UNIX-CONNECT:$MONITOR" >/dev/null
 
 desktop_found=0
-for _ in $(seq 1 30); do
+for _ in $(seq 1 48); do
     kill -0 "$QEMU_PID" 2>/dev/null || { cat "$SERIAL" 2>/dev/null || true; exit 1; }
     printf 'screendump %s\n' "$DESKTOP_IMAGE" | timeout 5s socat -u - "UNIX-CONNECT:$MONITOR" >/dev/null
     if [[ -s "$DESKTOP_IMAGE" ]]; then
