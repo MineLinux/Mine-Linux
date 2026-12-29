@@ -29,7 +29,7 @@ All features in PROJECT_BLUEPRINT.md are approved requirements. No implementatio
 | First-party apps | Pending | Per-app implementation/tests |
 | Calamares | Pending | Real package artifact and deployment |
 | Installer | Pending | Disposable UEFI VM install |
-| mine-update | Pending | Success/failure/recovery tests |
+| mine-update | Implemented in ISO profile; verification pending | ISO package, repository sync/search, and safe-upgrade routing checks |
 | Backup/recovery | Pending | Verified restore |
 | Accounts/cloud/community | Pending | Privacy/security review |
 | Accessibility/language | Pending | Keyboard/screen-reader/locale tests |
@@ -57,3 +57,11 @@ No new implementation blocker has been tested in this documentation-only task. P
 - Updated the Qt/QML shell branch to launch `foot` directly for Mine Terminal and Mine Update; added the Ctrl+Alt+T shortcut and visible launcher actions.
 - Added explicit executable permissions for the updater during ISO profile assembly.
 - Status: source changes committed; desktop CI and ISO build are pending. No new ISO or runtime validation is claimed yet.
+
+
+## 2026-12-29 — ISO package-management verification gate
+- Updated the Archiso build profile to enable active [core], [extra], and [multilib] sections in both the build configuration and live-image /etc/pacman.conf.
+- Added sudo to the live package set; pacman-contrib remains included for checkupdates. The mine-update script remains a profile overlay and its upgrade action uses the complete pacman -Syu transaction.
+- Added an ISO verifier that validates the checksum, extracts the actual airootfs SquashFS, checks installed pacman/pacman-contrib and mine-update, checks active repositories, synchronizes repository databases, searches for Firefox, and tests updater command routing through a harmless sudo shim.
+- Wired the verifier into the ISO workflow before artifact upload. Artifact retention remains one day.
+- Status: implementation committed to iso-archiso. GitHub Actions verification must pass before these components are marked Tested. No ISO package/runtime test is claimed from source inspection alone.
