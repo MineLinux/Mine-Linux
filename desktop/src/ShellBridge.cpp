@@ -14,138 +14,218 @@
 #include <QVariantMap>
 
 #include <algorithm>
+#include <functional>
 
-ShellBridge::ShellBridge(QObject *parent)
-    : QObject(parent)
+ShellBridge::ShellBridge(QObject *parent) : QObject(parent)
 {
     m_serviceStatus = {
-        {QStringLiteral("network"), QStringLiteral("Checking NetworkManager…")},
-        {QStringLiteral("audio"), QStringLiteral("Checking PipeWire…")},
-        {QStringLiteral("bluetooth"), QStringLiteral("Checking BlueZ…")},
-        {QStringLiteral("display"), QStringLiteral("Checking display outputs…")}
+        {QStringLiteral("network"), QVariantMap{{"available", false}, {"wifiEnabled", false}, {"state", "checking"}}},
+        {QStringLiteral("audio"), QVariantMap{{"available", false}, {"volume", 0}, {"muted", false}}},
+        {QStringLiteral("bluetooth"), QVariantMap{{"available", false}, {"powered", false}}},
+        {QStringLiteral("display"), QVariantMap{{"available", false}, {"outputs", 0}}}
     };
-    refreshApplications();
-    connect(&m_statsTimer, &QTimer::timeout,
-            this, &ShellBridge::refreshSystemStats);
-    m_statsTimer.setInterval(2000);
-    m_statsTimer.start();
-    connect(&m_serviceTimer, &QTimer::timeout,
-            this, &ShellBridge::refreshServiceStatus);
-    m_serviceTimer.setInterval(10000);
-    m_serviceTimer.start();
-    refreshSystemStats();
-    refreshServiceStatus();
+    connect(&m_statsTimer, &QTimer::timeout, this, &ShellBridge::refreshSystemStats);
+    m_statsTimer.setInterval(2000); m_statsTimer.start();
+    connect(&m_serviceTimer, &QTimer::timeout, this, &ShellBridge::refreshServiceStatus);
+    m_serviceTimer.setInterval(8000); m_serviceTimer.start();
+    connect(&m_displayRollbackTimer, &QTimer::timeout, this, &ShellBridge::rollbackDisplayConfiguration);
+    refreshApplications(); refreshSystemStats(); refreshServiceStatus();
 }
-
 QVariantList ShellBridge::applications() const { return m_applications; }
 QVariantMap ShellBridge::systemStats() const { return m_systemStats; }
 QVariantMap ShellBridge::serviceStatus() const { return m_serviceStatus; }
+QVariantList ShellBridge::networkConnections() const { return m_networkConnections; }
+QVariantList ShellBridge::bluetoothDevices() const { return m_bluetoothDevices; }
+QVariantList ShellBridge::displayOutputs() const { return m_displayOutputs; }
+QVariantMap ShellBridge::audioStatus() const { return m_audioStatus; }
+bool ShellBridge::displayChangePending() const { return m_displayChangePending; }
 
 void ShellBridge::setServiceValue(const QString &key, const QVariant &value)
 {
-    if (m_serviceStatus.value(key) == value)
-        return;
-    m_serviceStatus.insert(key, value);
-    emit serviceStatusChanged();
+    if (m_serviceStatus.value(key) == value) return;
+    m_serviceStatus.insert(key, value); emit serviceStatusChanged();
 }
-
-void ShellBridge::runServiceCommand(const QString &key, const QString &program,
-                                    const QStringList &arguments,
-                                    const QString &successValue)
+void ShellBridge::runCommand(const QString &program, const QStringList &arguments, CommandCallback callback)
 {
     const QString executable = QStandardPaths::findExecutable(program);
-    if (executable.isEmpty()) {
-        setServiceValue(key, QStringLiteral("Unavailable — %1 is not installed").arg(program));
-        return;
-    }
-
+    if (executable.isEmpty()) { callback(false, {}, program + " is not installed"); return; }
     auto *process = new QProcess(this);
-    process->setProgram(executable);
-    process->setArguments(arguments);
+    process->setProgram(executable); process->setArguments(arguments);
     connect(process, &QProcess::finished, this,
-            [this, process, key, successValue](int exitCode, QProcess::ExitStatus exitStatus) {
-        const QString output = QString::fromLocal8Bit(process->readAllStandardOutput()).trimmed();
-        const QString error = QString::fromLocal8Bit(process->readAllStandardError()).trimmed();
-        if (exitStatus == QProcess::NormalExit && exitCode == 0) {
-            setServiceValue(key, output.isEmpty() ? successValue : output);
-        } else {
-            const QString detail = error.isEmpty() ? QStringLiteral("command exited with status %1").arg(exitCode) : error;
-            setServiceValue(key, QStringLiteral("Unavailable — %1").arg(detail.left(180)));
-        }
-        process->deleteLater();
-    });
-    connect(process, &QProcess::errorOccurred, this,
-            [this, process, key](QProcess::ProcessError error) {
-        if (error == QProcess::FailedToStart) {
-            setServiceValue(key, QStringLiteral("Unavailable — could not start service tool"));
+        [process, callback](int code, QProcess::ExitStatus status) {
+            const QString out = QString::fromLocal8Bit(process->readAllStandardOutput()).trimmed();
+            const QString err = QString::fromLocal8Bit(process->readAllStandardError()).trimmed();
+            callback(status == QProcess::NormalExit && code == 0, out,
+                     err.isEmpty() ? QString("command exited with status %1").arg(code) : err);
             process->deleteLater();
-        }
+        });
+    connect(process, &QProcess::errorOccurred, this, [process, callback](QProcess::ProcessError error) {
+        if (error == QProcess::FailedToStart) { callback(false, {}, "Could not start command"); process->deleteLater(); }
     });
     process->start();
-    QTimer::singleShot(6000, process, [process]() {
-        if (process->state() != QProcess::NotRunning)
-            process->kill();
+    QTimer::singleShot(6000, process, [process]() { if (process->state() != QProcess::NotRunning) process->kill(); });
+}
+void ShellBridge::runServiceCommand(const QString &key, const QString &program,
+                                    const QStringList &arguments, const QString &successValue)
+{
+    runCommand(program, arguments, [this, key, successValue](bool ok, const QString &out, const QString &err) {
+        setServiceValue(key, QVariantMap{{"available", ok}, {"summary", ok ? (out.isEmpty() ? successValue : out) : err.left(160)}});
     });
 }
-
 void ShellBridge::refreshServiceStatus()
 {
-    runServiceCommand(QStringLiteral("network"), QStringLiteral("nmcli"),
-                      {QStringLiteral("-t"), QStringLiteral("-f"),
-                       QStringLiteral("WIFI,STATE"), QStringLiteral("general")});
-    runServiceCommand(QStringLiteral("audio"), QStringLiteral("wpctl"),
-                      {QStringLiteral("get-volume"), QStringLiteral("@DEFAULT_AUDIO_SINK@")});
-    runServiceCommand(QStringLiteral("bluetooth"), QStringLiteral("bluetoothctl"),
-                      {QStringLiteral("show")});
-    runServiceCommand(QStringLiteral("display"), QStringLiteral("wlr-randr"), {});
+    runCommand("nmcli", {"-t", "-f", "WIFI,STATE", "general"}, [this](bool ok, const QString &out, const QString &err) {
+        const QStringList f = out.split('\n');
+        const QString wifi = f.value(0).section(':', 1);
+        const QString state = f.value(1).section(':', 1);
+        setServiceValue("network", QVariantMap{{"available",ok},{"wifiEnabled",wifi=="enabled"},{"state",state.isEmpty()?(ok?"unknown":err.left(100)):state}});
+    });
+    runCommand("wpctl", {"get-volume", "@DEFAULT_AUDIO_SINK@"}, [this](bool ok, const QString &out, const QString &err) { updateAudioStatus(ok ? out : err); });
+    runCommand("bluetoothctl", {"show"}, [this](bool ok, const QString &out, const QString &err) {
+        const bool powered = out.contains("Powered: yes");
+        setServiceValue("bluetooth", QVariantMap{{"available",ok},{"powered",powered},{"summary",ok?(powered?"Powered on":"Powered off"):err.left(120)}});
+    });
+    refreshNetworkConnections(); refreshBluetoothDevices(); refreshDisplayOutputs();
 }
-
+void ShellBridge::updateAudioStatus(const QString &output)
+{
+    static const QRegularExpression re(QStringLiteral("Volume:\\s*([0-9.]+)(?:\\s+\\[(MUTED)\\])?"));
+    const auto match = re.match(output);
+    const bool ok = match.hasMatch();
+    const double volume = ok ? match.captured(1).toDouble() : 0.0;
+    const bool muted = ok && match.captured(2) == "MUTED";
+    const QVariantMap next{{"available",ok},{"volume",qBound(0,qRound(volume*100.0),150)},{"muted",muted},{"summary",ok?QString("%1% · %2").arg(qRound(volume*100)).arg(muted?"muted":"unmuted"):output.left(120)}};
+    if (next != m_audioStatus) { m_audioStatus = next; emit audioStatusChanged(); }
+    setServiceValue("audio", next);
+}
+void ShellBridge::refreshNetworkConnections()
+{
+    runCommand("nmcli", {"-t", "--escape", "yes", "-f", "UUID,NAME,TYPE", "connection", "show"},
+      [this](bool ok,const QString &out,const QString &) {
+        QVariantList rows;
+        if (ok) for (const QString &line : out.split('\n',Qt::SkipEmptyParts)) {
+            const QStringList fields=line.split(':');
+            if(fields.size()<3) continue;
+            QString name=fields.at(1); name.replace("\\:",":"); name.replace("\\\\","\\");
+            rows.append(QVariantMap{{"uuid",fields.at(0)},{"name",name},{"type",fields.at(2)}});
+        }
+        if(rows!=m_networkConnections){m_networkConnections=rows;emit networkConnectionsChanged();}
+      });
+}
+void ShellBridge::refreshBluetoothDevices()
+{
+    runCommand("bluetoothctl", {"devices"}, [this](bool ok,const QString &out,const QString &) {
+        QVariantList rows;
+        static const QRegularExpression mac("^(?:[0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}$");
+        if(ok) for(const QString &line:out.split('\n',Qt::SkipEmptyParts)) {
+            const QString address=line.section(' ',1,1);
+            const QString name=line.section(' ',2).trimmed();
+            if(mac.match(address).hasMatch()) rows.append(QVariantMap{{"address",address},{"name",name}});
+        }
+        if(rows!=m_bluetoothDevices){m_bluetoothDevices=rows;emit bluetoothDevicesChanged();}
+      });
+}
+void ShellBridge::refreshDisplayOutputs()
+{
+    runCommand("wlr-randr", {}, [this](bool ok,const QString &out,const QString &err) {
+        QVariantList rows; QVariantMap current;
+        auto flush=[&]() { if(!current.isEmpty()) rows.append(current); current.clear(); };
+        if(ok) for(const QString &line:out.split('\n')) {
+            if(!line.startsWith(' ') && !line.trimmed().isEmpty()) {
+                flush(); const QString name=line.section(' ',0,0);
+                current={{"name",name},{"modes",QVariantList{}},{"connected",true},{"scale",1.0},{"currentMode",QString{}}};
+            } else if(!current.isEmpty() && line.trimmed().startsWith("Scale:")) {
+                current["scale"]=line.section(':',1).trimmed().toDouble();
+            } else if(!current.isEmpty() && line.contains(" Hz")) {
+                const QString mode=line.trimmed().section(' ',0,0);
+                QVariantList modes=current["modes"].toList();
+                modes.append(mode); current["modes"]=modes;
+                if(line.contains("(current)")) current["currentMode"]=mode;
+            }
+        }
+        flush();
+        if(rows!=m_displayOutputs){m_displayOutputs=rows;emit displayOutputsChanged();}
+        setServiceValue("display",QVariantMap{{"available",ok},{"outputs",rows.size()},{"summary",ok?QString("%1 output(s) detected").arg(rows.size()):err.left(120)}});
+      });
+}
 void ShellBridge::setWifiEnabled(bool enabled)
 {
-    runServiceCommand(QStringLiteral("network"), QStringLiteral("nmcli"),
-                      {QStringLiteral("radio"), QStringLiteral("wifi"),
-                       enabled ? QStringLiteral("on") : QStringLiteral("off")},
-                      QStringLiteral("Wi-Fi setting applied"));
+    runServiceCommand("network","nmcli",{"radio","wifi",enabled?"on":"off"}); QTimer::singleShot(700,this,&ShellBridge::refreshServiceStatus);
 }
-
+void ShellBridge::connectNetwork(const QString &uuid)
+{
+    static const QRegularExpression valid("^[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}$");
+    if(!valid.match(uuid).hasMatch()) return;
+    runServiceCommand("network","nmcli",{"connection","up","uuid",uuid},"Connection request sent");
+    QTimer::singleShot(1200,this,&ShellBridge::refreshServiceStatus);
+}
 void ShellBridge::setBluetoothEnabled(bool enabled)
 {
-    runServiceCommand(QStringLiteral("bluetooth"), QStringLiteral("bluetoothctl"),
-                      {QStringLiteral("power"),
-                       enabled ? QStringLiteral("on") : QStringLiteral("off")},
-                      QStringLiteral("Bluetooth power command applied"));
+    runServiceCommand("bluetooth","bluetoothctl",{"power",enabled?"on":"off"}); QTimer::singleShot(700,this,&ShellBridge::refreshServiceStatus);
 }
-
+void ShellBridge::connectBluetoothDevice(const QString &address)
+{
+    static const QRegularExpression mac("^(?:[0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}$");
+    if(!mac.match(address).hasMatch()) return;
+    runServiceCommand("bluetooth","bluetoothctl",{"connect",address},"Bluetooth connect requested");
+}
+void ShellBridge::pairBluetoothDevice(const QString &address)
+{
+    static const QRegularExpression mac("^(?:[0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}$");
+    if(!mac.match(address).hasMatch()) return;
+    runServiceCommand("bluetooth","bluetoothctl",{"pair",address},"Bluetooth pairing requested");
+}
+void ShellBridge::disconnectBluetoothDevice(const QString &address)
+{
+    static const QRegularExpression mac("^(?:[0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}$");
+    if(!mac.match(address).hasMatch()) return;
+    runServiceCommand("bluetooth","bluetoothctl",{"disconnect",address},"Bluetooth disconnect requested");
+}
 void ShellBridge::setAudioMuted(bool muted)
 {
-    runServiceCommand(QStringLiteral("audio"), QStringLiteral("wpctl"),
-                      {QStringLiteral("set-mute"), QStringLiteral("@DEFAULT_AUDIO_SINK@"),
-                       muted ? QStringLiteral("1") : QStringLiteral("0")},
-                      QStringLiteral("Audio mute setting applied"));
+    runServiceCommand("audio","wpctl",{"set-mute","@DEFAULT_AUDIO_SINK@",muted?"1":"0"}); QTimer::singleShot(500,this,&ShellBridge::refreshServiceStatus);
 }
-
 void ShellBridge::setAudioVolume(int percent)
 {
-    const int bounded = qBound(0, percent, 100);
-    runServiceCommand(QStringLiteral("audio"), QStringLiteral("wpctl"),
-                      {QStringLiteral("set-volume"), QStringLiteral("@DEFAULT_AUDIO_SINK@"),
-                       QString::number(static_cast<double>(bounded) / 100.0, 'f', 2)},
-                      QStringLiteral("Audio volume setting applied"));
+    runServiceCommand("audio","wpctl",{"set-volume","@DEFAULT_AUDIO_SINK@",QString::number(qBound(0,percent,100)/100.0,'f',2)}); QTimer::singleShot(500,this,&ShellBridge::refreshServiceStatus);
 }
-
-void ShellBridge::setDisplayPower(const QString &outputName, bool enabled)
+void ShellBridge::applyDisplayConfiguration(const QString &output,const QString &mode,double scale)
 {
-    static const QRegularExpression safeOutput(QStringLiteral("^[A-Za-z0-9_.:-]{1,64}$"));
-    if (!safeOutput.match(outputName).hasMatch()) {
-        setServiceValue(QStringLiteral("display"), QStringLiteral("Invalid display output name"));
-        return;
+    static const QRegularExpression safeName("^[A-Za-z0-9_.:-]{1,64}$");
+    static const QRegularExpression safeMode("^[0-9]{3,5}x[0-9]{3,5}@[0-9.]+Hz$|^[0-9]{3,5}x[0-9]{3,5}$");
+    if(m_displayChangePending || !safeName.match(output).hasMatch() || !safeMode.match(mode).hasMatch() || scale<0.5 || scale>3.0) return;
+    for(const QVariant &v:m_displayOutputs) {
+        const QVariantMap item=v.toMap();
+        if(item["name"].toString()==output) {
+            m_previousDisplayConfiguration={{"output",output},{"mode",item["currentMode"]},{"scale",item["scale"]}};
+            break;
+        }
     }
-    runServiceCommand(QStringLiteral("display"), QStringLiteral("wlr-randr"),
-                      {QStringLiteral("--output"), outputName,
-                       enabled ? QStringLiteral("--on") : QStringLiteral("--off")},
-                      QStringLiteral("Display power command applied"));
+    if(m_previousDisplayConfiguration.isEmpty() || m_previousDisplayConfiguration["mode"].toString().isEmpty()) return;
+    m_displayChangePending=true; emit displayChangePendingChanged();
+    runCommand("wlr-randr",{"--output",output,"--mode",mode,"--scale",QString::number(scale,'f',2)},
+      [this](bool ok,const QString &,const QString &) {
+        if(!ok) rollbackDisplayConfiguration();
+        else { m_displayRollbackTimer.start(15000); refreshDisplayOutputs(); }
+      });
 }
-
+void ShellBridge::confirmDisplayConfiguration()
+{
+    if(!m_displayChangePending) return;
+    m_displayRollbackTimer.stop(); m_displayChangePending=false; m_previousDisplayConfiguration.clear(); emit displayChangePendingChanged();
+}
+void ShellBridge::rollbackDisplayConfiguration()
+{
+    if(!m_displayChangePending) return;
+    const QString output=m_previousDisplayConfiguration["output"].toString();
+    const QString mode=m_previousDisplayConfiguration["mode"].toString();
+    const double scale=m_previousDisplayConfiguration["scale"].toDouble();
+    m_displayChangePending=false; emit displayChangePendingChanged();
+    m_previousDisplayConfiguration.clear();
+    if(!output.isEmpty() && !mode.isEmpty())
+        runCommand("wlr-randr",{"--output",output,"--mode",mode,"--scale",QString::number(scale,'f',2)},[](bool,const QString &,const QString &){});
+    refreshDisplayOutputs();
+}
 void ShellBridge::refreshApplications()
 {
     QMap<QString, QVariantMap> discovered;
