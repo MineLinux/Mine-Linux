@@ -68,7 +68,7 @@ done
 greeter_found=0
 for _ in $(seq 1 36); do
     kill -0 "$QEMU_PID" 2>/dev/null || { cat "$SERIAL" 2>/dev/null || true; exit 1; }
-    printf 'screendump %s\n' "$GREETER_IMAGE" | socat -u - "UNIX-CONNECT:$MONITOR" >/dev/null
+    printf 'screendump %s\n' "$GREETER_IMAGE" | timeout 5s socat -u - "UNIX-CONNECT:$MONITOR" >/dev/null
     if [[ -s "$GREETER_IMAGE" ]]; then
         tesseract "$GREETER_IMAGE" stdout 2>/dev/null > "$GREETER_TEXT"
         if grep -Eiq 'Try MineLinux|Enter world' "$GREETER_TEXT"; then
@@ -88,12 +88,12 @@ fi
 # The theme initially focuses the username field. Three Tab presses reach the
 # explicit live-session action (session, password, live button), then Enter.
 printf 'sendkey tab\nsendkey tab\nsendkey tab\nsendkey ret\n' | \
-    socat -u - "UNIX-CONNECT:$MONITOR" >/dev/null
+    timeout 5s socat -u - "UNIX-CONNECT:$MONITOR" >/dev/null
 
 desktop_found=0
 for _ in $(seq 1 30); do
     kill -0 "$QEMU_PID" 2>/dev/null || { cat "$SERIAL" 2>/dev/null || true; exit 1; }
-    printf 'screendump %s\n' "$DESKTOP_IMAGE" | socat -u - "UNIX-CONNECT:$MONITOR" >/dev/null
+    printf 'screendump %s\n' "$DESKTOP_IMAGE" | timeout 5s socat -u - "UNIX-CONNECT:$MONITOR" >/dev/null
     if [[ -s "$DESKTOP_IMAGE" ]]; then
         tesseract "$DESKTOP_IMAGE" stdout 2>/dev/null > "$DESKTOP_TEXT"
         if grep -Eiq 'FIRST RUN|Welcome to MineLinux|Language and input' "$DESKTOP_TEXT"; then
