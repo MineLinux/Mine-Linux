@@ -145,3 +145,23 @@ Append chronological entries. Record exact commands, environment, exit status, r
 - Current workflow runs #125 (desktop package/greeter validation) and #20
   (Archiso ISO build) were still in progress at the time of this log entry.
   No successful SDDM runtime test or ISO build is claimed.
+
+
+## 2026-12-29 — CI results and mkarchiso epoch fix
+
+- Desktop CI run #125 passed. The installed `minelinux-shell 0.7.0-3`
+  package selected the custom SDDM theme and installed the Wayland session
+  entry. `sddm-greeter-qt6 --test-mode` loaded the installed theme under Xvfb.
+  Service bridge, command safety, labwc recovery and static checks passed.
+- QML lint reported expected unqualified-access warnings for SDDM context
+  properties (`sddm`, `userModel`, `sessionModel`); no QML errors were
+  reported and the test job succeeded.
+- Archiso run #20 and the pre-fix run #23 reached mkarchiso but failed at
+  `/usr/sbin/mkarchiso: line 1753: printf: : invalid number`. Root cause:
+  GitHub Actions passed an empty `SOURCE_DATE_EPOCH` into the Arch container.
+- Fixed both the reusable build script (numeric fallback) and workflow
+  (commit timestamp for push builds, current epoch for manual dispatch).
+- Added a QEMU smoke script for BIOS and UEFI. It checks the SDDM greeter,
+  triggers the explicit live-session action and verifies Mine Welcome. The
+  latest ISO workflow run #27 was pending when this log was updated; no ISO
+  build or QEMU pass is claimed yet.
