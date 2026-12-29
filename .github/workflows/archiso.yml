@@ -8,6 +8,15 @@ on:
       - "iso/**"
       - ".github/workflows/archiso.yml"
   workflow_dispatch:
+    inputs:
+      build_mode:
+        description: 'Quick development preview or full release-candidate validation'
+        required: true
+        type: choice
+        default: quick
+        options:
+          - quick
+          - full
 
 permissions:
   contents: read
@@ -139,6 +148,7 @@ jobs:
           retention-days: 1
 
   qemu-bios:
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.build_mode == 'full' }}
     name: 03 · BIOS boot and Mine Welcome
     needs: build-iso
     runs-on: ubuntu-latest
@@ -178,6 +188,7 @@ jobs:
           retention-days: 1
 
   qemu-uefi:
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.build_mode == 'full' }}
     name: 04 · UEFI boot and Mine Welcome
     needs: build-iso
     runs-on: ubuntu-latest
@@ -217,6 +228,7 @@ jobs:
           retention-days: 1
 
   publish-validated:
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.build_mode == 'full' && success() }}
     name: 05 · Publish validated ISO artifact
     needs: [build-iso, qemu-bios, qemu-uefi]
     runs-on: ubuntu-latest
@@ -257,5 +269,36 @@ jobs:
             out/PACKAGE-MANIFEST.txt
             out/ELTORITO-REPORT.txt
             out/qemu-*
+          if-no-files-found: error
+          retention-days: 1
+
+  publish-preview:
+    name: 06 · Publish quick development preview (not boot-validated)
+    needs: build-iso
+    if: ${{ success() && (github.event_name != 'workflow_dispatch' || inputs.build_mode == 'quick') }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download ISO checkpoint
+        uses: actions/download-artifact@v4
+        with:
+          name: minelinux-iso-checkpoint-${{ github.sha }}
+          path: out
+      - name: Verify preview checksum
+        run: |
+          set -euo pipefail
+          test -n "$(find out -maxdepth 1 -name '*.iso' -print -quit)"
+          (cd out && sha256sum -c *.sha256)
+          printf '%s\\n' 'UNVALIDATED PREVIEW: BIOS/UEFI QEMU boot tests were skipped.' > out/VALIDATION-STATUS.txt
+      - name: Upload quick preview ISO
+        uses: actions/upload-artifact@v4
+        with:
+          name: minelinux-quick-preview-UNVALIDATED-${{ github.sha }}
+          path: |
+            out/*.iso
+            out/*.sha256
+            out/BUILD-MANIFEST.txt
+            out/PACKAGE-MANIFEST.txt
+            out/ELTORITO-REPORT.txt
+            out/VALIDATION-STATUS.txt
           if-no-files-found: error
           retention-days: 1
