@@ -12,7 +12,7 @@ Approved = accepted requirement. Pending = no verified implementation. In progre
 ## Repository and branch policy
 
 - [x] Confirmed official target repository `MineLinux/Mine-Linux`.
-- [x] Confirmed `desktop-qt6-qml` is the active desktop implementation branch.
+- [x] Confirmed `feat/gui-first-development` is the active GUI-first implementation branch; `desktop-qt6-qml` remains an earlier development line.
 - [x] Preserved `main`; no merge or main-branch changes were made during desktop work.
 - [x] Kept planning documentation on the separate `planning` branch.
 - [x] Maintained the GPL-3.0-or-later licensing baseline.
@@ -115,5 +115,13 @@ All requirements in `PROJECT_BLUEPRINT.md` remain approved. Documentation and pa
 - Five implementation commits add desktop-entry metadata discovery, launcher category/search improvements, keyboard navigation, regression assertions and accessible hotbar controls.
 - Latest commit: `4f77427f68c3999aed392a2a8375c083ef6e04a0a163bf8357002b98f01dac2c`.
 - Workflow run #146 (`52586097173`) passed for exact implementation commit `4f77427f68c3999aed392a2a8375c083ef6e04a0a163bf8357002b98f01dac2c`: 42 Ninja build steps, service bridge tests, command safety checks, headless labwc session, recovery tests, static source checks, offscreen smoke test and Arch package build.
-- Source review identified the hard-coded Dolphin desktop ID in the Files hotbar action as a portability issue because Dolphin is not a declared package dependency.
+- Source review found and corrected the hard-coded Dolphin assumption: Files now opens the home directory through the registered default handler; `xdg-utils` is declared as a runtime dependency.
 - No change to `main`, no merge, no pull request, no ISO build and no hardware validation were performed.
+
+
+## 2026-12-30 — Next GUI implementation increment
+
+- Replaced the Files hotbar's hard-coded Dolphin desktop ID with `ShellBridge::launchFileManager()`, using Qt's default URL/file handler to open the user's home directory.
+- Added `xdg-utils` to `desktop/PKGBUILD` and regression assertions for the generic handler path.
+- Began shared theme adoption in `Main.qml` by consuming `MineTheme` tokens for the desktop canvas, primary/secondary text, surfaces, borders, focus and semantic service/status colors.
+- New CI is pending for this increment; the previously passed run #146 applies only to the earlier source commit.
