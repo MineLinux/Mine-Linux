@@ -190,9 +190,9 @@ Append chronological entries. Record exact commands, environment, exit status, r
 - Confirmed the selected upstream Archiso source revision corresponds to
   package version `92-1`, built on 2026-10-31. The workflow now asserts
   `pacman -Q archiso` is exactly `92-1`.
-- The workflow sets `SOURCE_DATE_EPOCH` from the source commit timestamp,
-  derives the daily Arch Linux Archive snapshot date, and configures the
-  build-container mirrorlist to that snapshot before installing tools.
+- The workflow sets `SOURCE_DATE_EPOCH` from the source commit timestamp and
+  pins the build-container mirrorlist and generated profile to the same ALA
+  snapshot, `2026/12/27`.
 - The generated profile's `pacman.conf` uses the same snapshot URL for core
   and extra, so the live ISO package set is not taken from a moving mirror.
 - The ISO version and volume label are derived from the source epoch. The build
@@ -208,3 +208,16 @@ Append chronological entries. Record exact commands, environment, exit status, r
   the pinned Archiso 92-1 tool package, commit-date ALA snapshot, ISO package
   manifest, SHA-256, El Torito metadata, BIOS and UEFI QEMU boot, custom SDDM
   greeter, explicit live login and Mine Welcome. Results are pending.
+
+
+## 2026-12-29 — ALA snapshot availability fix
+
+- ISO run #53 failed at pacman database synchronization with HTTP 404 for
+  `core.db` and `extra.db`: the daily ALA snapshot for 2026/12/29 was not yet
+  published.
+- The ALA index showed the latest available repository snapshot was
+  2026/12/27. The workflow now pins both the container and profile to that
+  exact snapshot rather than deriving a not-yet-published date from the
+  commit timestamp.
+- `SOURCE_DATE_EPOCH` remains commit-derived for ISO metadata; package
+  repository selection is now a separate explicit fixed input.
