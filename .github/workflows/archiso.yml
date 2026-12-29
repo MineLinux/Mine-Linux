@@ -57,7 +57,7 @@ jobs:
             bash -euc '
               SNAPSHOT_DATE="2026/12/27"
               printf "Server = https://archive.archlinux.org/repos/%s/\$repo/os/\$arch\n" "$SNAPSHOT_DATE" > /etc/pacman.d/mirrorlist
-              sed -i '/^#\\[multilib\\]/,/^#Include =/s/^#//' /etc/pacman.conf
+              sed -i '/^#\[multilib\]/,/^#Include =/s/^#//' /etc/pacman.conf
               for repo in core extra multilib; do
                 pacman-conf --repo-list | grep -Fxq "$repo"
               done
