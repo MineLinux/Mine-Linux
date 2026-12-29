@@ -165,3 +165,21 @@ Append chronological entries. Record exact commands, environment, exit status, r
   triggers the explicit live-session action and verifies Mine Welcome. The
   latest ISO workflow run #27 was pending when this log was updated; no ISO
   build or QEMU pass is claimed yet.
+
+
+## 2026-12-29 — Follow-up CI and QEMU test integration
+
+- Desktop CI run #126 passed after the normal login action was corrected to
+  use the selected session index from the SDDM session selector. The installed
+  package and Qt 6 greeter preview passed.
+- Run #25 repeated the old `SOURCE_DATE_EPOCH` failure because it was queued
+  from the pre-fix workflow revision. The reusable build script and workflow
+  were updated afterward to always supply a numeric epoch.
+- Added BIOS and UEFI QEMU smoke tests. The test polls screenshots until it
+  detects the MineLinux SDDM greeter, sends keyboard input to choose the
+  explicit live-session action, then checks for the Mine Welcome first-run
+  screen. QEMU diagnostics are retained for one day if validation fails.
+- Added English and orientation Tesseract data for OCR and enabled the
+  PipeWire PulseAudio socket for compatibility with desktop applications.
+- ISO workflow run #30 is in progress; no ISO build, checksum or QEMU success
+  is claimed yet.
