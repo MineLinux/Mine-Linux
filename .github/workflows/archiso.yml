@@ -1,0 +1,79 @@
+name: MineLinux Archiso ISO
+
+on:
+  push:
+    branches: [archiso-integration]
+    paths:
+      - "desktop/**"
+      - "iso/**"
+      - ".github/workflows/archiso.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: minelinux-archiso-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-iso:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Download exact repository commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_SHA: ${{ github.sha }}
+        shell: bash
+        run: |
+          curl --retry 4 --retry-delay 3 -fsSL \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/$GITHUB_REPOSITORY/tarball/$SOURCE_SHA" \
+            -o "$RUNNER_TEMP/minelinux-source.tar.gz"
+          mkdir -p "$GITHUB_WORKSPACE"
+          tar -xzf "$RUNNER_TEMP/minelinux-source.tar.gz" \
+            --strip-components=1 -C "$GITHUB_WORKSPACE"
+
+      - name: Build ISO in Arch Linux
+        shell: bash
+        run: |
+          docker run --rm --privileged \
+            -e GITHUB_SHA="$GITHUB_SHA" \
+            -e SOURCE_DATE_EPOCH="$SOURCE_DATE_EPOCH" \
+            -v "$GITHUB_WORKSPACE:/workspace" \
+            -w /workspace \
+            archlinux:base-devel \
+            bash -euc '
+              pacman -Syu --noconfirm --needed \
+                archiso cmake ninja qt6-base qt6-declarative qt6-wayland \
+                qt6-tools gtk3 labwc sddm xorg-server-xvfb pacman-contrib \
+                xorriso curl git
+              cmake -S desktop -B build/desktop -G Ninja -DCMAKE_BUILD_TYPE=Release
+              cmake --build build/desktop --parallel 2
+              bash desktop/tests/check-source.sh
+              qmllint desktop/sddm-theme/Main.qml
+              bash desktop/tests/sddm-greeter-smoke.sh desktop/sddm-theme
+              useradd --create-home builder
+              cp -a desktop /tmp/minelinux-desktop-package
+              chown -R builder:builder /tmp/minelinux-desktop-package
+              cd /tmp/minelinux-desktop-package
+              runuser -u builder -- makepkg --nodeps --noconfirm --clean
+              mkdir -p /workspace/desktop
+              cp minelinux-shell-*.pkg.tar.* /workspace/desktop/
+              cd /workspace
+              bash iso/build-iso.sh
+            '
+
+      - name: Upload ISO, checksum and provenance
+        uses: actions/upload-artifact@v4
+        with:
+          name: minelinux-live-iso-${{ github.sha }}
+          path: |
+            out/*.iso
+            out/*.sha256
+            out/BUILD-MANIFEST.txt
+            out/ELTORITO-REPORT.txt
+          if-no-files-found: error
+          retention-days: 1
