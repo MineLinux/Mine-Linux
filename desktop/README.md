@@ -60,3 +60,12 @@ See [GUI Audit and Completion Plan](GUI_AUDIT_AND_COMPLETION_PLAN.md) for the
 source-level audit, remaining work by subsystem, safety boundaries, validation
 matrix and definition of GUI completion. The plan distinguishes existing
 behavior from work that still needs implementation and runtime evidence.
+
+
+## GUI-first delivery roadmap
+
+The GUI is developed and validated before it is packaged into an ISO. See
+[GUI-First Development Roadmap](GUI_FIRST_DEVELOPMENT_ROADMAP.md) for the
+end-to-end phases, architecture constraints, milestone gates and immediate
+execution order. The detailed [GUI Audit and Completion Plan](GUI_AUDIT_AND_COMPLETION_PLAN.md)
+remains the task-level backlog.
