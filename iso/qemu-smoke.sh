@@ -19,7 +19,7 @@ ARGS=(
     -cpu max
     -smp 2
     -m 3072
-    -vga virtio
+    -vga std
     -device qemu-xhci
     -device usb-kbd
     -device usb-mouse
@@ -35,8 +35,15 @@ ARGS=(
 
 if [[ "$MODE" == "uefi" ]]; then
     ARGS+=(-machine q35,smm=on,usb=on)
-    CODE="$(find /usr/share/edk2/x64 -maxdepth 1 -type f \( -name 'OVMF_CODE.4m.fd' -o -name 'OVMF_CODE.secboot.4m.fd' \) -print -quit)"
-    VARS="$(find /usr/share/edk2/x64 -maxdepth 1 -type f -name 'OVMF_VARS.4m.fd' -print -quit)"
+    FIRMWARE_DIRS=(/usr/share/OVMF /usr/share/ovmf /usr/share/edk2/x64 /usr/share/qemu)
+    CODE=""
+    VARS=""
+    for dir in "${FIRMWARE_DIRS[@]}"; do
+        [[ -d "$dir" ]] || continue
+        CODE="$(find "$dir" -maxdepth 2 -type f \( -name 'OVMF_CODE_4M.fd' -o -name 'OVMF_CODE.fd' -o -name 'OVMF_CODE.4m.fd' -o -name 'OVMF_CODE.secboot.4m.fd' \) -print -quit)"
+        VARS="$(find "$dir" -maxdepth 2 -type f \( -name 'OVMF_VARS_4M.fd' -o -name 'OVMF_VARS.fd' -o -name 'OVMF_VARS.4m.fd' \) -print -quit)"
+        [[ -n "$CODE" && -n "$VARS" ]] && break
+    done
     [[ -n "$CODE" && -n "$VARS" ]]
     cp "$VARS" "$TMP/OVMF_VARS.4m.fd"
     ARGS+=(
