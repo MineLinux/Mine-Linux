@@ -186,8 +186,8 @@ All requirements in `PROJECT_BLUEPRINT.md` remain approved. Documentation and pa
   is the revision for Archiso package `92-1` (built 2026-10-31). The workflow
   now asserts the exact tool package version before building.
 - The build derives `SOURCE_DATE_EPOCH` from the MineLinux source commit and
-  selects the matching daily Arch Linux Archive repository snapshot for both
-  the container toolchain and the live ISO package set.
+  pins both the container toolchain and live ISO package set to Arch Linux
+  Archive snapshot `2026/12/27`.
 - The profile pacman configuration points directly to that immutable snapshot.
   The installed package manifest and snapshot date are recorded.
 - The ISO version and volume label now derive from the source epoch. Two
@@ -204,3 +204,13 @@ All requirements in `PROJECT_BLUEPRINT.md` remain approved. Documentation and pa
 - The active run asserts Archiso package `92-1`, pins build and ISO packages
   to the commit-date Arch Linux Archive snapshot, and includes live-session
   PAM/root-denial checks and QEMU first-run validation.
+
+
+## ALA snapshot correction — 2026-12-29
+
+- ISO run #53 failed before package installation because the ALA snapshot
+  derived from the source commit date (2026/12/29) was not yet published; the
+  archive returned HTTP 404 for `core.db` and `extra.db`.
+- The archive index showed the latest available repository snapshot was
+  `2026/12/27`. Both the container mirrorlist and generated profile are now
+  pinned to that exact snapshot. The next workflow run will validate it.
