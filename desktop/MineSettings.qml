@@ -34,8 +34,20 @@ Rectangle {
     ]
 
     function serviceText(key) {
-        return bridge ? (bridge.serviceStatus[key] || "Waiting for service status…")
-                      : "System integration is unavailable."
+        if (!bridge) return "System integration is unavailable."
+        const state = bridge.serviceStatus[key] || {}
+        return state.summary || state.state || "Waiting for service status…"
+    }
+    property string selectedNetworkUuid: ""
+    property string selectedBluetoothAddress: ""
+    property string selectedOutputName: ""
+    property string selectedDisplayMode: ""
+    property real selectedDisplayScale: 1.0
+    function selectedOutput() {
+        if (!bridge) return null
+        for (let i = 0; i < bridge.displayOutputs.length; ++i)
+            if (bridge.displayOutputs[i].name === selectedOutputName) return bridge.displayOutputs[i]
+        return null
     }
 
     RowLayout {
@@ -121,90 +133,84 @@ Rectangle {
                         color: "#b9cbd7"; wrapMode: Text.WordWrap
                     }
 
-                    Label {
-                        visible: root.activeCategory === "Network"
-                        text: "NetworkManager · live command status"
-                        color: "#dce8ef"; font.bold: true
-                    }
-                    Label {
-                        visible: root.activeCategory === "Network"
-                        Layout.fillWidth: true
-                        text: root.serviceText("network")
-                        color: "#b9cbd7"; wrapMode: Text.WordWrap
-                    }
+                    Label { visible: root.activeCategory === "Network"; text: "NetworkManager · saved connections"; color: "#dce8ef"; font.bold: true }
+                    Label { visible: root.activeCategory === "Network"; text: root.serviceText("network"); color: "#b9cbd7"; Layout.fillWidth: true; wrapMode: Text.WordWrap }
                     RowLayout {
                         visible: root.activeCategory === "Network"
-                        Button { text: "Enable Wi-Fi"; onClicked: if (root.bridge) root.bridge.setWifiEnabled(true) }
-                        Button { text: "Disable Wi-Fi"; onClicked: if (root.bridge) root.bridge.setWifiEnabled(false) }
+                        Button { text: "Wi-Fi on"; onClicked: if (root.bridge) root.bridge.setWifiEnabled(true) }
+                        Button { text: "Wi-Fi off"; onClicked: if (root.bridge) root.bridge.setWifiEnabled(false) }
                         Button { text: "Refresh"; onClicked: if (root.bridge) root.bridge.refreshServiceStatus() }
                     }
-                    Label {
-                        visible: root.activeCategory === "Network"
-                        text: "These controls change the NetworkManager Wi-Fi radio setting. They do not connect to or forget a network."
-                        color: "#b9cbd7"; wrapMode: Text.WordWrap; Layout.fillWidth: true
+                    Label { visible: root.activeCategory === "Network"; text: "Connect to a saved NetworkManager profile. Passwords are not requested or stored here."; color: "#b9cbd7"; wrapMode: Text.WordWrap; Layout.fillWidth: true }
+                    ComboBox {
+                        id: networkPicker; visible: root.activeCategory === "Network"; Layout.fillWidth: true
+                        model: root.bridge ? root.bridge.networkConnections : []; textRole: "name"; valueRole: "uuid"
+                        onActivated: root.selectedNetworkUuid = currentValue
+                        Component.onCompleted: if (count > 0 && !root.selectedNetworkUuid) root.selectedNetworkUuid = valueAt(0)
                     }
-
-                    Label {
-                        visible: root.activeCategory === "Audio"
-                        text: "PipeWire · default output device"
-                        color: "#dce8ef"; font.bold: true
-                    }
-                    Label {
-                        visible: root.activeCategory === "Audio"
-                        Layout.fillWidth: true
-                        text: root.serviceText("audio")
-                        color: "#b9cbd7"; wrapMode: Text.WordWrap
-                    }
+                    Button { visible: root.activeCategory === "Network"; text: "Connect to selected saved network"; enabled: root.bridge && root.selectedNetworkUuid.length > 0; onClicked: root.bridge.connectNetwork(root.selectedNetworkUuid) }
+                    Label { visible: root.activeCategory === "Audio"; text: "PipeWire · default output"; color: "#dce8ef"; font.bold: true }
+                    Label { visible: root.activeCategory === "Audio"; text: root.serviceText("audio"); color: "#b9cbd7"; Layout.fillWidth: true; wrapMode: Text.WordWrap }
                     RowLayout {
                         visible: root.activeCategory === "Audio"
-                        Button { text: "Unmute"; onClicked: if (root.bridge) root.bridge.setAudioMuted(false) }
-                        Button { text: "Mute"; onClicked: if (root.bridge) root.bridge.setAudioMuted(true) }
+                        Button { text: "Unmute"; enabled: root.bridge && root.bridge.audioStatus.available; onClicked: root.bridge.setAudioMuted(false) }
+                        Button { text: "Mute"; enabled: root.bridge && root.bridge.audioStatus.available; onClicked: root.bridge.setAudioMuted(true) }
                         Button { text: "Refresh"; onClicked: if (root.bridge) root.bridge.refreshServiceStatus() }
                     }
-                    Label { visible: root.activeCategory === "Audio"; text: "Output volume"; color: "white" }
                     Slider {
-                        visible: root.activeCategory === "Audio"
-                        Layout.fillWidth: true
-                        from: 0; to: 100; value: 50
+                        visible: root.activeCategory === "Audio"; Layout.fillWidth: true; from: 0; to: 100
+                        value: root.bridge && root.bridge.audioStatus.available ? root.bridge.audioStatus.volume : 0
+                        enabled: root.bridge && root.bridge.audioStatus.available
                         onPressedChanged: if (!pressed && root.bridge) root.bridge.setAudioVolume(Math.round(value))
                     }
-                    Label {
-                        visible: root.activeCategory === "Audio"
-                        text: "Volume is applied to the current default PipeWire output. The slider starts at 50% and does not read or restore the current volume yet."
-                        color: "#b9cbd7"; wrapMode: Text.WordWrap; Layout.fillWidth: true
-                    }
-
-                    Label { visible: root.activeCategory === "Bluetooth"; text: "BlueZ · Bluetooth controller"; color: "#dce8ef"; font.bold: true }
-                    Label {
-                        visible: root.activeCategory === "Bluetooth"
-                        Layout.fillWidth: true
-                        text: root.serviceText("bluetooth")
-                        color: "#b9cbd7"; wrapMode: Text.WordWrap
-                    }
+                    Label { visible: root.activeCategory === "Audio"; text: root.bridge && root.bridge.audioStatus.muted ? "Output is muted" : "Output is unmuted"; color: "#b9cbd7" }
+                    Label { visible: root.activeCategory === "Bluetooth"; text: "BlueZ · known devices"; color: "#dce8ef"; font.bold: true }
+                    Label { visible: root.activeCategory === "Bluetooth"; text: root.serviceText("bluetooth"); color: "#b9cbd7"; Layout.fillWidth: true; wrapMode: Text.WordWrap }
                     RowLayout {
                         visible: root.activeCategory === "Bluetooth"
                         Button { text: "Power on"; onClicked: if (root.bridge) root.bridge.setBluetoothEnabled(true) }
                         Button { text: "Power off"; onClicked: if (root.bridge) root.bridge.setBluetoothEnabled(false) }
-                        Button { text: "Refresh"; onClicked: if (root.bridge) root.bridge.refreshServiceStatus() }
+                        Button { text: "Refresh"; onClicked: if (root.bridge) root.bridge.refreshBluetoothDevices() }
                     }
-
-                    Label { visible: root.activeCategory === "Display"; text: "Wayland display outputs · wlr-randr"; color: "#dce8ef"; font.bold: true }
-                    Label {
-                        visible: root.activeCategory === "Display"
-                        Layout.fillWidth: true
-                        text: root.serviceText("display")
-                        color: "#b9cbd7"; wrapMode: Text.WordWrap
+                    ComboBox {
+                        id: bluetoothPicker; visible: root.activeCategory === "Bluetooth"; Layout.fillWidth: true
+                        model: root.bridge ? root.bridge.bluetoothDevices : []; textRole: "name"; valueRole: "address"
+                        onActivated: root.selectedBluetoothAddress = currentValue
+                        Component.onCompleted: if (count > 0 && !root.selectedBluetoothAddress) root.selectedBluetoothAddress = valueAt(0)
                     }
-                    Button {
-                        visible: root.activeCategory === "Display"
-                        text: "Refresh display information"
-                        onClicked: if (root.bridge) root.bridge.refreshServiceStatus()
+                    RowLayout {
+                        visible: root.activeCategory === "Bluetooth"
+                        Button { text: "Pair"; enabled: root.bridge && root.selectedBluetoothAddress.length > 0; onClicked: root.bridge.pairBluetoothDevice(root.selectedBluetoothAddress) }
+                        Button { text: "Connect"; enabled: root.bridge && root.selectedBluetoothAddress.length > 0; onClicked: root.bridge.connectBluetoothDevice(root.selectedBluetoothAddress) }
+                        Button { text: "Disconnect"; enabled: root.bridge && root.selectedBluetoothAddress.length > 0; onClicked: root.bridge.disconnectBluetoothDevice(root.selectedBluetoothAddress) }
                     }
-                    Label {
-                        visible: root.activeCategory === "Display"
-                        Layout.fillWidth: true
-                        text: "Display detection is read-only in this build. Resolution, scale and output power controls will be enabled only with validated output selection and recovery safeguards."
-                        color: "#e5c98e"; wrapMode: Text.WordWrap
+                    Label { visible: root.activeCategory === "Display"; text: "Wayland outputs · wlr-randr"; color: "#dce8ef"; font.bold: true }
+                    Label { visible: root.activeCategory === "Display"; text: root.serviceText("display"); color: "#b9cbd7"; Layout.fillWidth: true; wrapMode: Text.WordWrap }
+                    ComboBox {
+                        id: outputPicker; visible: root.activeCategory === "Display"; Layout.fillWidth: true
+                        model: root.bridge ? root.bridge.displayOutputs : []; textRole: "name"
+                        onActivated: {
+                            root.selectedOutputName = currentText
+                            const out = root.selectedOutput()
+                            if (out) { modePicker.model = out.modes; root.selectedDisplayMode = out.currentMode; modePicker.currentIndex = Math.max(0,out.modes.indexOf(out.currentMode)); root.selectedDisplayScale = out.scale; scalePicker.value = out.scale }
+                        }
+                        Component.onCompleted: if (count > 0) { root.selectedOutputName = textAt(0); const out = root.selectedOutput(); if (out) { root.selectedDisplayMode = out.currentMode; root.selectedDisplayScale = out.scale } }
+                    }
+                    ComboBox { id: modePicker; visible: root.activeCategory === "Display"; Layout.fillWidth: true; model: root.selectedOutput() ? root.selectedOutput().modes : []; onActivated: root.selectedDisplayMode = currentText }
+                    Label { visible: root.activeCategory === "Display"; text: "Scale: " + root.selectedDisplayScale.toFixed(2) + "×"; color: "white" }
+                    Slider { id: scalePicker; visible: root.activeCategory === "Display"; Layout.fillWidth: true; from: 0.5; to: 3.0; stepSize: 0.05; value: root.selectedDisplayScale; onMoved: root.selectedDisplayScale = value }
+                    Button { visible: root.activeCategory === "Display"; text: "Apply for 15 seconds (confirm to keep)"; enabled: root.bridge && root.selectedOutputName.length > 0 && root.selectedDisplayMode.length > 0 && !root.bridge.displayChangePending; onClicked: root.bridge.applyDisplayConfiguration(root.selectedOutputName,root.selectedDisplayMode,root.selectedDisplayScale) }
+                    Rectangle {
+                        visible: root.activeCategory === "Display" && root.bridge && root.bridge.displayChangePending
+                        Layout.fillWidth: true; height: 92; color: "#553d3420"; radius: 8; border.color: "#e5c98e"
+                        ColumnLayout {
+                            anchors.fill: parent; anchors.margins: 8
+                            Label { text: "Keep this display configuration? It automatically reverts after 15 seconds."; color: "#ffe8b5"; wrapMode: Text.WordWrap; Layout.fillWidth: true }
+                            RowLayout {
+                                Button { text: "Keep changes"; onClicked: root.bridge.confirmDisplayConfiguration() }
+                                Button { text: "Revert now"; onClicked: root.bridge.rollbackDisplayConfiguration() }
+                            }
+                        }
                     }
 
                     Label {
