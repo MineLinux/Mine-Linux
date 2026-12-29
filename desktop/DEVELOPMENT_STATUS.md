@@ -15,42 +15,30 @@
 - Mine Monitor read-only dashboard with live CPU utilisation, logical core count, physical memory usage and uptime sourced from Linux `/proc`.
 - Mine Notes editor with automatic local persistence through Qt Settings; no cloud sync is enabled.
 - labwc autostart fallback opens a recovery terminal if the shell exits or cannot start.
-- Qt QML resource policy QTP0001 is explicitly configured.
-- Arch package version 0.5.1.
-- Static source checks cover first-run, settings, launcher discovery, system metrics, notes persistence and recovery startup.
+- Structured service bridge for NetworkManager, PipeWire, BlueZ and wlroots display outputs.
+- NetworkManager saved-profile discovery and UUID-validated activation; PipeWire live volume/mute; BlueZ discovery/pair/connect/disconnect; display mode/scale changes with 15-second confirmation and automatic rollback.
+- Asynchronous process execution with bounded timeouts and argv-based invocation (no shell interpolation).
+- C++ service bridge test harness, mocked command integration test and headless labwc/Qt Wayland smoke test added to CI.
+- Package/CMake version: 0.7.0.
 
 ## Verified tests
 
-- GitHub Actions run `52319228877` passed on 2026-12-28 for the earlier baseline.
-- GitHub Actions run `52488560566` (run #61) passed on 2026-12-29 for desktop commit `1bbdee7` / package 0.5.0: Arch Linux CMake build (31 Ninja steps), all five QML components compiled, static source checks, five-second offscreen QML smoke test and unprivileged Arch package build.
-- Recovery startup, QTP0001 policy and package 0.5.1 were committed after run #61. A new CI run is required for those latest changes.
-- No live Wayland/labwc session has been launched or visually tested.
+- GitHub Actions run #61 (`52488560566`) passed for earlier package 0.5.0: Arch CMake build, five QML components compiled, source checks, offscreen QML smoke test and unprivileged Arch package build.
+- GitHub Actions run #103 (`52493222469`) for 0.7.0 **failed** during compilation of the service test target. The shell target itself compiled; the test target could not locate `ShellBridge.h` because its source include directory was not configured.
+- Corrective change: add `desktop/src` as a private include directory for `minelinux-service-bridge-test`. A fresh CI run is required to verify the fix.
+- The CI workflow is intended to run mocked service integration, headless labwc/Wayland, source checks, offscreen Qt/QML and package build; none of those later stages ran in failed run #103 because compilation stopped first.
 
 ## Not yet verified
 
-- Latest recovery-startup and 0.5.1 changes have not yet passed a fresh CI run.
-- No live Wayland/labwc session or actual user interaction test.
+- The 0.7.0 system integration and the include-path correction have not yet passed a fresh CI run.
+- No physical GPU/monitor, Bluetooth radio, network hardware or real service interaction test has been performed.
+- Headless labwc CI, when it passes, will not replace physical hardware validation.
 - Authentic Minecraft Java hotbar and panorama assets are not included pending verified redistribution rights.
 - Mine Welcome stores desktop profile preferences only; it does not change system locale, keyboard configuration, timezone, network, users or security settings.
-- Mine Settings has a small set of real local preferences. Display, audio, network, Bluetooth, power, users, language, accessibility, security, maintenance and cloud service backends remain pending.
-- Custom window management, widgets, notifications and multi-monitor controls remain pending; labwc supplies the underlying window management.
+- Mine Settings still lacks the majority of planned system settings backends (power, users, language, accessibility, security, maintenance and cloud integrations).
+- Custom window management, widgets and notifications remain pending; labwc supplies the underlying window management.
+- Multi-monitor output discovery and per-output mode/scale changes exist; output positioning and rotation are not implemented.
 
 ## Architecture boundary
 
 labwc is the compositor/window manager. The MineLinux Qt/QML process is the desktop shell client. Qt Wayland Compositor is not introduced as a second compositor; that would conflict with the approved labwc foundation.
-
-
-
-## System service integration — source implemented, automated validation pending
-
-- Structured service state is exposed through typed Qt properties for NetworkManager, PipeWire, BlueZ and wlroots display outputs; Mine Settings no longer treats raw command output as its primary state model.
-- NetworkManager: parses Wi-Fi enabled state and connection state, lists saved connection profiles, and can activate a selected saved profile by validated UUID. No passwords are requested or stored.
-- PipeWire: parses current default-sink volume and mute state; the slider initializes from live volume and refreshes after changes.
-- BlueZ: parses controller power state, lists known devices, supports bounded 15-second discovery, pairing, connecting and disconnecting validated device addresses.
-- Display: parses connected outputs, supported modes, current mode and scale. A selected output can be changed using a 15-second test window; users must confirm to keep it, otherwise the previous mode and scale are restored. Multiple outputs can be selected and configured individually; output positioning and rotation are not yet implemented.
-- Commands are asynchronous, have bounded execution time, and use argument arrays rather than shell interpolation.
-- Added a C++ service-bridge integration harness with mocked NetworkManager, PipeWire, BlueZ and wlr-randr command responses. It verifies parsing, device/profile discovery, command argument safety and display rollback.
-- Added a headless labwc Wayland session smoke test to CI. This exercises the real compositor + Qt Wayland shell process in CI, but is not equivalent to testing physical GPU, monitor, Bluetooth radio or network hardware.
-- Package/CMake version: 0.7.0.
-- Latest automated validation for these changes is pending; do not treat this source implementation as tested until the new CI run succeeds.
-- Physical hardware validation remains outstanding.
