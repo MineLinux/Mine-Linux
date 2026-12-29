@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import Qt.labs.settings
 
 ApplicationWindow {
     id: root
@@ -10,6 +11,24 @@ ApplicationWindow {
     color: "#18202a"
 
     property bool launcherOpen: false
+    property bool settingsOpen: false
+    property string statusMessage: ""
+    property bool welcomeComplete: preferences.welcomeComplete
+
+    Settings {
+        id: preferences
+        category: "FirstRun"
+        property bool welcomeComplete: false
+        property string language: "English (United States)"
+        property string keyboard: "Default"
+        property string timezone: "System default"
+    }
+
+    Timer {
+        interval: 3500
+        running: root.statusMessage.length > 0
+        onTriggered: root.statusMessage = ""
+    }
 
     Rectangle {
         anchors.fill: parent
@@ -30,24 +49,23 @@ ApplicationWindow {
 
     Rectangle { anchors.fill: parent; color: "#101820"; opacity: 0.25 }
 
-    Text {
+    Column {
         anchors.left: parent.left
         anchors.top: parent.top
-        anchors.margins: 36
-        text: "MineLinux"
-        color: "#ffffff"
-        font.pixelSize: 30
-        font.weight: Font.DemiBold
-    }
-
-    Text {
-        anchors.left: parent.left
-        anchors.top: parent.top
-        anchors.leftMargin: 38
-        anchors.topMargin: 78
-        text: Qt.formatDate(new Date(), "dddd, d MMMM")
-        color: "#d5e0e7"
-        font.pixelSize: 14
+        anchors.leftMargin: 36
+        anchors.topMargin: 30
+        spacing: 7
+        Text {
+            text: "MineLinux"
+            color: "#ffffff"
+            font.pixelSize: 30
+            font.weight: Font.DemiBold
+        }
+        Text {
+            text: Qt.formatDate(new Date(), "dddd, d MMMM")
+            color: "#d5e0e7"
+            font.pixelSize: 14
+        }
     }
 
     Image {
@@ -73,27 +91,19 @@ ApplicationWindow {
             model: [
                 { label: "Launcher", glyph: "◆", action: "launcher" },
                 { label: "Mine Terminal", glyph: ">_", action: "terminal" },
-                { label: "Files", glyph: "▤", action: "files" },
-                { label: "Web", glyph: "◎", action: "web" },
+                { label: "Mine Explorer", glyph: "▤", action: "files" },
+                { label: "Web Browser", glyph: "◎", action: "web" },
                 { label: "Mine Settings", glyph: "⚙", action: "settings" },
                 { label: "Mine Update", glyph: "↻", action: "update" },
-                { label: "Notes", glyph: "▧", action: "notes" },
-                { label: "Monitor", glyph: "▥", action: "monitor" },
-                { label: "Workspace", glyph: "▦", action: "workspace" }
+                { label: "Mine Notes", glyph: "▧", action: "notes" },
+                { label: "Mine Monitor", glyph: "▥", action: "monitor" },
+                { label: "Workspaces", glyph: "▦", action: "workspace" }
             ]
 
             delegate: Item {
                 required property var modelData
                 width: (hotbarItems.width - hotbarItems.spacing * 8) / 9
                 height: hotbarItems.height
-
-                Rectangle {
-                    anchors.fill: parent
-                    color: mouse.containsMouse ? "#55ffffff" : "transparent"
-                    border.width: mouse.containsMouse ? 1 : 0
-                    border.color: "#d9e6ef"
-                    radius: 2
-                }
 
                 Text {
                     anchors.centerIn: parent
@@ -110,11 +120,22 @@ ApplicationWindow {
                     onClicked: {
                         switch (modelData.action) {
                         case "launcher": root.launcherOpen = !root.launcherOpen; break
-                        case "terminal": shellBridge.launchTerminal(); break
-                        case "files": shellBridge.launchDesktopEntry("org.kde.dolphin"); break
-                        case "web": shellBridge.launchDesktopEntry("firefox"); break
-                        case "update": shellBridge.launchUpdater(); break
-                        default: root.launcherOpen = true; break
+                        case "terminal":
+                            if (!shellBridge.launchTerminal()) root.statusMessage = "Mine Terminal could not be started."
+                            break
+                        case "files":
+                            if (!shellBridge.launchDesktopEntry("org.kde.dolphin")) root.statusMessage = "Mine Explorer is not installed or has no registered launcher."
+                            break
+                        case "web":
+                            if (!shellBridge.launchDesktopEntry("firefox")) root.statusMessage = "No Firefox desktop entry was found."
+                            break
+                        case "settings": root.settingsOpen = true; break
+                        case "update":
+                            if (!shellBridge.launchUpdater()) root.statusMessage = "Mine Update is not installed yet."
+                            break
+                        default:
+                            root.statusMessage = modelData.label + " integration is not available in this build."
+                            break
                         }
                     }
                 }
@@ -133,20 +154,39 @@ ApplicationWindow {
         radius: 8
         color: "#990c141b"
         border.color: "#446c8294"
-        width: statusRow.implicitWidth + 24
+        width: clockLabel.implicitWidth + 28
         height: 42
 
-        Row {
-            id: statusRow
+        Text {
+            id: clockLabel
             anchors.centerIn: parent
-            spacing: 14
-            Text { text: "◉"; color: "#e7f0f5"; font.pixelSize: 15 }
-            Text { text: "♫"; color: "#e7f0f5"; font.pixelSize: 15 }
-            Text {
-                color: "#ffffff"
-                font.pixelSize: 14
-                text: Qt.formatTime(new Date(), "hh:mm")
-            }
+            color: "#ffffff"
+            font.pixelSize: 14
+            text: Qt.formatTime(new Date(), "hh:mm")
+        }
+        Timer {
+            interval: 15000
+            running: true
+            repeat: true
+            onTriggered: clockLabel.text = Qt.formatTime(new Date(), "hh:mm")
+        }
+    }
+
+    Rectangle {
+        visible: root.statusMessage.length > 0
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.bottom: hotbarTexture.top
+        anchors.bottomMargin: 16
+        radius: 8
+        color: "#ed512d2d"
+        border.color: "#d98b70"
+        width: Math.min(parent.width - 40, messageLabel.implicitWidth + 32)
+        height: 44
+        Label {
+            id: messageLabel
+            anchors.centerIn: parent
+            text: root.statusMessage
+            color: "white"
         }
     }
 
@@ -155,10 +195,10 @@ ApplicationWindow {
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: hotbarTexture.top
         anchors.bottomMargin: 12
-        width: Math.min(parent.width - 40, 560)
-        height: 370
+        width: Math.min(parent.width - 40, 580)
+        height: Math.min(parent.height - 100, 410)
         radius: 12
-        color: "#ee17232d"
+        color: "#f017232d"
         border.color: "#668ba2b4"
 
         ColumnLayout {
@@ -166,11 +206,16 @@ ApplicationWindow {
             anchors.margins: 20
             spacing: 14
 
-            Text {
-                text: "Mine Software & Applications"
-                color: "#ffffff"
-                font.pixelSize: 21
-                font.weight: Font.DemiBold
+            RowLayout {
+                Layout.fillWidth: true
+                Label {
+                    text: "Mine Applications"
+                    color: "#ffffff"
+                    font.pixelSize: 21
+                    font.weight: Font.DemiBold
+                }
+                Item { Layout.fillWidth: true }
+                ToolButton { text: "×"; onClicked: root.launcherOpen = false }
             }
 
             TextField {
@@ -179,10 +224,18 @@ ApplicationWindow {
                 placeholderText: "Search applications or commands"
                 onAccepted: {
                     const query = text.trim().toLowerCase()
-                    if (query.includes("terminal")) shellBridge.launchTerminal()
-                    else if (query.includes("update")) shellBridge.launchUpdater()
-                    else if (query.includes("file")) shellBridge.launchDesktopEntry("org.kde.dolphin")
-                    else if (query.includes("web") || query.includes("browser")) shellBridge.launchDesktopEntry("firefox")
+                    if (query.includes("setting")) root.settingsOpen = true
+                    else if (query.includes("terminal")) {
+                        if (!shellBridge.launchTerminal()) root.statusMessage = "Mine Terminal could not be started."
+                    } else if (query.includes("update")) {
+                        if (!shellBridge.launchUpdater()) root.statusMessage = "Mine Update is not installed yet."
+                    } else if (query.includes("file") || query.includes("explorer")) {
+                        if (!shellBridge.launchDesktopEntry("org.kde.dolphin")) root.statusMessage = "Mine Explorer is not installed or has no registered launcher."
+                    } else if (query.includes("web") || query.includes("browser")) {
+                        if (!shellBridge.launchDesktopEntry("firefox")) root.statusMessage = "No Firefox desktop entry was found."
+                    } else {
+                        root.statusMessage = "No matching application is available."
+                    }
                     root.launcherOpen = false
                 }
             }
@@ -195,27 +248,36 @@ ApplicationWindow {
 
                 Button {
                     Layout.fillWidth: true
-                    Layout.preferredHeight: 78
+                    Layout.preferredHeight: 76
                     text: ">_\nMine Terminal"
-                    onClicked: { shellBridge.launchTerminal(); root.launcherOpen = false }
+                    onClicked: {
+                        if (!shellBridge.launchTerminal()) root.statusMessage = "Mine Terminal could not be started."
+                        root.launcherOpen = false
+                    }
                 }
                 Button {
                     Layout.fillWidth: true
-                    Layout.preferredHeight: 78
+                    Layout.preferredHeight: 76
+                    text: "⚙\nMine Settings"
+                    onClicked: { root.settingsOpen = true; root.launcherOpen = false }
+                }
+                Button {
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: 76
+                    text: "▤\nMine Explorer"
+                    onClicked: {
+                        if (!shellBridge.launchDesktopEntry("org.kde.dolphin")) root.statusMessage = "Mine Explorer is not installed or has no registered launcher."
+                        root.launcherOpen = false
+                    }
+                }
+                Button {
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: 76
                     text: "↻\nMine Update"
-                    onClicked: { shellBridge.launchUpdater(); root.launcherOpen = false }
-                }
-                Button {
-                    Layout.fillWidth: true
-                    Layout.preferredHeight: 78
-                    text: "▤\nFiles"
-                    onClicked: { shellBridge.launchDesktopEntry("org.kde.dolphin"); root.launcherOpen = false }
-                }
-                Button {
-                    Layout.fillWidth: true
-                    Layout.preferredHeight: 78
-                    text: "◎\nWeb"
-                    onClicked: { shellBridge.launchDesktopEntry("firefox"); root.launcherOpen = false }
+                    onClicked: {
+                        if (!shellBridge.launchUpdater()) root.statusMessage = "Mine Update is not installed yet."
+                        root.launcherOpen = false
+                    }
                 }
             }
 
@@ -228,18 +290,39 @@ ApplicationWindow {
         }
     }
 
+    MineSettings {
+        visible: root.settingsOpen
+        anchors.centerIn: parent
+        width: Math.min(parent.width - 36, 920)
+        height: Math.min(parent.height - 70, 620)
+        onCloseRequested: root.settingsOpen = false
+    }
+
+    MineWelcome {
+        visible: !preferences.welcomeComplete
+        onFinished: {
+            preferences.language = selectedLanguage
+            preferences.keyboard = selectedKeyboard
+            preferences.timezone = selectedTimezone
+            preferences.welcomeComplete = true
+        }
+    }
+
     Shortcut {
         sequence: "Meta"
         onActivated: root.launcherOpen = !root.launcherOpen
     }
-
     Shortcut {
         sequence: "Ctrl+Alt+T"
-        onActivated: shellBridge.launchTerminal()
+        onActivated: {
+            if (!shellBridge.launchTerminal()) root.statusMessage = "Mine Terminal could not be started."
+        }
     }
-
     Shortcut {
         sequence: "Escape"
-        onActivated: root.launcherOpen = false
+        onActivated: {
+            if (root.settingsOpen) root.settingsOpen = false
+            else root.launcherOpen = false
+        }
     }
 }
