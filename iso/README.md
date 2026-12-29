@@ -1,5 +1,7 @@
 # MineLinux ISO integration
 
+> **Source stability review:** See [ISO_STABILITY_AUDIT.md](ISO_STABILITY_AUDIT.md) for the current source-level findings, severity, remediation order and validation limitations. The audit does not certify a bootable or release-ready ISO.
+
 ## Source and provenance
 
 The profile is derived from the official Archiso `configs/releng` profile at
@@ -22,7 +24,8 @@ of the same commit are compared.
 - UEFI and BIOS boot entries present **MineLinux Live Environment** only.
 - The real installer is not integrated, so there is no Install option and the
   upstream `archinstall` package is removed from the image.
-- The live system reports `MineLinux Live Environment` through its `/etc/os-release` override.\n- The graphical greeter is the original MineLinux SDDM theme, not Breeze.
+- The live system reports `MineLinux Live Environment` through its `/etc/os-release` override.
+- The graphical greeter is the original MineLinux SDDM theme, not Breeze.
 - SDDM remains the PAM authentication/display-manager backend.
 - The greeter offers an explicit **Try MineLinux (Live)** action. It logs into
   a dedicated, unprivileged `mine-live` account. That account is not root,
@@ -61,7 +64,6 @@ build manifests, and QEMU diagnostics are retained as one-day artifacts.
 An ISO build passing is not a release qualification. Never publish an
 unverified ISO.
 
-
 ## Live repositories and Mine Update
 
 The live image enables Arch's official `[core]`, `[extra]` and `[multilib]`
@@ -69,8 +71,8 @@ repositories. The build uses a pinned Arch Linux Archive snapshot for
 reproducible package inputs. Before `mkarchiso` creates the image, the live
 rootfs overlay receives a separate runtime `pacman.conf` that uses
 `/etc/pacman.d/mirrorlist` for all three repositories. The ISO includes
-`pacman-mirrorlist`; no build snapshot URL or CI-local package repository is
-allowed in the live configuration.
+`pacman-mirrorlist`; no build snapshot URL or CI-local package repository
+is allowed in the live configuration.
 
 The image includes `/usr/bin/mine-update`. It offers an interactive check/apply
 menu, checks the required repositories, requests administrator authorization,
