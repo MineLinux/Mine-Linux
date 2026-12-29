@@ -97,3 +97,32 @@ All requirements in `PROJECT_BLUEPRINT.md` remain approved. Documentation and pa
 - Run #109 exposed a Wayland socket-name assumption; commit `dae5e680` now discovers the socket dynamically.
 - Run #110 verified the correction and passed the entire desktop CI pipeline.
 - See `BUILD_LOG.md` for run IDs, commit SHA and exact stage outcomes.
+
+
+## 2026-12-29 — Custom SDDM greeter foundation (pending validation)
+
+- Added an original Qt Quick SDDM theme under `desktop/sddm-theme/`.
+- Updated the desktop Arch package to install the theme and select it through
+  `/etc/sddm.conf.d/10-minelinux-theme.conf`; SDDM is the PAM authentication
+  backend, not an intended stock greeter experience.
+- The theme uses SDDM's authentication callback and does not store credentials.
+- Updated desktop CI to install SDDM and run `qmllint` against the theme.
+- GitHub Actions runs #111 (ID `52501385117`) and #112 (ID
+  `52501410710`) were observed as in progress/pending at the time of this
+  status update. No successful theme validation is claimed.
+- Added `iso/README.md` recording the inspected Archiso releng source pin
+  `8e3ead17e1e5cfde503534d23be918b8787d3dd3`, provenance, reproducibility
+  limits, live boot requirements and ISO release gates.
+- No Archiso profile, ISO workflow, installer, or bootable ISO has been added.
+- No default SDDM greeter, passwordless root graphical login, or Install menu
+  option is approved. The installer must exist and pass disposable-VM testing
+  before an Install option is shown.
+
+## Current next gates
+
+1. Resolve any failures from SDDM theme lint/package CI and verify the greeter
+   using the target SDDM/Qt runtime.
+2. Complete the MineLinux login/first-run handoff without exposing a stock
+   greeter or allowing a blank screen.
+3. Add the pinned Archiso-derived profile and reproducible build workflow.
+4. Add a real installer before enabling any Install option.
