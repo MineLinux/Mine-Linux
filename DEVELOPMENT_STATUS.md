@@ -289,3 +289,10 @@ All requirements in `PROJECT_BLUEPRINT.md` remain approved. Documentation and pa
   polling loops are already bounded; this also prevents a stalled monitor
   connection from holding the CI job indefinitely.
 - Run #64 was superseded; run #65 includes this bounded monitor interaction.
+
+
+## Active ISO run — 2026-12-29
+
+- Run #65 (ID `52509120970`) is executing the full profile build with
+  five-second QEMU monitor command bounds. The run is pending final build,
+  checksum, BIOS/UEFI and first-run results.
