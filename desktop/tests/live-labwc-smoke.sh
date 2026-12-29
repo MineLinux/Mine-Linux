@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
-binary="${1:?usage: live-labwc-smoke.sh /path/to/minelinux-shell}"
+binary="${1:?usage: live-labwc-smoke.sh /path/to/minelinux-shell /path/to/minelinux-window-tracker}"
+tracker="${2:?usage: live-labwc-smoke.sh /path/to/minelinux-shell /path/to/minelinux-window-tracker}"
 tmp="$(mktemp -d)"
 runtime="$tmp/runtime"
 mkdir -p "$runtime"
@@ -50,16 +51,25 @@ fi
 export WAYLAND_DISPLAY="${wayland_socket##*/}"
 printf 'Using labwc Wayland socket: %s\n' "$WAYLAND_DISPLAY"
 
+timeout --signal=TERM 8s "$binary" >"$tmp/shell.log" 2>&1 &
+shell_pid=$!
+sleep 1
+kill -0 "$shell_pid" 2>/dev/null || { cat "$tmp/shell.log" >&2; echo "MineLinux shell exited before tracker validation." >&2; exit 1; }
 set +e
-timeout --signal=TERM 8s "$binary" >"$tmp/shell.log" 2>&1
-status=$?
+timeout --signal=TERM 3s "$tracker" >"$tmp/tracker.log" 2>&1
+tracker_status=$?
 set -e
-if [[ "$status" -ne 124 && "$status" -ne 143 ]]; then
-  cat "$tmp/shell.log" >&2
-  echo "MineLinux shell exited unexpectedly under labwc (status $status)." >&2
+kill "$shell_pid" 2>/dev/null || true
+wait "$shell_pid" 2>/dev/null || true
+if [[ "$tracker_status" -ne 124 && "$tracker_status" -ne 143 ]]; then
+  cat "$tmp/tracker.log" >&2
+  echo "MineLinux window tracker exited unexpectedly (status $tracker_status)." >&2
   exit 1
 fi
+grep -q '"available":true' "$tmp/tracker.log" || { cat "$tmp/tracker.log" >&2; echo "Tracker did not publish an available snapshot." >&2; exit 1; }
+grep -q '"appId"' "$tmp/tracker.log" || { cat "$tmp/tracker.log" >&2; echo "Tracker snapshot omitted application IDs." >&2; exit 1; }
 if grep -E 'QQmlApplicationEngine failed|Error loading QML|Failed to create.*(window|context)|Could not create.*window' "$tmp/shell.log"; then
+  cat "$tmp/shell.log" >&2
   exit 1
 fi
-printf 'MineLinux shell remained running in a headless labwc Wayland session.\n'
+printf 'MineLinux shell and native window tracker passed the headless labwc smoke test.\n'
