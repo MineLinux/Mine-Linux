@@ -30,6 +30,7 @@ cp -a "$UPSTREAM_DIR/configs/releng" "$PROFILE"
 # product identity and the explicitly documented package/overlay additions.
 sed -i \
     -e 's/^iso_name=.*/iso_name="minelinux"/' \
+    -e 's/^iso_version=.*/iso_version="$(date -u --date="@${SOURCE_DATE_EPOCH}" +%Y.%m.%d)"/' \
     -e 's/^iso_label=.*/iso_label="MINE_$(date --date="@${SOURCE_DATE_EPOCH:-$(date +%s)}" +%Y%m)"/' \
     -e 's|^iso_publisher=.*|iso_publisher="MineLinux Project <https://github.com/MineLinux/Mine-Linux>"|' \
     -e 's|^iso_application=.*|iso_application="MineLinux Live Environment"|' \
