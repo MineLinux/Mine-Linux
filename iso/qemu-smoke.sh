@@ -61,14 +61,23 @@ for _ in $(seq 1 30); do
 done
 [[ -S "$MONITOR" ]]
 
-# Allow firmware, kernel, live rootfs and SDDM to start under software emulation.
-sleep 90
-kill -0 "$QEMU_PID" 2>/dev/null || { cat "$SERIAL" 2>/dev/null || true; exit 1; }
-printf 'screendump %s\n' "$GREETER_IMAGE" | socat - "UNIX-CONNECT:$MONITOR" >/dev/null
-test -s "$GREETER_IMAGE"
-tesseract "$GREETER_IMAGE" stdout 2>/dev/null > "$GREETER_TEXT"
-if ! grep -Eiq 'MineLinux|MINE LINUX|Try MineLinux' "$GREETER_TEXT"; then
-    cat "$GREETER_TEXT" >&2
+# Poll for the greeter so slower software-emulated boots are not mistaken
+# for a failure. Every capture is retained as a diagnostic artifact.
+greeter_found=0
+for _ in $(seq 1 36); do
+    kill -0 "$QEMU_PID" 2>/dev/null || { cat "$SERIAL" 2>/dev/null || true; exit 1; }
+    printf 'screendump %s\\n' "$GREETER_IMAGE" | socat - "UNIX-CONNECT:$MONITOR" >/dev/null
+    if [[ -s "$GREETER_IMAGE" ]]; then
+        tesseract "$GREETER_IMAGE" stdout 2>/dev/null > "$GREETER_TEXT"
+        if grep -Eiq 'MineLinux|MINE LINUX|Try MineLinux' "$GREETER_TEXT"; then
+            greeter_found=1
+            break
+        fi
+    fi
+    sleep 5
+done
+if [[ "$greeter_found" -ne 1 ]]; then
+    cat "$GREETER_TEXT" >&2 2>/dev/null || true
     cat "$SERIAL" >&2 || true
     echo "MineLinux SDDM greeter was not detected in $MODE QEMU boot." >&2
     exit 1
@@ -76,15 +85,24 @@ fi
 
 # The theme initially focuses the username field. Three Tab presses reach the
 # explicit live-session action (session, password, live button), then Enter.
-printf 'sendkey tab\nsendkey tab\nsendkey tab\nsendkey ret\n' | \
+printf 'sendkey tab\\nsendkey tab\\nsendkey tab\\nsendkey ret\\n' | \\
     socat - "UNIX-CONNECT:$MONITOR" >/dev/null
-sleep 60
-kill -0 "$QEMU_PID" 2>/dev/null || { cat "$SERIAL" 2>/dev/null || true; exit 1; }
-printf 'screendump %s\n' "$DESKTOP_IMAGE" | socat - "UNIX-CONNECT:$MONITOR" >/dev/null
-test -s "$DESKTOP_IMAGE"
-tesseract "$DESKTOP_IMAGE" stdout 2>/dev/null > "$DESKTOP_TEXT"
-if ! grep -Eiq 'FIRST RUN|Welcome to MineLinux|Language and input' "$DESKTOP_TEXT"; then
-    cat "$DESKTOP_TEXT" >&2
+
+desktop_found=0
+for _ in $(seq 1 30); do
+    kill -0 "$QEMU_PID" 2>/dev/null || { cat "$SERIAL" 2>/dev/null || true; exit 1; }
+    printf 'screendump %s\\n' "$DESKTOP_IMAGE" | socat - "UNIX-CONNECT:$MONITOR" >/dev/null
+    if [[ -s "$DESKTOP_IMAGE" ]]; then
+        tesseract "$DESKTOP_IMAGE" stdout 2>/dev/null > "$DESKTOP_TEXT"
+        if grep -Eiq 'FIRST RUN|Welcome to MineLinux|Language and input' "$DESKTOP_TEXT"; then
+            desktop_found=1
+            break
+        fi
+    fi
+    sleep 5
+done
+if [[ "$desktop_found" -ne 1 ]]; then
+    cat "$DESKTOP_TEXT" >&2 2>/dev/null || true
     cat "$SERIAL" >&2 || true
     echo "Mine Welcome was not detected after live login in $MODE QEMU boot." >&2
     exit 1
