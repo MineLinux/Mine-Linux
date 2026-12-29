@@ -2,7 +2,7 @@
 set -Eeuo pipefail
 ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 
-for source in CMakeLists.txt src/main.cpp src/ShellBridge.cpp Main.qml MineWelcome.qml MineSettings.qml; do
+for source in CMakeLists.txt src/main.cpp src/ShellBridge.cpp src/ShellBridge.h Main.qml MineWelcome.qml MineSettings.qml; do
     test -s "$ROOT/$source"
 done
 
@@ -14,6 +14,9 @@ grep -q 'welcomeComplete' "$ROOT/Main.qml"
 grep -q 'import Qt.labs.settings' "$ROOT/Main.qml"
 grep -q 'category: "DesktopPreferences"' "$ROOT/MineSettings.qml"
 grep -q 'signal finished()' "$ROOT/MineWelcome.qml"
+grep -q 'QStandardPaths::ApplicationsLocation' "$ROOT/src/ShellBridge.cpp"
+grep -q 'QSettings desktopEntry' "$ROOT/src/ShellBridge.cpp"
+grep -q 'shellBridge.applications' "$ROOT/Main.qml"
 grep -q 'QProcess::startDetached' "$ROOT/src/ShellBridge.cpp"
 
 # Inspect production source only; legacy desktop names are not allowed.
