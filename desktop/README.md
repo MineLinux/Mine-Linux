@@ -14,15 +14,19 @@ makepkg -si
 
 - Full-screen Qt Quick desktop surface with optional panorama asset loading.
 - Nine interactive hotbar action slots with hover labels.
-- Launcher overlay with basic text filtering and live discovery of installed
-  `.desktop` application entries from the user's and system's application
-  directories.
-- Application launch through `gtk-launch`, using validated desktop IDs and
-  argv separation (no shell command interpolation).
+- Launcher overlay with text filtering and discovery of installed `.desktop`
+  application entries from user and system application directories.
+- Desktop-file ID normalization before invoking `gtk-launch`; user-hidden
+  entries shadow matching system entries.
+- Application launch through `gtk-launch`, using validated IDs and argv
+  separation (no shell command interpolation).
 - Mine Welcome first-run wizard with language, keyboard and timezone preference
   selection, saved progress, and a persistent completion gate.
-- Mine Settings hub with searchable categories and locally persisted appearance
-  and desktop preferences.
+- Mine Settings hub with searchable categories and locally persisted wallpaper
+  and desktop-date preferences that are applied by the shell.
+- Mine Monitor dashboard with live CPU utilisation, logical processor count,
+  memory usage and system uptime read from Linux `/proc` interfaces. It is
+  read-only and does not require elevated permissions.
 - Explicit pending-state messaging for settings whose system service integration
   is not implemented; controls do not pretend to change system configuration.
 - labwc session entry and autostart integration supplied by the package.
@@ -36,13 +40,13 @@ texture is supplied.
 
 Mine Welcome currently saves desktop profile preferences only. It does not
 change system locale, keyboard configuration, timezone, network, users or
-security settings. Mine Settings currently persists a limited set of user-level
-preferences; display, audio, network, Bluetooth, power, users, language,
+security settings. Display, audio, network, Bluetooth, power, users, language,
 accessibility, security, maintenance and cloud service backends remain pending.
 The shell does not yet provide custom window management, widgets, notifications,
 multi-monitor controls or a full MineLinux application suite; labwc supplies
 the underlying window management.
 
-Run `desktop/tests/check-source.sh` for static source checks. A successful
-compile, package build, and real Wayland/labwc session test are still required
-before calling this a working desktop release.
+Run `desktop/tests/check-source.sh` for static source checks. CI also compiles
+the application, runs a five-second offscreen QML smoke test and builds the
+Arch package. A real Wayland/labwc session test is still required before calling
+this a working desktop release.
