@@ -7,6 +7,8 @@ test -s "$ROOT/src/ShellBridge.cpp"
 test -s "$ROOT/Main.qml"
 grep -q 'visibility: Window.FullScreen' "$ROOT/Main.qml"
 grep -q 'ToolTip.text: modelData.label' "$ROOT/Main.qml"
+grep -q 'launchTerminal' "$ROOT/Main.qml"
+grep -q 'launchUpdater' "$ROOT/Main.qml"
 grep -q 'QProcess::startDetached' "$ROOT/src/ShellBridge.cpp"
-! grep -R -n 'PlasmaShell\|plasmashell' "$ROOT"
-printf 'MineLinux desktop static source checks passed.\n'
+! grep -R -n 'PlasmaShell\\|plasmashell' "$ROOT"
+printf 'MineLinux desktop static source checks passed.\\n'
