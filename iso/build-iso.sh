@@ -66,6 +66,20 @@ sed -i '/^\[core\]/i [minelinux-local]\nSigLevel = Optional TrustAll\nServer = f
 
 cp -a "$ROOT/iso/overlay/airootfs/." "$PROFILE/airootfs/"
 
+# Preserve upstream licensing and attribution in the generated live image.
+mkdir -p "$PROFILE/airootfs/usr/share/doc/minelinux/archiso"
+install -m 0644 "$UPSTREAM_DIR/LICENSE" \
+    "$PROFILE/airootfs/usr/share/doc/minelinux/archiso/LICENSE"
+install -m 0644 "$UPSTREAM_DIR/AUTHORS.rst" \
+    "$PROFILE/airootfs/usr/share/doc/minelinux/archiso/AUTHORS.rst"
+cat > "$PROFILE/airootfs/usr/share/doc/minelinux/archiso/UPSTREAM-NOTICE.txt" <<NOTICE
+Archiso source: https://github.com/archlinux/archiso
+Archiso source commit: $ARCHISO_COMMIT
+The live-media profile is derived from configs/releng at the source revision above.
+Archiso is licensed under GPL-3.0-or-later. See the adjacent LICENSE file.
+MineLinux is an independent derivative and is not an official Arch Linux release.
+NOTICE
+
 # SDDM is the greeter/authentication backend. The theme package selects the
 # MineLinux theme; only an explicit live-session action can enter mine-live.
 mkdir -p "$PROFILE/airootfs/etc/systemd/system/graphical.target.wants"
