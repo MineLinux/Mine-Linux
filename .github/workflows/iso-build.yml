@@ -54,6 +54,16 @@ jobs:
               bash -n iso/scripts/build-iso.sh
               bash iso/scripts/build-iso.sh
             '
+      - name: Install ISO inspection tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xorriso squashfs-tools
+      - name: Verify package management inside the generated ISO
+        shell: bash
+        run: |
+          iso="$(find out -maxdepth 1 -type f -name 'minelinux-*.iso' -print -quit)"
+          test -n "$iso"
+          bash iso/scripts/verify-iso-packages.sh "$iso"
       - name: Upload ISO and checksum
         uses: actions/upload-artifact@v4
         with:
