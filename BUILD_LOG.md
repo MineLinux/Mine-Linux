@@ -283,3 +283,12 @@ Append chronological entries. Record exact commands, environment, exit status, r
   finite boot-screen polling loops.
 - Run #64 (`52507668271`) was cancelled by the newer QEMU script revision.
   Run #65 (`52509120970`) was queued with the timeout fix.
+
+
+## 2026-12-29 — Installer guard diagnosis and correction (runs #65–#68)
+
+- Run #65 / 52509120970 completed the Archiso build, generated the 2026.12.29 x86_64 ISO and verified its SHA-256 checksum. It then failed the installer guard before QEMU. The previous recursive regular-expression scan was too broad for upstream releng boot configuration text and produced a false positive; the workflow did not reach BIOS/UEFI boot validation.
+- Run #66 / 52512031053 did not reach ISO generation. bash -n failed on iso/build-iso.sh line 180 because the first corrective edit had malformed quoting/newline content and left duplicated fragments in the script tail.
+- Replaced the complete script tail with a clean guard: exact whole-line package checks for archinstall and calamares, plus boot-menu directive checks for an explicit Install MineLinux action or Calamares. The upstream generic “install medium” wording is not treated as an installer selection.
+- Local bash -n and positive/negative guard tests passed: a normal MineLinux Live Environment label is accepted; an explicit Install MineLinux menu label is rejected.
+- Commit e1a3a3890218102009cee073e75c0d05d6feb5f17f1230691c51cd109dd0409c triggered run #68 / 52513200691. It was in progress when this entry was written. No BIOS/UEFI QEMU or ISO release validation is claimed yet.
