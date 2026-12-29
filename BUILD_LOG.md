@@ -130,3 +130,13 @@ Append chronological entries. Record exact commands, environment, exit status, r
 - Extended `desktop/tests/check-source.sh` to assert the C++ API, QML call site, xdg-utils dependency and absence of the Dolphin-specific ID.
 - Began MineTheme adoption in `Main.qml`, replacing shell-level canvas, text, surface, border, focus and semantic status colors with centralized theme tokens. Other QML screens remain to be migrated.
 - CI is triggered by the latest branch pushes; no test result is claimed in this entry until GitHub reports the run conclusion.
+
+
+## 2026-12-30 — Core desktop theme migration and file-manager integration
+- Replaced the Files hotbar's Dolphin-specific desktop-entry launch with `ShellBridge::launchFileManager()`, implemented through `QDesktopServices::openUrl(QUrl::fromLocalFile(QDir::homePath()))` so the user's registered default handler is used.
+- Declared `xdg-utils` in `desktop/PKGBUILD` for default URL/file handler integration.
+- Injected the shared `MineTheme` object into Mine Settings, Mine Welcome, Mine Monitor and Mine Notes; migrated their palette literals to theme tokens. `Main.qml` now uses theme tokens for its remaining canvas, gradient, text, surface, hover, border, focus and status colors.
+- Extended static checks to verify the generic file-manager API and package dependency, theme injection into all five core screens, and absence of hard-coded hex color literals in those screens.
+- Latest implementation source commit: `e91c080fd7eaee3f535eeaf46414ce2b78630aa218a8c373101c8eefeeb83c17`.
+- GitHub Actions run #163 / `52587708193` was pending when checked. Intermediate runs #152, #155, #157 and #162 were cancelled as rapid successive source commits superseded them. Do not infer a test pass; wait for run #163's final conclusion.
+- No local CMake/QML build, real visual labwc session or hardware test was run in this session.
