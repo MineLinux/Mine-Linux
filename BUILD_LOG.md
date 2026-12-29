@@ -313,3 +313,11 @@ Append chronological entries. Record exact commands, environment, exit status, r
 - Removed upstream boot help text that incorrectly said MineLinux could be installed; the pre-installer ISO now describes trying the live session and has an explicit check against advertising an unavailable installer.
 - Desktop CI run 52519938305 successfully compiled the shell and created package 0.7.0-6, but its package-discovery check still searched for 0.7.0-3. Updated desktop CI to expect 0.7.0-6 and to verify that /usr/bin/mine-update is present and its help command runs.
 - Follow-up Archiso run 52520354432 is in progress. The full QEMU BIOS/UEFI and Mine Welcome checks remain pending; no release ISO is declared complete.
+
+
+## 2026-12-29 — Archive transfer timeout diagnosis
+
+- Workflow #52520354432 progressed through source/package checks but failed while downloading pinned Arch packages: archive.archlinux.org reported transfers below 1 byte/sec for 10 seconds. The package transaction then aborted; this was a network low-speed timeout, not a missing package or build-script error.
+- Added build-only pacman settings to both the container and Archiso profile: DisableDownloadTimeout and ParallelDownloads = 2. The settings are removed from the finalized live system so users retain normal runtime transfer behavior.
+- Added a local transformation test proving the finalized pacman.conf has core, extra and multilib using /etc/pacman.d/mirrorlist, and contains neither the CI local repository nor the build snapshot pin.
+- Workflow #52520769869 is running with these changes. BIOS/UEFI and Mine Welcome remain unverified until it completes.
