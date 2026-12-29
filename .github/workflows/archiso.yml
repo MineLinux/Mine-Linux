@@ -1,6 +1,12 @@
 name: MineLinux Modular ISO Pipeline
 
 on:
+  pull_request:
+    branches: [archiso-integration]
+    paths:
+      - "desktop/**"
+      - "iso/**"
+      - ".github/workflows/archiso.yml"
   push:
     branches: [archiso-integration]
     paths:
