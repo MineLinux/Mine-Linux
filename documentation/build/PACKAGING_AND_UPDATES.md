@@ -14,8 +14,10 @@ Record release version, source commit, build time, package manifest, channel, ch
 
 ### Current ISO implementation
 
-The live profile enables the official `core`, `extra` and `multilib`
-repositories against the pinned Arch Linux Archive snapshot. The temporary
+The build profile uses one pinned Arch Linux Archive snapshot for `core`,
+`extra` and `multilib` package inputs. Before finalizing the live image,
+the generated pacman.conf is restored to the standard mirrorlist for all
+three repositories, preserving rolling updates. The temporary
 `minelinux-local` repository exists only during image construction and is
 removed from the live image before validation.
 
