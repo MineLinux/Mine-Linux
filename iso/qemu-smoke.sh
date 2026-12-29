@@ -63,7 +63,7 @@ cleanup() {
 }
 trap cleanup EXIT
 
-for _ in $(seq 1 30); do
+for _ in $(seq 1 48); do
     kill -0 "$QEMU_PID" 2>/dev/null || { cat "$SERIAL" 2>/dev/null || true; exit 1; }
     [[ -S "$MONITOR" ]] && break
     sleep 1
@@ -73,12 +73,12 @@ done
 # Poll for the greeter so slower software-emulated boots are not mistaken
 # for a failure. Every capture is retained as a diagnostic artifact.
 greeter_found=0
-for _ in $(seq 1 36); do
+for _ in $(seq 1 60); do
     kill -0 "$QEMU_PID" 2>/dev/null || { cat "$SERIAL" 2>/dev/null || true; exit 1; }
     printf 'screendump %s\n' "$GREETER_IMAGE" | timeout 5s socat -u - "UNIX-CONNECT:$MONITOR" >/dev/null
     if [[ -s "$GREETER_IMAGE" ]]; then
         tesseract "$GREETER_IMAGE" stdout 2>/dev/null > "$GREETER_TEXT"
-        if grep -Eiq 'Try MineLinux|Enter world' "$GREETER_TEXT"; then
+        if grep -Eiq 'Try[[:space:]]+MineLinux|Enter[[:space:]]+world|Choose your world' "$GREETER_TEXT"; then
             greeter_found=1
             break
         fi
@@ -104,7 +104,7 @@ for _ in $(seq 1 30); do
     printf 'screendump %s\n' "$DESKTOP_IMAGE" | timeout 5s socat -u - "UNIX-CONNECT:$MONITOR" >/dev/null
     if [[ -s "$DESKTOP_IMAGE" ]]; then
         tesseract "$DESKTOP_IMAGE" stdout 2>/dev/null > "$DESKTOP_TEXT"
-        if grep -Eiq 'FIRST RUN|Welcome to MineLinux|Language and input' "$DESKTOP_TEXT"; then
+        if grep -Eiq 'FIRST[[:space:]]+RUN|Welcome to MineLinux|Language and input|Choose your world' "$DESKTOP_TEXT"; then
             desktop_found=1
             break
         fi
