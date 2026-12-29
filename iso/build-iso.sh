@@ -120,8 +120,10 @@ cp -a "$ROOT/iso/overlay/airootfs/." "$PROFILE/airootfs/"
 install -d -m 0755 "$PROFILE/airootfs/etc"
 cp /etc/pacman.conf "$PROFILE/airootfs/etc/pacman.conf"
 sed -i -e '/^DisableDownloadTimeout$/d' -e '/^ParallelDownloads = 2$/d' \
-    -e 's|^Server = https://archive\\.archlinux\\.org/repos/[^ ]*/\\$repo/os/\\$arch$|Include = /etc/pacman.d/mirrorlist|' \
     "$PROFILE/airootfs/etc/pacman.conf"
+awk '/^Server = https:\/\/archive\.archlinux\.org\/repos\// { print "Include = /etc/pacman.d/mirrorlist"; next } { print }' \
+    "$PROFILE/airootfs/etc/pacman.conf" > "$PROFILE/airootfs/etc/pacman.conf.tmp"
+mv "$PROFILE/airootfs/etc/pacman.conf.tmp" "$PROFILE/airootfs/etc/pacman.conf"
 if grep -q 'archive.archlinux.org/repos' "$PROFILE/airootfs/etc/pacman.conf"; then
     echo "Runtime pacman.conf still contains the build snapshot URL." >&2
     exit 1
