@@ -56,3 +56,15 @@ Append chronological entries. Record exact commands, environment, exit status, r
 - Added runtime dependencies: networkmanager, pipewire, wireplumber, bluez-utils and wlr-randr. Bumped desktop package/CMake version to 0.6.0.
 - Added CI source assertions for the service APIs, settings panels and dependencies. Corrected the NetworkManager field selection to supported WIFI,STATE general fields.
 - Tests: pending fresh GitHub Actions run for this commit. No live hardware or Wayland service tests have been run.
+
+## 2026-12-29 — Structured service integration and safe device/display controls (0.7.0)
+
+- Replaced plain command-output service status with structured Qt state maps and dedicated properties for audio, saved network profiles, Bluetooth devices and display outputs.
+- Added current PipeWire default-output volume/mute parsing and live slider initialization.
+- Added saved NetworkManager profile listing and UUID-validated connection activation.
+- Added BlueZ device discovery (bounded 15 seconds), pairing, connecting and disconnecting with strict MAC address validation.
+- Added per-output wlr-randr mode/scale selection with a 15-second confirm-or-rollback safety window.
+- Added a C++ integration test executable with mocked command tools and a shell harness checking structured parsing and command arguments.
+- Added a headless labwc + Qt Wayland smoke test to the Arch CI workflow.
+- Bumped package version to 0.7.0.
+- CI status: pending; no claim of test success until GitHub Actions completes. Headless CI is not physical hardware validation.
