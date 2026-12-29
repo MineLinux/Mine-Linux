@@ -42,4 +42,21 @@ if grep -R -n -E 'PlasmaShell|plasmashell' \
     exit 1
 fi
 
+grep -q 'serviceStatusChanged' "$ROOT/src/ShellBridge.cpp"
+grep -q 'refreshServiceStatus' "$ROOT/src/ShellBridge.cpp"
+grep -q 'setWifiEnabled' "$ROOT/src/ShellBridge.cpp"
+grep -q 'setBluetoothEnabled' "$ROOT/src/ShellBridge.cpp"
+grep -q 'setAudioMuted' "$ROOT/src/ShellBridge.cpp"
+grep -q 'setAudioVolume' "$ROOT/src/ShellBridge.cpp"
+grep -q 'QStandardPaths::findExecutable' "$ROOT/src/ShellBridge.cpp"
+grep -q 'NetworkManager' "$ROOT/MineSettings.qml"
+grep -q 'PipeWire' "$ROOT/MineSettings.qml"
+grep -q 'BlueZ' "$ROOT/MineSettings.qml"
+grep -q 'wlr-randr' "$ROOT/MineSettings.qml"
+grep -q 'serviceAvailable' "$ROOT/Main.qml"
+grep -q 'bridge: shellBridge' "$ROOT/Main.qml"
+grep -q 'networkmanager' "$ROOT/PKGBUILD"
+grep -q 'pipewire' "$ROOT/PKGBUILD"
+grep -q 'bluez-utils' "$ROOT/PKGBUILD"
+grep -q 'wlr-randr' "$ROOT/PKGBUILD"
 printf 'MineLinux desktop static source checks passed.\n'
