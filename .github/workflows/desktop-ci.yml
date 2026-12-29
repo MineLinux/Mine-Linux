@@ -55,11 +55,13 @@ jobs:
               chown -R builder:builder /tmp/minelinux-desktop-package
               cd /tmp/minelinux-desktop-package
               runuser -u builder -- makepkg --nodeps --noconfirm --clean
-              pkg="$(find . -maxdepth 1 -type f -name "minelinux-shell-0.7.0-3-*.pkg.tar.*" ! -name "*debug*" -print -quit)"
+              pkg="$(find . -maxdepth 1 -type f -name "minelinux-shell-0.7.0-6-*.pkg.tar.*" ! -name "*debug*" -print -quit)"
               test -n "$pkg"
               pacman -U --nodeps --noconfirm "$pkg"
               test -f /etc/sddm.conf.d/10-minelinux-theme.conf
               grep -qx "Current=minelinux" /etc/sddm.conf.d/10-minelinux-theme.conf
               test -f /usr/share/wayland-sessions/minelinux.desktop
+              test -x /usr/bin/mine-update
+              /usr/bin/mine-update --help | grep -q "safe Arch package maintenance"
               bash /workspace/desktop/tests/sddm-greeter-smoke.sh /usr/share/sddm/themes/minelinux
             '
