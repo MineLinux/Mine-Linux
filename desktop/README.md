@@ -27,6 +27,7 @@ makepkg -si
 - Mine Monitor dashboard with live CPU utilisation, logical processor count,
   memory usage and system uptime read from Linux `/proc` interfaces. It is
   read-only and does not require elevated permissions.
+- Mine Notes editor with automatic local persistence; no cloud sync is enabled.
 - Explicit pending-state messaging for settings whose system service integration
   is not implemented; controls do not pretend to change system configuration.
 - labwc session entry and autostart integration supplied by the package.
