@@ -8,13 +8,15 @@ ApplicationWindow {
     visible: true
     visibility: Window.FullScreen
     title: "MineLinux"
-    color: "#18202a"
+    color: mineTheme.canvas
 
     property bool launcherOpen: false
     property bool settingsOpen: false
     property bool monitorOpen: false
     property bool notesOpen: false
     property string statusMessage: ""
+
+    MineTheme { id: mineTheme }
 
     function serviceAvailable(key) {
         const state = shellBridge.serviceStatus[key] || {}
@@ -71,14 +73,14 @@ ApplicationWindow {
         spacing: 7
         Text {
             text: "MineLinux"
-            color: "#ffffff"
+            color: mineTheme.textPrimary
             font.pixelSize: 30
             font.weight: Font.DemiBold
         }
         Text {
             visible: desktopPreferences.showDate
             text: Qt.formatDate(new Date(), "dddd, d MMMM")
-            color: "#d5e0e7"
+            color: mineTheme.textSecondary
             font.pixelSize: 14
         }
     }
@@ -140,7 +142,7 @@ ApplicationWindow {
                     radius: 4
                     color: parent.down ? "#667d8e99" : parent.hovered ? "#447d8e99" : "transparent"
                     border.width: parent.activeFocus ? 2 : 0
-                    border.color: "#a8f0b5"
+                    border.color: mineTheme.focus
                 }
 
                 onClicked: {
@@ -150,7 +152,7 @@ ApplicationWindow {
                         if (!shellBridge.launchTerminal()) root.statusMessage = "Mine Terminal could not be started."
                         break
                     case "files":
-                        if (!shellBridge.launchDesktopEntry("org.kde.dolphin")) root.statusMessage = "The Files application is not installed or has no registered launcher."
+                        if (!shellBridge.launchFileManager()) root.statusMessage = "The default file manager could not open your home folder."
                         break
                     case "web":
                         if (!shellBridge.launchDesktopEntry("firefox")) root.statusMessage = "No Firefox desktop entry was found."
@@ -175,8 +177,8 @@ ApplicationWindow {
         anchors.top: parent.top
         anchors.margins: 24
         radius: 8
-        color: "#990c141b"
-        border.color: "#446c8294"
+        color: mineTheme.surface
+        border.color: mineTheme.border
         width: clockLabel.implicitWidth + 28
         height: 42
 
@@ -238,7 +240,7 @@ ApplicationWindow {
         anchors.bottomMargin: 16
         radius: 8
         color: "#ed512d2d"
-        border.color: "#d98b70"
+        border.color: mineTheme.danger
         width: Math.min(parent.width - 40, messageLabel.implicitWidth + 32)
         height: 44
         Label {
@@ -258,8 +260,8 @@ ApplicationWindow {
         width: Math.min(parent.width - 40, 650)
         height: Math.min(parent.height - 100, 470)
         radius: 12
-        color: "#f017232d"
-        border.color: "#668ba2b4"
+        color: mineTheme.surfaceRaised
+        border.color: mineTheme.borderStrong
 
         property var filteredApplications: []
 
@@ -389,7 +391,7 @@ ApplicationWindow {
 
             Label {
                 text: appGrid.count + " applications · discovered from installed desktop entries"
-                color: "#b9c8d2"
+                color: mineTheme.textSecondary
                 font.pixelSize: 12
             }
         }
