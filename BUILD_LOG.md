@@ -89,3 +89,24 @@ Append chronological entries. Record exact commands, environment, exit status, r
 - Unprivileged Arch `makepkg` completed successfully and produced `minelinux-shell 0.7.0-1` and its debug package.
 - This is verified desktop CI evidence only. It does not establish physical hardware compatibility, an Archiso build, UEFI boot, SDDM integration, Calamares installation, installed-system boot, or ISO release qualification.
 - Main branch was not modified or merged.
+
+
+## 2026-12-29 — Custom SDDM theme and ISO integration planning
+
+- Added `desktop/sddm-theme/metadata.desktop`, `theme.conf`, `Main.qml` and
+  a validation/readme document. The theme uses original geometric artwork and
+  SDDM/PAM authentication; no Minecraft textures, fonts, logos or sounds are
+  bundled.
+- Updated `desktop/PKGBUILD` to package the theme and select it as the SDDM
+  theme. Package release is now 0.7.0-2.
+- Updated `.github/workflows/desktop-ci.yml` to run for
+  `archiso-integration`, install SDDM and lint the greeter QML.
+- Triggered CI runs #111 (`52501385117`) and #112 (`52501410710`). Both were
+  still running/queued when this entry was written; no pass is claimed.
+- Inspected the official Archiso releng profile at commit
+  `8e3ead17e1e5cfde503534d23be918b8787d3dd3`. Confirmed the profile uses
+  `profiledef.sh`, `packages.x86_64`, `pacman.conf`, airootfs overlays,
+  syslinux and systemd-boot configurations. This upstream revision is
+  documented in `iso/README.md`.
+- The MineLinux Archiso profile and ISO workflow remain pending. No ISO was
+  built. No installer is integrated and no Install boot option may be shown.
