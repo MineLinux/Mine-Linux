@@ -88,9 +88,9 @@ ApplicationWindow {
         RowLayout {
             anchors.fill: parent; anchors.leftMargin: 18; anchors.rightMargin: 18; spacing: 12
             Text { text: "M"; color: preferences.accent; font.pixelSize: 19; font.bold: true }
-            Text { text: "MINE LINUX"; color: "#edf3e8"; font.pixelSize: 11; font.bold: true; letterSpacing: 2 }
+            Text { text: "MINE LINUX"; color: "#edf3e8"; font.pixelSize: 11; font.bold: true; font.letterSpacing: 2 }
             Rectangle { width: 1; height: 18; color: "#405047" }
-            Text { text: "DESKTOP"; color: "#90a195"; font.pixelSize: 10; letterSpacing: 1 }
+            Text { text: "DESKTOP"; color: "#90a195"; font.pixelSize: 10; font.letterSpacing: 1 }
             Item { Layout.fillWidth: true }
             Text { text: systemBridge.wifiAvailable ? (systemBridge.wifiEnabled ? "◉  NETWORK" : "○  NETWORK") : "—  NETWORK"; color: "#c3d0c5"; font.pixelSize: 10 }
             Text { text: systemBridge.audioAvailable ? (systemBridge.audioMuted ? "◌  MUTED" : "◖  AUDIO") : "—  AUDIO"; color: "#c3d0c5"; font.pixelSize: 10 }
@@ -109,7 +109,7 @@ ApplicationWindow {
     }
     Text {
         anchors.left: parent.left; anchors.leftMargin: 28; anchors.top: parent.top; anchors.topMargin: 82
-        text: "WELCOME TO YOUR WORLD"; color: "#91a58d"; font.pixelSize: 10; font.bold: true; letterSpacing: 2
+        text: "WELCOME TO YOUR WORLD"; color: "#91a58d"; font.pixelSize: 10; font.bold: true; font.letterSpacing: 2
     }
     Text {
         anchors.left: parent.left; anchors.leftMargin: 28; anchors.top: parent.top; anchors.topMargin: 105
@@ -128,7 +128,7 @@ ApplicationWindow {
         color: "#202c29"; radius: 7; border.color: "#5b6c5c"; border.width: 1
         ColumnLayout {
             anchors.fill: parent; anchors.margins: 14; spacing: 9
-            Text { text: "INVENTORY"; color: preferences.accent; font.pixelSize: 10; font.bold: true; letterSpacing: 2 }
+            Text { text: "INVENTORY"; color: preferences.accent; font.pixelSize: 10; font.bold: true; font.letterSpacing: 2 }
             Text { text: "What are we opening?"; color: "#edf3e8"; font.pixelSize: 18; font.bold: true }
             Rectangle {
                 Layout.fillWidth: true; height: 34; color: "#14201d"; radius: 4; border.color: "#46574c"
@@ -171,7 +171,7 @@ ApplicationWindow {
         color: "#202c29"; radius: 7; border.color: "#5b6c5c"; border.width: 1
         ColumnLayout {
             anchors.fill: parent; anchors.margins: 14; spacing: 12
-            Text { text: "QUICK SETTINGS"; color: preferences.accent; font.pixelSize: 10; font.bold: true; letterSpacing: 2 }
+            Text { text: "QUICK SETTINGS"; color: preferences.accent; font.pixelSize: 10; font.bold: true; font.letterSpacing: 2 }
             RowLayout {
                 Layout.fillWidth: true
                 Text { text: "Wi-Fi"; color: "#edf3e8"; Layout.fillWidth: true }

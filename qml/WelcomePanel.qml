@@ -10,7 +10,7 @@ Item {
         anchors.fill: parent
         anchors.margins: 24
         spacing: 14
-        Text { text: "MINE WELCOME"; color: "#91c83e"; font.pixelSize: 11; font.bold: true; letterSpacing: 2 }
+        Text { text: "MINE WELCOME"; color: "#91c83e"; font.pixelSize: 11; font.bold: true; font.letterSpacing: 2 }
         Text { text: "Your world, your way."; color: "#eff4e9"; font.pixelSize: 27; font.bold: true }
         Text {
             text: "A quick first-run orientation. You can revisit these choices in Mine Settings."
