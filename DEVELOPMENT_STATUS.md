@@ -248,3 +248,14 @@ All requirements in `PROJECT_BLUEPRINT.md` remain approved. Documentation and pa
   Virtio-GPU boot test, and provides an open-source baseline for gaming.
 - ISO workflow run #62 includes this package-set change; build and QEMU
   results are pending.
+
+
+## QEMU monitor hardening — 2026-12-29
+
+- Tightened the QEMU greeter OCR gate to require the unique MineLinux strings
+  `Try MineLinux` or `Enter world`; generic password fields can no longer
+  satisfy the greeter check.
+- Corrected the keyboard-input monitor command to use unidirectional `socat`
+  as well, preventing the monitor's persistent socket from holding the smoke
+  test open.
+- ISO run #62 was superseded; run #63 includes the corrected QEMU script.
