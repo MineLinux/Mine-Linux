@@ -2,7 +2,7 @@
 
 **Updated:** 2026-12-29  
 **Repository:** `MineLinux/Mine-Linux`  
-**Current implementation branch:** `desktop-qt6-qml`  
+**Current implementation branch:** `archiso-integration`  
 **Planning branch:** documentation/reference only; not intended to merge into main.
 
 ## Status definitions
@@ -23,11 +23,11 @@ All requirements in `PROJECT_BLUEPRINT.md` remain approved. Documentation and pa
 
 | Area | Status | Evidence / next gate |
 |---|---|---|
-| Arch base / Archiso | Pending | No Archiso profile or ISO workflow exists on this branch; create and validate in a dedicated build branch |
+| Arch base / Archiso | In progress | Pinned releng-derived profile builder and ISO workflow added; first build/validation run #20 is in progress |
 | systemd integration | Pending | Unit review, dependency ordering and boot tests |
 | Wayland / labwc | In progress | Session/autostart source; headless labwc session and recovery smoke tests passed in CI #110; real display session pending |
 | Qt 6/QML shell | In progress | Full-screen shell, launcher, first-run, settings, monitor and notes; CI #110 passed all build/smoke/package stages for 0.7.0 |
-| SDDM | Pending | Branded login and session selection test |
+| SDDM | In progress | Original Qt 6 greeter, user/session selectors, live-session action and installed-package runtime smoke test added; CI validation pending |
 | Java hotbar | In progress | Nine action slots exist; authentic licensed texture and full interaction still pending |
 | Mine Welcome | In progress | Resumable local preferences; system locale/timezone/input/network/account integrations pending |
 | Mine Settings | In progress | Wallpaper/date preferences work locally; system service backends pending |
@@ -126,3 +126,20 @@ All requirements in `PROJECT_BLUEPRINT.md` remain approved. Documentation and pa
    greeter or allowing a blank screen.
 3. Add the pinned Archiso-derived profile and reproducible build workflow.
 4. Add a real installer before enabling any Install option.
+
+
+## 2026-12-29 — Archiso integration and custom SDDM greeter (in progress)
+
+- Current branch: `archiso-integration`, based on the verified desktop 0.7.0 checkpoint. `main` and `desktop-qt6-qml` remain untouched.
+- Added an original Qt Quick SDDM greeter theme with explicit `QtVersion=6`, user selection, session selection, username/password authentication through SDDM/PAM, and an explicit `Try MineLinux (Live)` action.
+- Added an Xvfb-backed SDDM Qt 6 greeter runtime smoke test and QML lint to desktop CI. The test installs the actual MineLinux package before launching `sddm-greeter-qt6`.
+- Added an ephemeral live account `mine-live` (UID 1000), not root, not in wheel, and with no sudo rights. Only this exact account bypasses password authentication for the live session; the user must explicitly select the live-session action.
+- Corrected Archiso overlay ordering: the custom SDDM PAM policy is staged separately and copied over the package-provided PAM file by an SDDM `ExecStartPre` drop-in, after package installation.
+- Added a pinned Archiso releng profile builder using upstream commit `8e3ead17e1e5cfde503534d23be918b8787d3dd3`, a local CI package repository for `minelinux-shell`, systemd startup overlays, NetworkManager, Bluetooth and PipeWire/WirePlumber.
+- The profile removes `archinstall`; only the MineLinux Live Environment boot entry is retained. No Install option or installer package is included.
+- Added `.github/workflows/archiso.yml` with ISO SHA-256 verification, El Torito validation, package manifest and one-day artifact retention.
+- CI runs #111/#112 failed because the workflow invoked `qmllint` by an unqualified command name; Arch installs it at `/usr/lib/qt6/bin/qmllint` through `qt6-declarative`. The workflow now uses the correct executable path.
+- Later runs #113/#115 repeated the same pre-fix command and failed for the same reason; these do not represent greeter runtime failures.
+- Latest desktop package validation run #125 and ISO build run #20 were in progress when this update was written. No greeter pass or ISO build success is claimed yet.
+- The Arch Linux repositories remain rolling; the workflow records package/tool versions and build time but does not claim bit-for-bit reproducibility.
+- No Calamares installer is integrated. The Install option must remain absent until the real installer and safe disk workflow are implemented and tested.
