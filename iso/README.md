@@ -10,7 +10,7 @@ media machinery. Only product identity, packages and documented overlays are
 changed.
 
 The workflow derives `SOURCE_DATE_EPOCH` from the MineLinux commit timestamp and
-uses the matching immutable daily Arch Linux Archive snapshot for both the
+uses the last completed UTC day's immutable Arch Linux Archive snapshot for both the
 build container toolchain and the packages installed into the ISO. The
 Archiso package version, snapshot date, source commits and complete installed
 package manifest are recorded. This pins package inputs for a given commit;
