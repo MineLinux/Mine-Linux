@@ -22,3 +22,19 @@ Before this theme can be enabled in an ISO:
 - Verify the live ISO enters Mine Welcome after successful live-session login.
 
 Do not configure automatic login or a passwordless root desktop as a workaround.
+
+
+## Runtime preview test
+
+On Arch Linux with `sddm`, `qt6-declarative` and `xorg-server-xvfb`
+installed, run:
+
+```sh
+/usr/lib/qt6/bin/qmllint desktop/sddm-theme/Main.qml
+xvfb-run -a sddm-greeter-qt6 --test-mode --theme desktop/sddm-theme
+```
+
+The CI smoke test runs the same greeter in a bounded Xvfb session and fails
+when the theme exits unexpectedly or emits QML load/runtime errors. The
+metadata explicitly selects `QtVersion=6`; without it SDDM can select the
+Qt 5 greeter even when the theme imports Qt 6-compatible QML.
