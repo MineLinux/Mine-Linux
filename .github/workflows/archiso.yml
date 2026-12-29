@@ -58,7 +58,7 @@ jobs:
               SNAPSHOT_DATE="2026/12/27"
               printf "Server = https://archive.archlinux.org/repos/%s/\$repo/os/\$arch\n" "$SNAPSHOT_DATE" > /etc/pacman.d/mirrorlist
               if ! pacman-conf --repo-list | grep -Fxq multilib; then
-                printf "\n[multilib]\\nInclude = /etc/pacman.d/mirrorlist\\n" >> /etc/pacman.conf
+                printf "\n[multilib]\nInclude = /etc/pacman.d/mirrorlist\n" >> /etc/pacman.conf
               fi
               for repo in core extra multilib; do
                 pacman-conf --repo-list | grep -Fxq "$repo"
