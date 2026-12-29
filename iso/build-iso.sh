@@ -212,7 +212,7 @@ if ! cmp -s "$PROFILE/airootfs/etc/pacman.conf" "$AIROOTFS/etc/pacman.conf"; the
     echo "The generated live rootfs pacman.conf differs from the approved runtime configuration." >&2
     diff -u "$PROFILE/airootfs/etc/pacman.conf" "$AIROOTFS/etc/pacman.conf" || true
     exit 1
-}
+fi
 for repo in core extra multilib; do
     awk -v section="[$repo]" '
         $0 == section { found=1; next }
@@ -231,7 +231,7 @@ test -s "$AIROOTFS/etc/pacman.d/mirrorlist" || {
 if grep -q "archive.archlinux.org/repos" "$AIROOTFS/etc/pacman.conf" || grep -q "^Server = file:///workspace/repo$" "$AIROOTFS/etc/pacman.conf"; then
     echo "A build-only repository URL leaked into the live rootfs." >&2
     exit 1
-}
+fi
 
 if [[ -d "$AIROOTFS/var/lib/pacman/local" ]]; then
     pacman --config "$AIROOTFS/etc/pacman.conf" --root "$AIROOTFS" \
@@ -239,7 +239,7 @@ if [[ -d "$AIROOTFS/var/lib/pacman/local" ]]; then
 else
     echo "Archiso did not retain the package database at the expected path." >&2
     exit 1
-}
+fi
 
 ISO="$(find "$OUT_DIR" -maxdepth 1 -type f -name "*.iso" -print -quit)"
 test -n "$ISO" || { echo "No ISO was generated." >&2; exit 1; }
