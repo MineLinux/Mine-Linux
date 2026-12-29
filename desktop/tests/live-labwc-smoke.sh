@@ -16,8 +16,6 @@ export WLR_LIBINPUT_NO_DEVICES=1
 export WLR_RENDERER=pixman
 export QT_QPA_PLATFORM=wayland
 export QT_QUICK_BACKEND=software
-export MINELINUX_DEBUG_STARTUP=1
-export QT_DEBUG_PLUGINS=1
 
 # Some restricted CI container runtimes reject execve() of the labwc ELF
 # itself with EPERM. Invoke its declared ELF interpreter instead; this keeps
@@ -55,16 +53,24 @@ printf 'Using labwc Wayland socket: %s\n' "$WAYLAND_DISPLAY"
 
 timeout --signal=TERM 8s "$binary" >"$tmp/shell.log" 2>&1 &
 shell_pid=$!
-sleep 1
-if ! kill -0 "$shell_pid" 2>/dev/null; then
-  set +e
-  wait "$shell_pid"
-  shell_status=$?
-  set -e
+for attempt in $(seq 1 50); do
+  grep -q 'MineLinux shell: root QML window loaded.' "$tmp/shell.log" && break
+  if ! kill -0 "$shell_pid" 2>/dev/null; then
+    set +e
+    wait "$shell_pid"
+    shell_status=$?
+    set -e
+    cat "$tmp/shell.log" >&2
+    echo "MineLinux shell exited before loading its root QML window (status $shell_status)." >&2
+    exit 1
+  fi
+  sleep 0.1
+done
+grep -q 'MineLinux shell: root QML window loaded.' "$tmp/shell.log" || {
   cat "$tmp/shell.log" >&2
-  echo "MineLinux shell exited before tracker validation (status $shell_status)." >&2
+  echo "MineLinux shell did not create its root QML window." >&2
   exit 1
-fi
+}
 set +e
 timeout --signal=TERM 3s "$tracker" >"$tmp/tracker.log" 2>&1
 tracker_status=$?
