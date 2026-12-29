@@ -336,3 +336,11 @@ Append chronological entries. Record exact commands, environment, exit status, r
 - Added validation that all three runtime repository sections include the mirrorlist, that build snapshot/local repository URLs are absent, and that the generated live config matches the approved overlay.
 - Confirmed the Mine Update script at desktop/scripts/mine-update: it checks core/extra/multilib, uses pkexec for privileged operations, pacman signature checks and transaction confirmation, a separate flock lock, respects /var/lib/pacman/db.lck, and logs to /var/log/mine-update.log. Desktop CI run #52520533453 passed package build/install and the packaged mine-update --help check.
 - The reworked ISO workflow has not yet completed. No ISO is declared complete until its checksum, BIOS/UEFI QEMU boot and Mine Welcome checks pass.
+
+
+## 2026-12-29 — ISO workflow #52530937813 failure and fix
+
+- The ISO build failed after desktop package compilation at `iso/build-iso.sh:215`: `syntax error near unexpected token '}'`.
+- Root cause: three `if ...; then` blocks in the post-build validation tail were incorrectly closed with `}` instead of `fi` (the pacman.conf comparison, build-only URL guard, and package database check). This was a real shell syntax defect, not an Archiso or repository failure.
+- Corrected all three terminators on `archiso-integration` in commit `0597e50cc85301cb9659a8e4ef180171d202ebec0481e4ae34f377919dc6d689`.
+- Latest retry: workflow #52533784560, queued at time of recording. The workflow includes a Bash syntax check for the ISO builder; its outcome remains pending.
