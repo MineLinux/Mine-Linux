@@ -125,4 +125,5 @@ All requirements in `PROJECT_BLUEPRINT.md` remain approved. Documentation and pa
 - Added `xdg-utils` to `desktop/PKGBUILD` and regression assertions for the generic handler path.
 - Adopted shared `MineTheme` tokens across `Main.qml`, `MineSettings.qml`, `MineWelcome.qml`, `MineMonitor.qml` and `MineNotes.qml`; these core screens no longer contain hard-coded hex color literals.
 - Added static regression checks for theme injection and absence of local palette literals.
-- Latest source commit `e91c080fd7eaee3f535eeaf46414ce2b78630aa218a8c373101c8eefeeb83c17` is covered by desktop CI run #163 (`52587708193`), which was pending at the time of the check. Earlier intermediate runs were cancelled as subsequent source commits superseded them; no success is claimed for this increment.
+- Launcher now restores focus to its invoking control after closing and displays an explicit empty/no-results state; static assertions cover both behaviors.
+- Latest implementation test commit `2e3e2ee305a1429821948a8f2f3213d1507ca0f7654afd816505ca8ed33a1547` is covered by desktop CI run #166 (`52587912272`), pending at the time of this update. Earlier intermediate runs were cancelled as subsequent source commits superseded them; no success is claimed for this increment.
