@@ -188,8 +188,27 @@ mkdir -p "$PROFILE/airootfs/etc/systemd/system/graphical.target.wants"
 mkdir -p "$PROFILE/airootfs/etc/systemd/system/multi-user.target.wants"
 ln -sfn /usr/lib/systemd/system/graphical.target \
     "$PROFILE/airootfs/etc/systemd/system/default.target"
+# Register SDDM using the standard systemd display-manager alias.
+ln -sfn /usr/lib/systemd/system/sddm.service \
+    "$PROFILE/airootfs/etc/systemd/system/display-manager.service"
+ln -sfn /etc/systemd/system/display-manager.service \
+    "$PROFILE/airootfs/etc/systemd/system/graphical.target.wants/display-manager.service"
 ln -sfn /usr/lib/systemd/system/sddm.service \
     "$PROFILE/airootfs/etc/systemd/system/graphical.target.wants/sddm.service"
+
+test -L "$PROFILE/airootfs/etc/systemd/system/display-manager.service" || {
+    echo "The live image is missing display-manager.service." >&2
+    exit 1
+}
+test "$(readlink "$PROFILE/airootfs/etc/systemd/system/display-manager.service")" = "/usr/lib/systemd/system/sddm.service" || {
+    echo "display-manager.service does not resolve to SDDM." >&2
+    exit 1
+}
+test -L "$PROFILE/airootfs/etc/systemd/system/graphical.target.wants/display-manager.service" || {
+    echo "graphical.target does not enable display-manager.service." >&2
+    exit 1
+}
+
 ln -sfn /usr/lib/systemd/system/NetworkManager.service \
     "$PROFILE/airootfs/etc/systemd/system/multi-user.target.wants/NetworkManager.service"
 ln -sfn /usr/lib/systemd/system/bluetooth.service \
