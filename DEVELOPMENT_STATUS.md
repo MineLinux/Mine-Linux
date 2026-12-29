@@ -26,16 +26,16 @@ All requirements in `PROJECT_BLUEPRINT.md` remain approved. Documentation and pa
 | Arch base / Archiso | Pending | Reproducible profile build and live boot |
 | systemd integration | Pending | Unit review, dependency ordering and boot tests |
 | Wayland / labwc | In progress | Session/autostart package source exists; live session stability test pending |
-| Qt 6/QML shell | In progress | Full-screen shell, launcher, application discovery, first-run and settings source; fresh CI verification pending |
+| Qt 6/QML shell | In progress | Full-screen shell, launcher, first-run, settings, live system monitor; latest CI pending |
 | SDDM | Pending | Branded login and session selection test |
 | Java hotbar | In progress | Nine action slots exist; authentic licensed texture and full interaction still pending |
-| Mine Welcome | In progress | First-run flow and resumable local preferences; system locale/timezone/input/network/account integrations pending |
-| Mine Settings | In progress | Searchable categories and limited local preferences; real system service backends pending |
+| Mine Welcome | In progress | Resumable local preferences; system locale/timezone/input/network/account integrations pending |
+| Mine Settings | In progress | Wallpaper/date preferences work locally; system service backends pending |
+| Mine Monitor | In progress | Live CPU, memory and uptime source implemented; latest CI and runtime validation pending |
 | Mine Software | Pending | Arch package and Flatpak UI/backend |
 | First-party applications | Pending | Launcher discovers installed desktop entries; Mine apps themselves remain pending |
 | Mine Explorer / Ender Chest | Pending | File operations and consent-based provider integrations |
 | Mine Terminal / developer tools | Pending | Terminal launch exists; SSH/SFTP and full terminal UI pending |
-| Mine Monitor | Pending | Hardware/process/sensor collection and diagnostics |
 | Network / Audio / Display / Power / Bluetooth / Connect | Pending | Real service integration and hardware tests |
 | Security / Update / Recovery / Backup | Pending | Privileged actions, signed updates and restore tests |
 | Mine Users / optional Mine Account | Pending | Local account UI and optional online account flows |
@@ -46,8 +46,9 @@ All requirements in `PROJECT_BLUEPRINT.md` remain approved. Documentation and pa
 
 ## Verified tests
 
-- Baseline desktop CI run `52319228877` passed on 2026-12-28: CMake configure, Ninja build, static source checks, five-second offscreen Qt/QML smoke test and unprivileged Arch package build. This predates the 2026-12-29 changes.
-- New frontend source changes are committed to `desktop-qt6-qml`; a fresh GitHub Actions run is queued/in progress and must pass before the new code is marked tested.
+- Baseline desktop CI run `52319228877` passed on 2026-12-28: CMake configure, Ninja build, static source checks, five-second offscreen Qt/QML smoke test and unprivileged Arch package build.
+- GitHub Actions run `52487185440` (run #42) passed on 2026-12-29 for the prior desktop frontend: Arch Linux CMake build, static checks, five-second offscreen QML smoke test and unprivileged Arch package build.
+- Mine Monitor and real wallpaper/date preference application were added after run #42; their fresh CI result is pending.
 - No live Wayland/labwc session, installer run or full ISO qualification is claimed.
 
 ## Blockers and constraints
@@ -59,9 +60,9 @@ All requirements in `PROJECT_BLUEPRINT.md` remain approved. Documentation and pa
 
 ## Next engineering gates
 
-1. Complete a clean CI build and QML runtime smoke test for the latest desktop branch.
+1. Complete CI build and QML runtime smoke test for the latest Mine Monitor changes.
 2. Fix any actual compiler, QML or package errors shown by CI.
-3. Run the desktop in a real Wayland/labwc session and validate first boot, launcher, application discovery and preferences.
+3. Run the desktop in a real Wayland/labwc session and validate first boot, launcher, application discovery, monitor and preferences.
 4. Integrate the desktop package into the Archiso profile and validate UEFI live boot.
 5. Continue real system service backends and first-party applications.
 6. Qualify installation, reboot, login, networking, audio, graphics, updates, backup and recovery before calling an ISO release-ready.
