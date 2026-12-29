@@ -325,4 +325,4 @@ Append chronological entries. Record exact commands, environment, exit status, r
 - Desktop CI run 52520533453 passed after updating its package glob to 0.7.0-6. It compiled the Qt shell, ran source/session/greeter smoke checks, built the Arch package, installed it in the CI container and verified the packaged /usr/bin/mine-update help command.
 
 - Workflow #52520769869 then exposed leftover duplicate fragments in the ISO script tail (Bash syntax error at line 261). Replaced the complete tail from AIROOTFS validation through final checksum/installer checks, rather than patching individual fragments. The new block also verifies that the final standard mirrorlist file exists and is non-empty.
-- Workflow #52521291542 is queued against the clean tail and mirrorlist check.
+- Workflow #52521291542 has started against the clean tail and mirrorlist check; it is currently in progress.
