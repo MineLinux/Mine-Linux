@@ -1,0 +1,129 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+ROOT="${ROOT:-/workspace}"
+ARCHISO_COMMIT="8e3ead17e1e5cfde503534d23be918b8787d3dd3"
+UPSTREAM_ARCHIVE="$ROOT/archiso-upstream.tar.gz"
+UPSTREAM_DIR="$ROOT/archiso-upstream"
+PROFILE="$ROOT/profile"
+REPO_DIR="$ROOT/repo"
+OUT_DIR="$ROOT/out"
+WORK_DIR="$ROOT/work"
+
+rm -rf "$UPSTREAM_DIR" "$PROFILE" "$REPO_DIR" "$OUT_DIR" "$WORK_DIR"
+mkdir -p "$UPSTREAM_DIR" "$REPO_DIR" "$OUT_DIR" "$WORK_DIR"
+
+curl --retry 4 --retry-delay 3 --fail --location --silent --show-error \
+    "https://codeload.github.com/archlinux/archiso/tar.gz/$ARCHISO_COMMIT" \
+    --output "$UPSTREAM_ARCHIVE"
+tar -xzf "$UPSTREAM_ARCHIVE" --strip-components=1 -C "$UPSTREAM_DIR"
+test -f "$UPSTREAM_DIR/configs/releng/profiledef.sh"
+cp -a "$UPSTREAM_DIR/configs/releng" "$PROFILE"
+
+# Keep the upstream releng boot/initramfs/live-media machinery; change only
+# product identity and the explicitly documented package/overlay additions.
+sed -i \
+    -e 's/^iso_name=.*/iso_name="minelinux"/' \
+    -e 's/^iso_label=.*/iso_label="MINE_$(date --date="@${SOURCE_DATE_EPOCH:-$(date +%s)}" +%Y%m)"/' \
+    -e 's|^iso_publisher=.*|iso_publisher="MineLinux Project <https://github.com/MineLinux/Mine-Linux>"|' \
+    -e 's|^iso_application=.*|iso_application="MineLinux Live Environment"|' \
+    "$PROFILE/profiledef.sh"
+
+# Archinstall is an installer and must not be present while the real graphical
+# installer is not integrated and tested.
+sed -i '/^archinstall$/d' "$PROFILE/packages.x86_64"
+
+cat >> "$PROFILE/packages.x86_64" <<'PACKAGES'
+minelinux-shell
+sddm
+labwc
+qt6-base
+qt6-declarative
+qt6-wayland
+qt6-svg
+xorg-server
+xorg-xwayland
+networkmanager
+pipewire
+wireplumber
+bluez
+bluez-utils
+wlr-randr
+foot
+polkit
+ttf-dejavu
+noto-fonts
+PACKAGES
+
+# Build the project's local package repository. Trust applies only to this
+# ephemeral CI-local repository; official Arch repositories remain signed.
+cp "$ROOT"/desktop/minelinux-shell-*.pkg.tar.* "$REPO_DIR/"
+repo-add "$REPO_DIR/minelinux-local.db.tar.gz" "$REPO_DIR"/*.pkg.tar.*
+
+sed -i '/^\[core\]/i [minelinux-local]\nSigLevel = Optional TrustAll\nServer = file:///workspace/repo\n' \
+    "$PROFILE/pacman.conf"
+
+cp -a "$ROOT/iso/overlay/airootfs/." "$PROFILE/airootfs/"
+
+# SDDM is the greeter/authentication backend. The theme package selects the
+# MineLinux theme; only an explicit live-session action can enter mine-live.
+mkdir -p "$PROFILE/airootfs/etc/systemd/system/graphical.target.wants"
+mkdir -p "$PROFILE/airootfs/etc/systemd/system/multi-user.target.wants"
+ln -sfn /usr/lib/systemd/system/graphical.target \
+    "$PROFILE/airootfs/etc/systemd/system/default.target"
+ln -sfn /usr/lib/systemd/system/sddm.service \
+    "$PROFILE/airootfs/etc/systemd/system/graphical.target.wants/sddm.service"
+ln -sfn /usr/lib/systemd/system/NetworkManager.service \
+    "$PROFILE/airootfs/etc/systemd/system/multi-user.target.wants/NetworkManager.service"
+ln -sfn /usr/lib/systemd/system/bluetooth.service \
+    "$PROFILE/airootfs/etc/systemd/system/multi-user.target.wants/bluetooth.service"
+ln -sfn /dev/null \
+    "$PROFILE/airootfs/etc/systemd/system/getty@tty1.service"
+
+# Start user audio services for the live desktop session.
+mkdir -p "$PROFILE/airootfs/etc/systemd/user/default.target.wants"
+ln -sfn /usr/lib/systemd/user/pipewire.socket \
+    "$PROFILE/airootfs/etc/systemd/user/default.target.wants/pipewire.socket"
+ln -sfn /usr/lib/systemd/user/wireplumber.service \
+    "$PROFILE/airootfs/etc/systemd/user/default.target.wants/wireplumber.service"
+
+# Keep upstream boot labels but remove references to Arch Linux branding.
+grep -RIl 'Arch Linux install medium\|Arch Linux' "$PROFILE/syslinux" "$PROFILE/efiboot" 2>/dev/null | \
+    while IFS= read -r file; do
+        sed -i -e 's/Arch Linux install medium/MineLinux Live Environment/g' \
+               -e 's/Arch Linux/MineLinux/g' "$file"
+    done
+
+# Record source/toolchain provenance inside the build output.
+{
+    printf 'MineLinux source commit: %s\n' "${GITHUB_SHA:-unknown}"
+    printf 'Archiso source commit: %s\n' "$ARCHISO_COMMIT"
+    printf 'Archiso package: '
+    pacman -Q archiso
+    printf 'Build UTC: %s\n' "$(date -u +%FT%TZ)"
+    printf 'Repository snapshot: rolling Arch repositories at build time\n'
+} > "$OUT_DIR/BUILD-MANIFEST.txt"
+
+mkarchiso -v -w "$WORK_DIR" -o "$OUT_DIR" "$PROFILE"
+
+mapfile -t isos < <(find "$OUT_DIR" -maxdepth 1 -type f -name '*.iso' -print)
+[[ "${#isos[@]}" -eq 1 ]] || { echo "Expected exactly one ISO, found ${#isos[@]}" >&2; exit 1; }
+ISO="${isos[0]}"
+sha256sum "$ISO" > "$ISO.sha256"
+sha256sum -c "$ISO.sha256"
+
+command -v xorriso >/dev/null
+xorriso -indev "$ISO" -report_el_torito plain > "$OUT_DIR/ELTORITO-REPORT.txt" 2>&1
+grep -q 'El Torito' "$OUT_DIR/ELTORITO-REPORT.txt"
+grep -q 'MineLinux' "$PROFILE/syslinux/archiso_sys-linux.cfg" 2>/dev/null || \
+    grep -Rqs 'MineLinux' "$PROFILE/syslinux" "$PROFILE/efiboot"
+
+# Installer must not be advertised or shipped in this pre-installer image.
+if grep -RiqE '(^|[[:space:]])(archinstall|calamares)([[:space:]]|$)|Install MineLinux' \
+    "$PROFILE/packages.x86_64" "$PROFILE/syslinux" "$PROFILE/efiboot"; then
+    echo "Installer package/menu entry unexpectedly present." >&2
+    exit 1
+fi
+
+printf 'ISO: %s\n' "$ISO"
+printf 'SHA256: %s\n' "$(cut -d' ' -f1 "$ISO.sha256")"
