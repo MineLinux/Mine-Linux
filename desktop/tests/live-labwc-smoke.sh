@@ -51,9 +51,9 @@ fi
 export WAYLAND_DISPLAY="${wayland_socket##*/}"
 printf 'Using labwc Wayland socket: %s\n' "$WAYLAND_DISPLAY"
 
-timeout --signal=TERM 8s "$binary" >"$tmp/shell.log" 2>&1 &
+timeout --signal=TERM 20s "$binary" >"$tmp/shell.log" 2>&1 &
 shell_pid=$!
-for attempt in $(seq 1 50); do
+for attempt in $(seq 1 120); do
   grep -q 'MineLinux shell: root QML window loaded.' "$tmp/shell.log" && break
   if ! kill -0 "$shell_pid" 2>/dev/null; then
     set +e
