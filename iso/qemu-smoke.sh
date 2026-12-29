@@ -78,7 +78,7 @@ for _ in $(seq 1 36); do
     printf 'screendump %s\n' "$GREETER_IMAGE" | timeout 5s socat -u - "UNIX-CONNECT:$MONITOR" >/dev/null
     if [[ -s "$GREETER_IMAGE" ]]; then
         tesseract "$GREETER_IMAGE" stdout 2>/dev/null > "$GREETER_TEXT"
-        if grep -Eiq 'Try MineLinux|Enter world' "$GREETER_TEXT"; then
+        if grep -Eiq 'Choose your world' "$GREETER_TEXT" && grep -Eiq 'Try MineLinux' "$GREETER_TEXT" && grep -Eiq 'Enter world' "$GREETER_TEXT"; then
             greeter_found=1
             break
         fi
@@ -92,10 +92,11 @@ if [[ "$greeter_found" -ne 1 ]]; then
     exit 1
 fi
 
-# The custom greeter deliberately focuses its safe live-session action.
-# Send Enter as a separate, held key event so the Qt greeter processes it.
+# Explicitly click the live-session action; do not assume QML focus order.
 sleep 2
-printf 'sendkey ret 250\n' | \
+# QEMU's 1280x800 pointer starts at the framebuffer centre (640,400).
+# The live-session button is centred near y=532.
+printf 'mouse_move 0 132\nmouse_button 1\nmouse_button 0\n' | \
     timeout 5s socat -u - "UNIX-CONNECT:$MONITOR" >/dev/null
 
 desktop_found=0
