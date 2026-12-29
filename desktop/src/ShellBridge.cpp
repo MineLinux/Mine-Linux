@@ -82,6 +82,10 @@ void ShellBridge::runServiceCommand(const QString &key, const QString &program,
         }
     });
     process->start();
+    QTimer::singleShot(6000, process, [process]() {
+        if (process->state() != QProcess::NotRunning)
+            process->kill();
+    });
 }
 
 void ShellBridge::refreshServiceStatus()
