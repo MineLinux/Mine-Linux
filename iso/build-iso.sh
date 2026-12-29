@@ -75,7 +75,7 @@ PACKAGES
 cp "$ROOT"/desktop/minelinux-shell-*.pkg.tar.* "$REPO_DIR/"
 repo-add "$REPO_DIR/minelinux-local.db.tar.gz" "$REPO_DIR"/*.pkg.tar.*
 
-sed -i "s|^Include = /etc/pacman.d/mirrorlist$|Server = https://archive.archlinux.org/repos/$SNAPSHOT_DATE/\$repo/os/\$arch|" \
+sed -i "s|^Include = /etc/pacman.d/mirrorlist$|Server = https://archive.archlinux.org/repos/$ARCH_REPO_SNAPSHOT/\$repo/os/\$arch|" \
     "$PROFILE/pacman.conf"
 sed -i '/^\[core\]/i [minelinux-local]\nSigLevel = Optional TrustAll\nServer = file:///workspace/repo\n' \
     "$PROFILE/pacman.conf"
@@ -135,7 +135,7 @@ grep -RIl 'Arch Linux install medium\|Arch Linux' "$PROFILE/syslinux" "$PROFILE/
     pacman -Q archiso
     printf 'SOURCE_DATE_EPOCH: %s\n' "$SOURCE_DATE_EPOCH"
     printf 'Build UTC: %s\n' "$(date -u -d "@$SOURCE_DATE_EPOCH" +%FT%TZ)"
-    printf 'Arch Linux Archive snapshot: %s\n' "$SNAPSHOT_DATE"
+    printf 'Arch Linux Archive snapshot: %s\n' "$ARCH_REPO_SNAPSHOT"
 } > "$OUT_DIR/BUILD-MANIFEST.txt"
 
 mkarchiso -v -w "$WORK_DIR" -o "$OUT_DIR" "$PROFILE"
