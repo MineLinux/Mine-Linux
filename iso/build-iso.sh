@@ -1,6 +1,11 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
+if [[ ! "${SOURCE_DATE_EPOCH:-}" =~ ^[0-9]+$ ]]; then
+    SOURCE_DATE_EPOCH="$(date -u +%s)"
+    export SOURCE_DATE_EPOCH
+fi
+
 ROOT="${ROOT:-/workspace}"
 ARCHISO_COMMIT="8e3ead17e1e5cfde503534d23be918b8787d3dd3"
 UPSTREAM_ARCHIVE="$ROOT/archiso-upstream.tar.gz"
