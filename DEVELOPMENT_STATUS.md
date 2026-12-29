@@ -270,3 +270,14 @@ All requirements in `PROJECT_BLUEPRINT.md` remain approved. Documentation and pa
   keyboard action without blocking on the monitor socket, and checks Mine
   Welcome after login.
 - Build, checksum, BIOS/UEFI boot and first-run results remain pending.
+
+
+## Current ISO validation — 2026-12-29
+
+- Run #64 (ID `52507668271`) is still executing the complete ISO build and
+  BIOS/UEFI QEMU smoke test. No success is claimed while the job is active.
+- Runs #61 and #62 were cancelled when subsequent fixes were committed;
+  they are not build or boot results.
+- The current source includes the corrected QEMU monitor command escaping,
+  Mesa and Vulkan drivers, pinned Archiso 92-1 and the 2026/12/27 ALA
+  snapshot. The workflow retains the ISO only after all validation steps pass.
