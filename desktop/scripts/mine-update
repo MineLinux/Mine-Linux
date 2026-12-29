@@ -37,7 +37,7 @@ run_privileged() {
 
     local agent_pid=""
     if command -v pkttyagent >/dev/null 2>&1; then
-        pkttyagent --process "$$" >/dev/null 2>&1 &
+        pkttyagent --process "$" &
         agent_pid=$!
         trap 'if [[ -n "$agent_pid" ]]; then kill "$agent_pid" 2>/dev/null || true; fi' RETURN
         sleep 0.2
