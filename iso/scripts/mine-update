@@ -43,8 +43,12 @@ run_privileged() {
         sleep 0.2
     fi
 
-    pkexec /usr/bin/mine-update --root-action "$@"
-    local status=$?
+    local status=0
+    if pkexec /usr/bin/mine-update --root-action "$@"; then
+        status=0
+    else
+        status=$?
+    fi
     if [[ -n "$agent_pid" ]]; then
         kill "$agent_pid" 2>/dev/null || true
         wait "$agent_pid" 2>/dev/null || true
@@ -88,14 +92,23 @@ root_action() {
 
     if [[ "$action" == "check" ]]; then
         log "Refreshing repository metadata and checking the full upgrade transaction."
-        pacman -Syu --print --print-format '%n %v'
-        return $?
+        if pacman -Syu --print --print-format '%n %v'; then
+            return 0
+        else
+            local status=$?
+            log "Update check failed with exit status $status."
+            return "$status"
+        fi
     fi
 
     log "Starting a full system upgrade. Review pacman's package list and confirm it."
     log "Package signatures and the configured keyring remain enforced."
-    pacman -Syu
-    local status=$?
+    local status=0
+    if pacman -Syu; then
+        status=0
+    else
+        status=$?
+    fi
     if (( status == 0 )); then
         log "System upgrade completed successfully."
     else
