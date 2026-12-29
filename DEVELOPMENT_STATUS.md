@@ -319,3 +319,12 @@ All requirements in `PROJECT_BLUEPRINT.md` remain approved. Documentation and pa
 **Not yet verified:** a successful follow-up workflow, BIOS and UEFI live login, Mine Welcome visibility, networking/audio/graphics, and installed-system update authorization. The ISO artifact remains withheld until the complete workflow passes.
 
 - Mine Update is packaged by minelinux-shell 0.7.0-6, so the command is present in both the live image and future installed systems using this package.
+
+
+## 2026-12-29 — CI and rolling repository corrections
+
+- Fixed multilib enablement in the Arch build container after two runs failed on the quoted sed expression. The workflow now appends the multilib section using printf and verifies core, extra and multilib.
+- Build-time package sources remain pinned to the archive snapshot, while the finalized live pacman.conf uses the standard mirrorlist for all three repositories so Mine Update follows Arch rolling releases. The temporary CI-local package repository is removed before finalization.
+- Removed the upstream boot-menu help text claiming MineLinux could be installed. The current pre-installer image advertises only trying the live environment and checks for any remaining Install MineLinux wording.
+- Desktop CI run 52519938305 built package 0.7.0-6 but failed because the CI package-discovery glob was stale at pkgrel 3. Updated the glob and added a post-install check for /usr/bin/mine-update.
+- Archiso run 52520354432 is currently in progress. ISO completion and BIOS/UEFI validation are not yet verified.
