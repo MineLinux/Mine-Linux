@@ -4,6 +4,7 @@
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
 #include <QQmlError>
+#include <QUrl>
 #include <QDebug>
 #include <cstdio>
 
@@ -24,7 +25,7 @@ int main(int argc, char *argv[])
     ShellBridge bridge;
     engine.rootContext()->setContextProperty(QStringLiteral("shellBridge"), &bridge);
     if (traceStartup) std::fprintf(stderr, "MineLinux startup: loading QML module.\\n");
-    engine.loadFromModule(QStringLiteral("MineLinux.Shell"), QStringLiteral("Main"));
+    engine.load(QUrl(QStringLiteral("qrc:/qt/qml/MineLinux/Shell/Main.qml")));
     if (traceStartup) std::fprintf(stderr, "MineLinux startup: root object count=%lld.\\n", static_cast<long long>(engine.rootObjects().size()));
 
     if (engine.rootObjects().isEmpty()) {
