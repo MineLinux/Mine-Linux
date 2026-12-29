@@ -62,6 +62,7 @@ jobs:
                 archiso cmake ninja qt6-base qt6-declarative qt6-wayland \
                 gtk3 labwc sddm xorg-server-xvfb pacman-contrib \
                 xorriso curl git qemu-desktop edk2-ovmf tesseract tesseract-data-eng tesseract-data-osd socat
+              test "$(pacman -Q archiso | awk '{print $2}')" = "92-1"
               cmake -S desktop -B build/desktop -G Ninja -DCMAKE_BUILD_TYPE=Release
               cmake --build build/desktop --parallel 2
               bash desktop/tests/check-source.sh
