@@ -3,8 +3,7 @@ import QtQuick.Controls 2.15
 
 Rectangle {
     id: root
-    width: 1280
-    height: 720
+    anchors.fill: parent
     color: "#101820"
 
     property string loginMessage: "Choose your world. Sign in to continue."
