@@ -1,6 +1,12 @@
 name: MineLinux Modular ISO Pipeline
 
 on:
+  pull_request:
+    branches: [archiso-integration]
+    paths:
+      - "desktop/**"
+      - "iso/**"
+      - ".github/workflows/archiso.yml"
   push:
     branches: [archiso-integration]
     paths:
@@ -133,7 +139,7 @@ jobs:
     name: 03 · BIOS boot and Mine Welcome
     needs: build-iso
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - name: Download ISO checkpoint
         uses: actions/download-artifact@v4
@@ -172,7 +178,7 @@ jobs:
     name: 04 · UEFI boot and Mine Welcome
     needs: build-iso
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - name: Download ISO checkpoint
         uses: actions/download-artifact@v4
