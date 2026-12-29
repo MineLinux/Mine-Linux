@@ -302,3 +302,18 @@ All requirements in `PROJECT_BLUEPRINT.md` remain approved. Documentation and pa
 - Runs #65 and #66 exposed two separate CI issues: an over-broad installer guard falsely rejected upstream boot config text after a valid ISO/checksum build (#65), and a malformed shell edit broke iso/build-iso.sh syntax before ISO generation (#66).
 - Replaced the guard with exact installer package checks and explicit boot-menu action checks. Local shell syntax and positive/negative guard tests passed.
 - Run #68 (commit e1a3a38) is the current end-to-end retry. ISO/QEMU status remains pending until GitHub Actions completes.
+
+
+## 2026-12-29 — Current Archiso follow-up
+
+**Latest verified failure:** workflow #68 (52513200691) produced the ISO and passed checksum validation, but its BIOS QEMU smoke test remained on the SDDM greeter after the automated keyboard sequence. The captured screen confirms the live-session action was not activated. This is the current boot-validation blocker.
+
+**Implemented, awaiting CI verification:**
+- SDDM greeter focuses the safe Try MineLinux (Live) action.
+- QEMU smoke test uses a distinct held Enter event rather than tab-order assumptions.
+- Added the preinstalled mine-update command with polkit authorization, package-manager lock protection, pacman signature verification, normal transaction confirmation and persistent logs.
+- Enabled core, extra and multilib against the pinned Arch Linux Archive snapshot in the generated live system.
+- Removed the temporary CI-local repository from the booted image; it is only used to install the MineLinux shell during image construction.
+- Added repository/command checks and CI syntax/help validation.
+
+**Not yet verified:** a successful follow-up workflow, BIOS and UEFI live login, Mine Welcome visibility, networking/audio/graphics, and installed-system update authorization. The ISO artifact remains withheld until the complete workflow passes.
