@@ -18,16 +18,18 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     steps:
-      - name: Download desktop branch archive
+      - name: Download exact commit archive
         env:
           GH_TOKEN: ${{ github.token }}
+          SOURCE_SHA: ${{ github.sha }}
         shell: bash
         run: |
           curl --retry 3 --retry-delay 2 -fsSL \
             -H "Authorization: Bearer $GH_TOKEN" \
             -H "Accept: application/vnd.github+json" \
-            "https://api.github.com/repos/$GITHUB_REPOSITORY/tarball/desktop-qt6-qml" \
+            "https://api.github.com/repos/$GITHUB_REPOSITORY/tarball/$SOURCE_SHA" \
             -o "$RUNNER_TEMP/minelinux-desktop.tar.gz"
           mkdir -p "$GITHUB_WORKSPACE"
           tar -xzf "$RUNNER_TEMP/minelinux-desktop.tar.gz" \
