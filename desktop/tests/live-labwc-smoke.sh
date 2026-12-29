@@ -16,6 +16,8 @@ export WLR_LIBINPUT_NO_DEVICES=1
 export WLR_RENDERER=pixman
 export QT_QPA_PLATFORM=wayland
 export QT_QUICK_BACKEND=software
+export MINELINUX_DEBUG_STARTUP=1
+export QT_DEBUG_PLUGINS=1
 
 # Some restricted CI container runtimes reject execve() of the labwc ELF
 # itself with EPERM. Invoke its declared ELF interpreter instead; this keeps
