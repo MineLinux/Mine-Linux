@@ -321,3 +321,5 @@ Append chronological entries. Record exact commands, environment, exit status, r
 - Added build-only pacman settings to both the container and Archiso profile: DisableDownloadTimeout and ParallelDownloads = 2. The settings are removed from the finalized live system so users retain normal runtime transfer behavior.
 - Added a local transformation test proving the finalized pacman.conf has core, extra and multilib using /etc/pacman.d/mirrorlist, and contains neither the CI local repository nor the build snapshot pin.
 - Workflow #52520769869 is running with these changes. BIOS/UEFI and Mine Welcome remain unverified until it completes.
+
+- Desktop CI run 52520533453 passed after updating its package glob to 0.7.0-6. It compiled the Qt shell, ran source/session/greeter smoke checks, built the Arch package, installed it in the CI container and verified the packaged /usr/bin/mine-update help command.
