@@ -5,9 +5,10 @@ import Qt.labs.settings
 
 Rectangle {
     id: root
-    color: "#f016222d"
+    required property QtObject theme
+    color: "theme.surface"
     radius: 14
-    border.color: "#7893a7"
+    border.color: "theme.borderStrong"
     border.width: 1
 
     signal closeRequested()
@@ -32,14 +33,14 @@ Rectangle {
                 font.bold: true
             }
             Item { Layout.fillWidth: true }
-            Label { text: "SAVED LOCALLY"; color: "#8fb7a2"; font.pixelSize: 10; font.letterSpacing: 1.2 }
+            Label { text: "SAVED LOCALLY"; color: "theme.success"; font.pixelSize: 10; font.letterSpacing: 1.2 }
             ToolButton { text: "×"; onClicked: root.closeRequested() }
         }
 
         Label {
             Layout.fillWidth: true
             text: "Your notes stay on this device. Cloud sync is not enabled."
-            color: "#b9cbd7"
+            color: "theme.textSecondary"
             wrapMode: Text.WordWrap
         }
 
@@ -51,12 +52,12 @@ Rectangle {
             placeholderText: "Write something…"
             wrapMode: TextEdit.Wrap
             selectByMouse: true
-            color: "#f2f6f8"
+            color: "theme.textPrimary"
             font.pixelSize: 15
             background: Rectangle {
-                color: "#a50b141c"
+                color: "theme.canvas"
                 radius: 8
-                border.color: "#52697b"
+                border.color: "theme.borderStrong"
             }
             onTextChanged: noteStorage.content = text
         }
@@ -65,7 +66,7 @@ Rectangle {
             Layout.fillWidth: true
             Label {
                 text: editor.text.length + " characters"
-                color: "#8fa4b2"
+                color: "theme.textMuted"
                 font.pixelSize: 11
             }
             Item { Layout.fillWidth: true }
