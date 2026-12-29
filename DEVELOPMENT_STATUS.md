@@ -48,3 +48,12 @@ No new implementation blocker has been tested in this documentation-only task. P
 4. Build a real Calamares package artifact and integrate Arch deployment.
 5. Test install to disposable UEFI VM.
 6. Complete system, app, security and release qualification.
+
+
+## 2026-12-29 — Functional terminal and rolling updater integration
+- Implemented the `mine-update` command in the ISO profile overlay with `check`, `upgrade`, `status`, `help`, and interactive `menu` actions.
+- The upgrade path uses `sudo pacman -Syu` as a full rolling-release transaction; it does not perform unsupported partial upgrades.
+- Added `pacman-contrib` for the `checkupdates` utility and added a Mine Update desktop launcher.
+- Updated the Qt/QML shell branch to launch `foot` directly for Mine Terminal and Mine Update; added the Ctrl+Alt+T shortcut and visible launcher actions.
+- Added explicit executable permissions for the updater during ISO profile assembly.
+- Status: source changes committed; desktop CI and ISO build are pending. No new ISO or runtime validation is claimed yet.
