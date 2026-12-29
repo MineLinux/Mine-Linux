@@ -51,3 +51,12 @@ Append chronological entries. Record exact commands, environment, exit status, r
 - Added Mine Update menu and `mine-update` CLI. `mine-update upgrade` runs the complete `sudo pacman -Syu` transaction; `mine-update check` uses `checkupdates` from `pacman-contrib`.
 - Added Mine Update launcher to the live image overlay and ensured executable mode is applied during profile assembly.
 - Desktop CI run #25 and ISO build run #27 were queued at the time of this entry. Their outcomes and ISO artifact upload remain unverified.
+
+
+## 2026-12-29 — Package management verification added
+- Repository: MineLinux/Mine-Linux; branch: iso-archiso.
+- Enabled [core], [extra], and [multilib] in the Archiso build pacman.conf and the live system pacman.conf. The build-only local repository remains isolated to the build profile.
+- Added sudo to the live package set; retained pacman-contrib for checkupdates and the existing mine-update script.
+- Added iso/scripts/verify-iso-packages.sh. It validates the ISO checksum, extracts the actual live root filesystem, checks repository configuration and package records, synchronizes repository databases, searches for Firefox, and validates that Mine Update routes upgrades to pacman -Syu using a harmless sudo shim.
+- Added the verification step to .github/workflows/iso-build.yml before artifact upload; ISO artifacts retain one-day expiry.
+- Static review: shell scripts inspected; full ISO build and package verification remain pending the GitHub Actions run. The verifier's sync/search test mutates only its temporary extracted root filesystem; its updater test does not perform an upgrade.
