@@ -12,10 +12,6 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: minelinux-archiso-${{ github.ref }}
-  cancel-in-progress: false
-
 jobs:
   source-check:
     name: 01 · Source and shell validation
