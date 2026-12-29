@@ -164,12 +164,14 @@ Rectangle {
             id: loginButton
             width: parent.width
             height: 54
-            enabled: !root.authenticating && usernameField.text.length > 0 && sessionSelector.currentIndex >= 0
+            enabled: !root.authenticating && usernameField.text.trim().length > 0 && sessionSelector.currentIndex >= 0
             text: root.authenticating ? "Entering world..." : "Enter world"
             onClicked: {
+                if (!usernameField.text.trim().length || root.authenticating || sessionSelector.currentIndex < 0)
+                    return
                 root.authenticating = true
                 root.loginMessage = "Authenticating..."
-                sddm.login(usernameField.text, passwordField.text, sessionModel.lastIndex)
+                sddm.login(usernameField.text.trim(), passwordField.text, sessionSelector.currentIndex)
             }
             background: Rectangle {
                 color: loginButton.enabled ? (loginButton.down ? "#527b4d" : "#6f9e62") : "#536052"
