@@ -26,7 +26,8 @@ are required before making that stronger claim.
   a dedicated, unprivileged `mine-live` account. That account is not root,
   is not in wheel and has no sudo rights. Only that exact account receives
   passwordless authentication through the live-image SDDM PAM rule. Other
-  accounts continue through the normal Arch PAM stack. This is a user-selected
+  root authentication is explicitly denied by the SDDM stack; other accounts
+  continue through the normal Arch PAM stack. This is a user-selected
   live-session action, not automatic login.
 - The session starts labwc and the Qt 6/QML shell; the shell autostart retains
   its recovery-terminal behavior.
