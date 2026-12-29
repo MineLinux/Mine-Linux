@@ -336,3 +336,5 @@ All requirements in `PROJECT_BLUEPRINT.md` remain approved. Documentation and pa
 - Build-only pacman configuration now disables the low-speed cutoff and limits parallel transfers to two for both the build container and Archiso package installation. These settings are stripped from the final live pacman.conf.
 - A local transformation test passed: the final live config uses the standard mirrorlist for core, extra and multilib, and has no build snapshot pin or CI-local repository.
 - Workflow #52520769869 is in progress. The ISO remains unqualified pending checksum, BIOS/UEFI, greeter and Mine Welcome validation.
+
+- Desktop CI run 52520533453 passed: Qt build, source/session/greeter smoke checks, Arch package build/install and packaged mine-update presence/help validation.
