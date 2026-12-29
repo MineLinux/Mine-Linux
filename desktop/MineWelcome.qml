@@ -7,7 +7,7 @@ Rectangle {
     id: root
     required property QtObject theme
     anchors.fill: parent
-    color: "theme.canvas"
+    color: theme.canvas
     z: 1000
 
     Settings {
@@ -42,8 +42,8 @@ Rectangle {
         width: Math.min(parent.width - 36, 680)
         height: Math.min(parent.height - 36, 560)
         radius: 14
-        color: "theme.surfaceRaised"
-        border.color: "theme.borderStrong"
+        color: theme.surfaceRaised
+        border.color: theme.borderStrong
         border.width: 1
 
         ColumnLayout {
@@ -53,12 +53,12 @@ Rectangle {
 
             RowLayout {
                 Layout.fillWidth: true
-                Label { text: "MINE LINUX  /  FIRST RUN"; color: "theme.textMuted"; font.pixelSize: 11; font.letterSpacing: 1.5 }
+                Label { text: "MINE LINUX  /  FIRST RUN"; color: theme.textMuted; font.pixelSize: 11; font.letterSpacing: 1.5 }
                 Item { Layout.fillWidth: true }
-                Label { text: (root.step + 1) + " / " + root.steps.length; color: "theme.textPrimary" }
+                Label { text: (root.step + 1) + " / " + root.steps.length; color: theme.textPrimary }
             }
 
-            Rectangle { Layout.fillWidth: true; height: 1; color: "theme.border" }
+            Rectangle { Layout.fillWidth: true; height: 1; color: theme.border }
 
             Label {
                 Layout.fillWidth: true
@@ -71,7 +71,7 @@ Rectangle {
             Label {
                 Layout.fillWidth: true
                 text: root.steps[root.step].detail
-                color: "theme.textSecondary"
+                color: theme.textSecondary
                 font.pixelSize: 14
                 wrapMode: Text.WordWrap
             }
@@ -113,7 +113,7 @@ Rectangle {
                 Label {
                     Layout.fillWidth: true
                     text: "These are saved as MineLinux desktop preferences. They do not change the system clock, locale or keyboard at this stage."
-                    color: "theme.warning"
+                    color: theme.warning
                     wrapMode: Text.WordWrap
                 }
                 Item { Layout.fillHeight: true }
@@ -129,7 +129,7 @@ Rectangle {
                     text: root.step === 0
                           ? "A familiar world, with the freedom of Linux. This guided setup is short, can be revisited, and works offline."
                           : "Mine Welcome is complete. Optional Mine Account and cloud services are not required. Your local desktop remains usable offline."
-                    color: "theme.textPrimary"
+                    color: theme.textPrimary
                     font.pixelSize: 16
                     wrapMode: Text.WordWrap
                 }

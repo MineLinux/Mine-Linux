@@ -133,9 +133,9 @@ ApplicationWindow {
     Rectangle {
         anchors.fill: parent
         gradient: Gradient {
-            GradientStop { position: 0.0; color: "mineTheme.surfaceRaised" }
-            GradientStop { position: 0.55; color: "mineTheme.surface" }
-            GradientStop { position: 1.0; color: "mineTheme.canvas" }
+            GradientStop { position: 0.0; color: mineTheme.surfaceRaised }
+            GradientStop { position: 0.55; color: mineTheme.surface }
+            GradientStop { position: 1.0; color: mineTheme.canvas }
         }
     }
 
@@ -148,7 +148,7 @@ ApplicationWindow {
         opacity: 0.72
     }
 
-    Rectangle { anchors.fill: parent; color: "mineTheme.canvas"; opacity: 0.25 }
+    Rectangle { anchors.fill: parent; color: mineTheme.canvas; opacity: 0.25 }
 
     Column {
         anchors.left: parent.left
@@ -218,7 +218,7 @@ ApplicationWindow {
 
                 background: Rectangle {
                     radius: 4
-                    color: parent.down ? "mineTheme.surfaceOverlay" : parent.hovered ? "mineTheme.border" : "transparent"
+                    color: parent.down ? mineTheme.surfaceOverlay : parent.hovered ? mineTheme.border : "transparent"
                     border.width: root.isAppActive(modelData.id) ? 3 : (parent.activeFocus ? 2 : 0)
                     border.color: root.isAppActive(modelData.id) ? mineTheme.accent : mineTheme.focus
                 }
@@ -246,7 +246,7 @@ ApplicationWindow {
         Text {
             id: clockLabel
             anchors.centerIn: parent
-            color: "mineTheme.textPrimary"
+            color: mineTheme.textPrimary
             font.pixelSize: 14
             text: Qt.formatTime(new Date(), "hh:mm")
         }
@@ -266,8 +266,8 @@ ApplicationWindow {
         width: serviceIndicators.implicitWidth + 24
         height: 34
         radius: 7
-        color: "mineTheme.surface"
-        border.color: "mineTheme.border"
+        color: mineTheme.surface
+        border.color: mineTheme.border
 
         Row {
             id: serviceIndicators
@@ -283,7 +283,7 @@ ApplicationWindow {
                 delegate: Label {
                     required property var modelData
                     text: modelData.label + (root.serviceAvailable(modelData.key) ? " ✓" : " —")
-                    color: root.serviceAvailable(modelData.key) ? "mineTheme.success" : "mineTheme.warning"
+                    color: root.serviceAvailable(modelData.key) ? mineTheme.success : mineTheme.warning
                     font.pixelSize: 10
                     font.bold: true
                     ToolTip.visible: indicatorMouse.containsMouse
@@ -359,7 +359,7 @@ ApplicationWindow {
         anchors.bottom: hotbarTexture.top
         anchors.bottomMargin: 16
         radius: 8
-        color: "mineTheme.danger"
+        color: mineTheme.danger
         border.color: mineTheme.danger
         width: Math.min(parent.width - 40, messageLabel.implicitWidth + 32)
         height: 44
@@ -434,7 +434,7 @@ ApplicationWindow {
                 Layout.fillWidth: true
                 Label {
                     text: "Mine Applications"
-                    color: "mineTheme.textPrimary"
+                    color: mineTheme.textPrimary
                     font.pixelSize: 21
                     font.weight: Font.DemiBold
                 }
