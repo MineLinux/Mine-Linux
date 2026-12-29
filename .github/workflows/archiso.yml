@@ -14,7 +14,7 @@ permissions:
 
 concurrency:
   group: minelinux-archiso-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   source-check:
