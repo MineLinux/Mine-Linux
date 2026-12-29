@@ -292,3 +292,13 @@ Append chronological entries. Record exact commands, environment, exit status, r
 - Replaced the complete script tail with a clean guard: exact whole-line package checks for archinstall and calamares, plus boot-menu directive checks for an explicit Install MineLinux action or Calamares. The upstream generic “install medium” wording is not treated as an installer selection.
 - Local bash -n and positive/negative guard tests passed: a normal MineLinux Live Environment label is accepted; an explicit Install MineLinux menu label is rejected.
 - Commit e1a3a3890218102009cee073e75c0d05d6feb5f17f1230691c51cd109dd0409c triggered run #68 / 52513200691. It was in progress when this entry was written. No BIOS/UEFI QEMU or ISO release validation is claimed yet.
+
+
+## 2026-12-29 — Archiso workflow #68 diagnosis and follow-up fixes
+
+- Workflow run #68 (52513200691) built the ISO and passed SHA-256 verification, but BIOS QEMU validation failed after the greeter because the live-session action was not activated. The saved QEMU desktop capture was still the SDDM greeter; this was an input/focus failure, not evidence that Mine Welcome itself crashed.
+- The SDDM theme now focuses the explicit, unprivileged Try MineLinux (Live) action on completion. The QEMU smoke test sends a separate held Enter event instead of relying on a brittle three-Tab sequence.
+- Added iso/scripts/mine-update and install it as executable /usr/bin/mine-update in the live root filesystem. The command separates update checking from applying, requests polkit authorization, respects pacman's lock, serializes Mine Update operations, preserves package signature verification and pacman's interactive transaction confirmation, and logs to /var/log/mine-update.log.
+- The generated live pacman configuration explicitly enables core, extra and multilib, all against the pinned archive snapshot. The CI-only minelinux-local repository is removed from the live system after installing the MineLinux shell package.
+- Added build-time checks for the live repositories and preinstalled command; CI now runs bash -n and the Mine Update help smoke check.
+- These changes are committed on archiso-integration; the next Actions run must still pass BIOS and UEFI QEMU before an ISO artifact can be accepted. No ISO is declared complete yet.
