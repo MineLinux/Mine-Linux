@@ -382,3 +382,12 @@ Append chronological entries. Record exact commands, environment, exit status, r
 - Strengthened live-user preparation: systemd-sysusers now explicitly creates the live user's home directory, and the SDDM service pre-start ensures the account and private home exist before authentication.
 - Commits: smoke-test click and strict OCR `476b067`; sysusers home `1bedb91`; SDDM preflight `0cee3af`.
 - Latest run #52549233158 passed source validation; ISO build is queued. The BIOS live login and Mine Welcome test are not yet verified on this new ISO.
+
+
+## 2026-12-29 — QEMU PipeWire host warning correction
+
+- Latest QEMU smoke-test source did not include an audio-disable option, allowing QEMU to probe the GitHub runner's host PipeWire backend and emit missing `client.conf` warnings.
+- Added `-audio none` to the shared BIOS/UEFI QEMU argument array. This prevents QEMU from initializing a host audio backend in visual-only boot tests; it does not disable PipeWire in the MineLinux guest.
+- Added source-validation guard requiring `-audio none` in `iso/qemu-smoke.sh`.
+- Commits: `2799a80` (QEMU audio disabled), `b72c591` (CI guard).
+- Static source inspection confirms the option is present for both BIOS and UEFI runs. No claim is made that the warning is absent from a completed run until the triggered CI job's logs are inspected.
