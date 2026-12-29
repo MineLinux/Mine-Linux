@@ -5,6 +5,7 @@ Author=MineLinux Project
 Copyright=Copyright (C) MineLinux contributors
 License=GPL-3.0-or-later
 Type=sddm-theme
+QtVersion=6
 Version=0.1.0
 Website=https://github.com/MineLinux/Mine-Linux
 MainScript=Main.qml
