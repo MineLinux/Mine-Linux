@@ -16,6 +16,11 @@ ApplicationWindow {
     property bool notesOpen: false
     property string statusMessage: ""
 
+    function serviceAvailable(key) {
+        const value = String(shellBridge.serviceStatus[key] || "")
+        return value.length > 0 && !value.startsWith("Unavailable") && !value.startsWith("Checking")
+    }
+
     Settings {
         id: preferences
         category: "FirstRun"
@@ -185,6 +190,42 @@ ApplicationWindow {
     }
 
     Rectangle {
+        anchors.right: parent.right
+        anchors.top: parent.top
+        anchors.topMargin: 76
+        anchors.rightMargin: 24
+        width: serviceIndicators.implicitWidth + 24
+        height: 34
+        radius: 7
+        color: "#990c141b"
+        border.color: "#446c8294"
+
+        Row {
+            id: serviceIndicators
+            anchors.centerIn: parent
+            spacing: 12
+            Repeater {
+                model: [
+                    { key: "network", label: "NET" },
+                    { key: "audio", label: "AUDIO" },
+                    { key: "bluetooth", label: "BT" },
+                    { key: "display", label: "DISPLAY" }
+                ]
+                delegate: Label {
+                    required property var modelData
+                    text: modelData.label + (root.serviceAvailable(modelData.key) ? " ✓" : " —")
+                    color: root.serviceAvailable(modelData.key) ? "#a9d7a7" : "#e5c98e"
+                    font.pixelSize: 10
+                    font.bold: true
+                    ToolTip.visible: indicatorMouse.containsMouse
+                    ToolTip.text: String(shellBridge.serviceStatus[modelData.key] || "Checking service")
+                    MouseArea { id: indicatorMouse; anchors.fill: parent; hoverEnabled: true }
+                }
+            }
+        }
+    }
+
+    Rectangle {
         visible: root.statusMessage.length > 0
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: hotbarTexture.top
@@ -305,6 +346,7 @@ ApplicationWindow {
         anchors.centerIn: parent
         width: Math.min(parent.width - 36, 920)
         height: Math.min(parent.height - 70, 620)
+        bridge: shellBridge
         wallpaperMode: desktopPreferences.wallpaperMode
         showDate: desktopPreferences.showDate
         onWallpaperModeSelected: mode => desktopPreferences.wallpaperMode = mode
