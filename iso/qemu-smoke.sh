@@ -85,9 +85,10 @@ if [[ "$greeter_found" -ne 1 ]]; then
     exit 1
 fi
 
-# The theme initially focuses the username field. Three Tab presses reach the
-# explicit live-session action (session, password, live button), then Enter.
-printf 'sendkey tab\nsendkey tab\nsendkey tab\nsendkey ret\n' | \
+# The custom greeter deliberately focuses its safe live-session action.
+# Send Enter as a separate, held key event so the Qt greeter processes it.
+sleep 2
+printf 'sendkey ret 250\n' | \
     timeout 5s socat -u - "UNIX-CONNECT:$MONITOR" >/dev/null
 
 desktop_found=0
