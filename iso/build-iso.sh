@@ -181,37 +181,12 @@ fi
 
 mapfile -t isos < <(find "$OUT_DIR" -maxdepth 1 -type f -name '*.iso' -print)
 [[ "${#isos[@]}" -eq 1 ]] || { echo "Expected exactly one ISO, found ${#isos[@]}" >&2; exit 1; }
-ISO="\${isos[0]}"
+ISO="${isos[0]}"
 test -x "$AIROOTFS/usr/bin/mine-update" || {
     echo "Preinstalled mine-update command is missing from the live rootfs." >&2
     exit 1
 }
-grep -q '^\[multilib\]sha256sum -c "$ISO.sha256"
-
-command -v xorriso >/dev/null
-xorriso -indev "$ISO" -report_el_torito plain > "$OUT_DIR/ELTORITO-REPORT.txt" 2>&1
-grep -q 'El Torito' "$OUT_DIR/ELTORITO-REPORT.txt"
-grep -q 'MineLinux' "$PROFILE/syslinux/archiso_sys-linux.cfg" 2>/dev/null || \
-    grep -Rqs 'MineLinux' "$PROFILE/syslinux" "$PROFILE/efiboot"
-
-# Installer must not be shipped or advertised in this pre-installer image.
-# Match package names as exact tokens. The upstream Archiso "install medium"
-# wording is not an installer menu option; only a dedicated MineLinux install
-# action or installer frontend/package must be rejected.
-if grep -Eq '^[[:space:]]*(archinstall|calamares)[[:space:]]*$' "$PROFILE/packages.x86_64"; then
-    echo "Installer package unexpectedly present in packages.x86_64:" >&2
-    grep -En '^[[:space:]]*(archinstall|calamares)[[:space:]]*$' "$PROFILE/packages.x86_64" >&2
-    exit 1
-fi
-if grep -RniE '^[[:space:]]*(menu[[:space:]]+label|label|title)[[:space:]].*([Ii]nstall[[:space:]]+MineLinux|[Cc]alamares)' \
-    "$PROFILE/syslinux" "$PROFILE/efiboot"; then
-    echo "Installer boot-menu entry unexpectedly present." >&2
-    exit 1
-fi
-
-printf 'ISO: %s\n' "$ISO"
-printf 'SHA256: %s\n' "$(cut -d' ' -f1 "$ISO.sha256")"
- "$AIROOTFS/etc/pacman.conf" || {
+grep -q '^\[multilib\]$' "$AIROOTFS/etc/pacman.conf" || {
     echo "The live system pacman.conf does not enable [multilib]." >&2
     exit 1
 }
@@ -221,7 +196,7 @@ sha256sum -c "$ISO.sha256"
 command -v xorriso >/dev/null
 xorriso -indev "$ISO" -report_el_torito plain > "$OUT_DIR/ELTORITO-REPORT.txt" 2>&1
 grep -q 'El Torito' "$OUT_DIR/ELTORITO-REPORT.txt"
-grep -q 'MineLinux' "$PROFILE/syslinux/archiso_sys-linux.cfg" 2>/dev/null || \
+grep -q 'MineLinux' "$PROFILE/syslinux/archiso_sys-linux.cfg" 2>/dev/null || \\
     grep -Rqs 'MineLinux' "$PROFILE/syslinux" "$PROFILE/efiboot"
 
 # Installer must not be shipped or advertised in this pre-installer image.
@@ -233,11 +208,11 @@ if grep -Eq '^[[:space:]]*(archinstall|calamares)[[:space:]]*$' "$PROFILE/packag
     grep -En '^[[:space:]]*(archinstall|calamares)[[:space:]]*$' "$PROFILE/packages.x86_64" >&2
     exit 1
 fi
-if grep -RniE '^[[:space:]]*(menu[[:space:]]+label|label|title)[[:space:]].*([Ii]nstall[[:space:]]+MineLinux|[Cc]alamares)' \
+if grep -RniE '^[[:space:]]*(menu[[:space:]]+label|label|title)[[:space:]].*([Ii]nstall[[:space:]]+MineLinux|[Cc]alamares)' \\
     "$PROFILE/syslinux" "$PROFILE/efiboot"; then
     echo "Installer boot-menu entry unexpectedly present." >&2
     exit 1
 fi
 
-printf 'ISO: %s\n' "$ISO"
-printf 'SHA256: %s\n' "$(cut -d' ' -f1 "$ISO.sha256")"
+printf 'ISO: %s\\n' "$ISO"
+printf 'SHA256: %s\\n' "$(cut -d' ' -f1 "$ISO.sha256")"
