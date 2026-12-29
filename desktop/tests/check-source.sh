@@ -11,8 +11,9 @@ grep -q 'ToolTip.text: modelData.label' "$ROOT/Main.qml"
 grep -q 'MineWelcome' "$ROOT/Main.qml"
 grep -q 'MineSettings' "$ROOT/Main.qml"
 grep -q 'welcomeComplete' "$ROOT/Main.qml"
-grep -q 'Settings {' "$ROOT/MineWelcome.qml" && exit 1 || true
+grep -q 'import Qt.labs.settings' "$ROOT/Main.qml"
 grep -q 'category: "DesktopPreferences"' "$ROOT/MineSettings.qml"
+grep -q 'signal finished()' "$ROOT/MineWelcome.qml"
 grep -q 'QProcess::startDetached' "$ROOT/src/ShellBridge.cpp"
 
 # Inspect production source only; legacy desktop names are not allowed.
