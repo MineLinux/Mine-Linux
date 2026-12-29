@@ -23,21 +23,21 @@ All requirements in `PROJECT_BLUEPRINT.md` remain approved. Documentation and pa
 
 | Area | Status | Evidence / next gate |
 |---|---|---|
-| Arch base / Archiso | Pending | Reproducible profile build and live boot |
+| Arch base / Archiso | Pending | No Archiso profile or ISO workflow exists on this branch; create and validate in a dedicated build branch |
 | systemd integration | Pending | Unit review, dependency ordering and boot tests |
-| Wayland / labwc | In progress | Session/autostart source and recovery terminal fallback; live session test pending |
-| Qt 6/QML shell | In progress | Full-screen shell, launcher, first-run, settings, monitor and notes; CI #61 passed for 0.5.0 |
+| Wayland / labwc | In progress | Session/autostart source; headless labwc session and recovery smoke tests passed in CI #110; real display session pending |
+| Qt 6/QML shell | In progress | Full-screen shell, launcher, first-run, settings, monitor and notes; CI #110 passed all build/smoke/package stages for 0.7.0 |
 | SDDM | Pending | Branded login and session selection test |
 | Java hotbar | In progress | Nine action slots exist; authentic licensed texture and full interaction still pending |
 | Mine Welcome | In progress | Resumable local preferences; system locale/timezone/input/network/account integrations pending |
 | Mine Settings | In progress | Wallpaper/date preferences work locally; system service backends pending |
-| Mine Monitor | In progress | Live CPU, memory and uptime source; CI #61 passed |
-| Mine Notes | In progress | Local auto-save editor; CI #61 passed |
+| Mine Monitor | In progress | Live CPU, memory and uptime source; expanded GPU/storage/network/process metrics pending |
+| Mine Notes | In progress | Local auto-save editor; cloud sync is not enabled |
 | Mine Software | Pending | Arch package and Flatpak UI/backend |
 | First-party applications | Pending | Launcher discovers installed desktop entries; remaining Mine apps pending |
 | Mine Explorer / Ender Chest | Pending | File operations and consent-based provider integrations |
 | Mine Terminal / developer tools | Pending | Terminal launch exists; SSH/SFTP and full terminal UI pending |
-| Network / Audio / Display / Power / Bluetooth / Connect | Pending | Real service integration and hardware tests |
+| Network / Audio / Display / Power / Bluetooth / Connect | In progress | NetworkManager, PipeWire, BlueZ and wlr-randr service controls exist; mocked tests pass; physical hardware validation pending |
 | Security / Update / Recovery / Backup | Pending | Privileged actions, signed updates and restore tests |
 | Mine Users / optional Mine Account | Pending | Local account UI and optional online account flows |
 | Community / skins / achievements / marketplace | Pending | Opt-in services, privacy and moderation |
@@ -49,11 +49,18 @@ All requirements in `PROJECT_BLUEPRINT.md` remain approved. Documentation and pa
 
 - Baseline desktop CI run `52319228877` passed on 2026-12-28.
 - GitHub Actions run `52488560566` (run #61) passed for commit `1bbdee7`: 31-step Ninja compile, all five QML components compiled, static source checks, five-second offscreen Qt/QML smoke test and unprivileged Arch package build (0.5.0-1).
-- Recovery terminal startup, QTP0001 policy and package 0.5.1 were added after run #61; a fresh CI result is pending.
-- No live Wayland/labwc session, installer run or full ISO qualification is claimed.
+- GitHub Actions run #110 / `52499543207` passed for exact commit `dae5e680d9afe9af068c2e0aa408a4faf9adf44ae50106cd3d7c4d855407f642` (desktop package 0.7.0):
+  - CMake configured and all 36 Ninja compile/link steps passed.
+  - Mocked service bridge integration tests and service command safety checks passed.
+  - labwc 0.20.3 started in a headless Wayland session; MineLinux shell remained alive.
+  - labwc autostart recovery tests and static source checks passed.
+  - Five-second offscreen Qt shell smoke test passed.
+  - Unprivileged Arch makepkg produced `minelinux-shell 0.7.0-1` and its debug package.
+- No physical GPU/display/Bluetooth/network hardware test, Archiso build, UEFI ISO boot, SDDM test, Calamares installation, or full ISO qualification is claimed.
 
 ## Blockers and constraints
 
+- The active desktop branch currently contains no Archiso profile, no ISO build workflow, and no installer integration. The desktop package is built successfully but is not yet installed into a live ISO.
 - Authentic Minecraft Java hotbar/panorama assets are not bundled until redistribution rights are verified. Do not fabricate replacement textures.
 - Mine Welcome and Mine Settings must not present local preference storage as system configuration; missing service backends remain clearly marked.
 - The desktop shell is a client running under labwc. Do not add a second compositor or replace the approved architecture without a documented technical reason and approval.
@@ -61,12 +68,13 @@ All requirements in `PROJECT_BLUEPRINT.md` remain approved. Documentation and pa
 
 ## Next engineering gates
 
-1. Complete CI for package 0.5.1 and recovery startup.
-2. Run the desktop in a real Wayland/labwc session and validate first boot, launcher, application discovery, monitor, notes, preferences and fallback behavior.
-3. Integrate the desktop package into the Archiso profile and validate UEFI live boot.
-4. Continue real system service backends and first-party applications.
-5. Qualify installation, reboot, login, networking, audio, graphics, updates, backup and recovery before calling an ISO release-ready.
-
+1. Create a dedicated Archiso integration/build branch from the verified desktop commit, preserving `desktop-qt6-qml` and `main`.
+2. Inspect and pin the official Archiso profile/tooling; add the MineLinux derivative profile and CI ISO build with checksum and short-lived artifacts.
+3. Integrate the 0.7.0 desktop package into the live profile, configure SDDM/labwc session startup and ensure Mine Welcome is the first-run entry point without a blank desktop.
+4. Build the ISO in GitHub Actions and inspect its contents/checksum.
+5. Boot the ISO in disposable UEFI QEMU, then test SDDM and live desktop.
+6. Integrate a verified Calamares package/configuration and test only against disposable virtual disks.
+7. Qualify install/reboot/login/network/audio/graphics/update/backup/recovery before calling an ISO release-ready.
 
 ## Custom desktop system integration (0.6.0)
 
@@ -75,23 +83,17 @@ All requirements in `PROJECT_BLUEPRINT.md` remain approved. Documentation and pa
 - Display output discovery is read-only; no risky output power switching is exposed.
 - Desktop status indicators reflect whether each service tool query is available, not whether a network connection or peripheral is active.
 - Added required Arch package dependencies and CI source checks.
-- Verification status: fresh CI for 0.6.0 is pending; no live Wayland/labwc or real hardware validation has been performed.
 
- 
 ## Custom desktop service integration (0.7.0)
 
 - Source implementation on `desktop-qt6-qml`: structured NetworkManager, PipeWire, BlueZ and display state; saved-network activation; Bluetooth scan/pair/connect/disconnect; live audio volume and mute; per-output display mode/scale changes with automatic rollback unless confirmed.
 - Added mocked service bridge integration tests and a headless labwc Wayland session smoke test to CI.
-- Automated validation for 0.7.0 is pending. Physical GPU, display, Bluetooth and network hardware validation has not been performed.
+- Package version 0.7.0 is now tested by GitHub Actions run #110 as detailed above.
+- Physical GPU, display, Bluetooth and network hardware validation has not been performed.
 
+## 2026-12-29 — Desktop CI recovery
 
-## 2026-12-29 — Desktop CI recovery (0.7.0)
-- Run #107 / `52498329775`: CMake configure, all 36 compile/link steps, mocked service bridge integration and service command safety checks passed.
-- Run #107 failed when the Docker-contained CI runner attempted to execute the installed labwc ELF: `Operation not permitted` (exit 126). The file was mode 0755 on an overlay mount without a `noexec` option. This is currently classified as a CI execution restriction; it is not evidence of a shell/QML defect.
-- Commits `d427921` and `f5846df` adjust the headless labwc smoke launcher to invoke labwc through its ELF interpreter and remove a direct-execution diagnostic that would otherwise fail before the smoke test.
-- CI validation of this correction is pending. Do not mark 0.7.0 tested until the current-head workflow completes all stages.
-- The offscreen QML smoke test, source checks and unprivileged package build remain unverified for 0.7.0 because run #107 stopped before those stages.
-
-- Follow-up run #108 / `52498728094` failed at the old workflow's direct `labwc --version` diagnostic, before reaching the revised smoke script. It does not test the ELF-loader workaround. Current-head run #109 / `52498732751` is the first run using the revised workflow and remains pending final log inspection.
-
-- Run #109 / `52498732751`: the ELF-loader workaround worked and labwc started its headless output, but the test expected a preselected socket name while labwc created `wayland-0`. Commit `dae5e680` now discovers the socket dynamically. Current-head validation is pending; no 0.7.0 full CI pass is claimed.
+- Run #107 exposed a container execution restriction when directly executing labwc. The smoke test was changed to invoke the ELF interpreter without relaxing container security.
+- Run #109 exposed a Wayland socket-name assumption; commit `dae5e680` now discovers the socket dynamically.
+- Run #110 verified the correction and passed the entire desktop CI pipeline.
+- See `BUILD_LOG.md` for run IDs, commit SHA and exact stage outcomes.
