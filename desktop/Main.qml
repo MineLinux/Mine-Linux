@@ -20,8 +20,6 @@ ApplicationWindow {
         }
     }
 
-    // The panorama is an asset slot. A licensed, approved panorama image can
-    // be installed at this path without changing the shell implementation.
     Image {
         anchors.fill: parent
         source: "file:///usr/share/backgrounds/minelinux/panorama.jpg"
@@ -30,11 +28,7 @@ ApplicationWindow {
         opacity: 0.72
     }
 
-    Rectangle {
-        anchors.fill: parent
-        color: "#101820"
-        opacity: 0.25
-    }
+    Rectangle { anchors.fill: parent; color: "#101820"; opacity: 0.25 }
 
     Text {
         anchors.left: parent.left
@@ -56,9 +50,6 @@ ApplicationWindow {
         font.pixelSize: 14
     }
 
-    // Authentic Java hotbar texture is intentionally not imitated here.
-    // Install a properly licensed asset at this path; slots remain transparent
-    // so the real texture can show through.
     Image {
         id: hotbarTexture
         anchors.horizontalCenter: parent.horizontalCenter
@@ -80,15 +71,15 @@ ApplicationWindow {
 
         Repeater {
             model: [
-                { label: "Launcher", glyph: "◆", id: "" },
-                { label: "Terminal", glyph: ">_", id: "foot" },
-                { label: "Files", glyph: "▤", id: "org.kde.dolphin" },
-                { label: "Web", glyph: "◎", id: "firefox" },
-                { label: "Mine Settings", glyph: "⚙", id: "" },
-                { label: "Mine Software", glyph: "✚", id: "" },
-                { label: "Notes", glyph: "▧", id: "" },
-                { label: "Monitor", glyph: "▥", id: "" },
-                { label: "Workspace", glyph: "▦", id: "" }
+                { label: "Launcher", glyph: "◆", action: "launcher" },
+                { label: "Mine Terminal", glyph: ">_", action: "terminal" },
+                { label: "Files", glyph: "▤", action: "files" },
+                { label: "Web", glyph: "◎", action: "web" },
+                { label: "Mine Settings", glyph: "⚙", action: "settings" },
+                { label: "Mine Update", glyph: "↻", action: "update" },
+                { label: "Notes", glyph: "▧", action: "notes" },
+                { label: "Monitor", glyph: "▥", action: "monitor" },
+                { label: "Workspace", glyph: "▦", action: "workspace" }
             ]
 
             delegate: Item {
@@ -117,12 +108,13 @@ ApplicationWindow {
                     anchors.fill: parent
                     hoverEnabled: true
                     onClicked: {
-                        if (index === 0) {
-                            root.launcherOpen = !root.launcherOpen
-                        } else if (modelData.id.length > 0) {
-                            shellBridge.launchDesktopEntry(modelData.id)
-                        } else {
-                            root.launcherOpen = true
+                        switch (modelData.action) {
+                        case "launcher": root.launcherOpen = !root.launcherOpen; break
+                        case "terminal": shellBridge.launchTerminal(); break
+                        case "files": shellBridge.launchDesktopEntry("org.kde.dolphin"); break
+                        case "web": shellBridge.launchDesktopEntry("firefox"); break
+                        case "update": shellBridge.launchUpdater(); break
+                        default: root.launcherOpen = true; break
                         }
                     }
                 }
@@ -163,8 +155,8 @@ ApplicationWindow {
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: hotbarTexture.top
         anchors.bottomMargin: 12
-        width: Math.min(parent.width - 40, 520)
-        height: 340
+        width: Math.min(parent.width - 40, 560)
+        height: 370
         radius: 12
         color: "#ee17232d"
         border.color: "#668ba2b4"
@@ -184,10 +176,11 @@ ApplicationWindow {
             TextField {
                 id: search
                 Layout.fillWidth: true
-                placeholderText: "Search applications"
+                placeholderText: "Search applications or commands"
                 onAccepted: {
                     const query = text.trim().toLowerCase()
-                    if (query.includes("terminal")) shellBridge.launchDesktopEntry("foot")
+                    if (query.includes("terminal")) shellBridge.launchTerminal()
+                    else if (query.includes("update")) shellBridge.launchUpdater()
                     else if (query.includes("file")) shellBridge.launchDesktopEntry("org.kde.dolphin")
                     else if (query.includes("web") || query.includes("browser")) shellBridge.launchDesktopEntry("firefox")
                     root.launcherOpen = false
@@ -196,32 +189,39 @@ ApplicationWindow {
 
             GridLayout {
                 Layout.fillWidth: true
-                columns: 3
+                columns: 2
                 rowSpacing: 10
                 columnSpacing: 10
 
-                Repeater {
-                    model: [
-                        { name: "Terminal", id: "foot", glyph: ">_" },
-                        { name: "Files", id: "org.kde.dolphin", glyph: "▤" },
-                        { name: "Web", id: "firefox", glyph: "◎" }
-                    ]
-                    delegate: Button {
-                        required property var modelData
-                        Layout.fillWidth: true
-                        Layout.preferredHeight: 78
-                        text: modelData.glyph + "\n" + modelData.name
-                        onClicked: {
-                            shellBridge.launchDesktopEntry(modelData.id)
-                            root.launcherOpen = false
-                        }
-                    }
+                Button {
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: 78
+                    text: ">_\nMine Terminal"
+                    onClicked: { shellBridge.launchTerminal(); root.launcherOpen = false }
+                }
+                Button {
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: 78
+                    text: "↻\nMine Update"
+                    onClicked: { shellBridge.launchUpdater(); root.launcherOpen = false }
+                }
+                Button {
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: 78
+                    text: "▤\nFiles"
+                    onClicked: { shellBridge.launchDesktopEntry("org.kde.dolphin"); root.launcherOpen = false }
+                }
+                Button {
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: 78
+                    text: "◎\nWeb"
+                    onClicked: { shellBridge.launchDesktopEntry("firefox"); root.launcherOpen = false }
                 }
             }
 
             Item { Layout.fillHeight: true }
             Label {
-                text: "Window management is provided by labwc."
+                text: "Meta opens this launcher · Ctrl+Alt+T opens Mine Terminal"
                 color: "#b9c8d2"
                 font.pixelSize: 12
             }
@@ -231,6 +231,11 @@ ApplicationWindow {
     Shortcut {
         sequence: "Meta"
         onActivated: root.launcherOpen = !root.launcherOpen
+    }
+
+    Shortcut {
+        sequence: "Ctrl+Alt+T"
+        onActivated: shellBridge.launchTerminal()
     }
 
     Shortcut {
