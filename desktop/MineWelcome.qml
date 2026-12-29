@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import Qt.labs.settings
 
 Rectangle {
     id: root
@@ -8,11 +9,25 @@ Rectangle {
     color: "#e6101821"
     z: 1000
 
-    property int step: 0
-    property string selectedLanguage: "English (United States)"
-    property string selectedKeyboard: "Default"
-    property string selectedTimezone: "System default"
+    Settings {
+        id: welcomeProgress
+        category: "MineWelcomeProgress"
+        property int savedStep: 0
+        property string savedLanguage: "English (United States)"
+        property string savedKeyboard: "Default"
+        property string savedTimezone: "System default"
+    }
+
+    property int step: welcomeProgress.savedStep
+    property string selectedLanguage: welcomeProgress.savedLanguage
+    property string selectedKeyboard: welcomeProgress.savedKeyboard
+    property string selectedTimezone: welcomeProgress.savedTimezone
     signal finished()
+
+    onStepChanged: welcomeProgress.savedStep = step
+    onSelectedLanguageChanged: welcomeProgress.savedLanguage = selectedLanguage
+    onSelectedKeyboardChanged: welcomeProgress.savedKeyboard = selectedKeyboard
+    onSelectedTimezoneChanged: welcomeProgress.savedTimezone = selectedTimezone
 
     readonly property var steps: [
         { title: "Welcome to MineLinux", detail: "Let's prepare your desktop. You can change these choices later in Mine Settings." },
@@ -65,11 +80,10 @@ Rectangle {
                 Layout.fillHeight: true
                 spacing: 14
                 visible: root.step === 1
-
                 Label { text: "Display language"; color: "white" }
                 ComboBox {
                     Layout.fillWidth: true
-                    model: ["English (United States)", "English (United Kingdom)", "हिन्दी", "മലയാളം", "தமிழ்", "বাংলা", "Pirate Speak (community pack)"]
+                    model: ["English (United States)", "English (United Kingdom)", "हिन्दी", "മലയാളം", "தமிழ്", "বাংলা", "Pirate Speak (community pack)"]
                     currentIndex: Math.max(0, model.indexOf(root.selectedLanguage))
                     onActivated: root.selectedLanguage = currentText
                 }
@@ -133,10 +147,12 @@ Rectangle {
                     highlighted: true
                     text: root.step === root.steps.length - 1 ? "Finish setup" : "Continue"
                     onClicked: {
-                        if (root.step === root.steps.length - 1)
+                        if (root.step === root.steps.length - 1) {
+                            welcomeProgress.savedStep = 0
                             root.finished()
-                        else
+                        } else {
                             root.step++
+                        }
                     }
                 }
             }
