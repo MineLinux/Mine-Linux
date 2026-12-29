@@ -2,7 +2,7 @@
 set -Eeuo pipefail
 ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 
-for source in CMakeLists.txt src/main.cpp src/ShellBridge.cpp src/ShellBridge.h Main.qml MineWelcome.qml MineSettings.qml MineMonitor.qml MineNotes.qml; do
+for source in CMakeLists.txt src/main.cpp src/ShellBridge.cpp src/ShellBridge.h Main.qml MineWelcome.qml MineSettings.qml MineMonitor.qml MineNotes.qml session/autostart session/minelinux.desktop; do
     test -s "$ROOT/$source"
 done
 
@@ -28,6 +28,8 @@ grep -q 'QFile memoryFile' "$ROOT/src/ShellBridge.cpp"
 grep -q 'QFile uptimeFile' "$ROOT/src/ShellBridge.cpp"
 grep -q 'systemStatsChanged' "$ROOT/src/ShellBridge.cpp"
 grep -q 'QProcess::startDetached' "$ROOT/src/ShellBridge.cpp"
+grep -q 'MineLinux-Recovery' "$ROOT/session/autostart"
+grep -q 'qt_policy(SET QTP0001 NEW)' "$ROOT/CMakeLists.txt"
 
 if grep -R -n -E 'PlasmaShell|plasmashell' \
     "$ROOT/src" "$ROOT/Main.qml" "$ROOT/MineWelcome.qml" \
