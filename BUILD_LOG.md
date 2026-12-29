@@ -344,3 +344,11 @@ Append chronological entries. Record exact commands, environment, exit status, r
 - Root cause: three `if ...; then` blocks in the post-build validation tail were incorrectly closed with `}` instead of `fi` (the pacman.conf comparison, build-only URL guard, and package database check). This was a real shell syntax defect, not an Archiso or repository failure.
 - Corrected all three terminators on `archiso-integration` in commit `0597e50cc85301cb9659a8e4ef180171d202ebec0481e4ae34f377919dc6d689`.
 - Latest retry: workflow #52533784560, queued at time of recording. The workflow includes a Bash syntax check for the ISO builder; its outcome remains pending.
+
+
+## 2026-12-29 — Upstream installer wording corrected
+
+- Workflow #52533784560 successfully built a 1.5 GiB ISO and verified its SHA-256, then failed the no-installer guard. The exact false positive was upstream Archiso's stock syslinux help text: "It allows you to install MineLinux or perform system maintenance with speech feedback." This was inherited explanatory text, not a real MineLinux installer, but the stock menu also still used "Arch Linux install medium" labels.
+- Corrected the underlying UX rather than weakening the check: rebranded the BIOS/syslinux menu labels and help text to "MineLinux Live Environment"; rebranded UEFI systemd-boot entry titles too. The installer guard now inspects actual boot-menu directives only, rather than arbitrary explanatory text.
+- Change committed as `fbe99e5f8ac53e39f2813a88ed8c3195f50ee5db35a158d69e07abf6d466d032`.
+- Workflow #52537447442 is running against this commit. Its build, checksum, BIOS/UEFI QEMU and first-boot checks remain pending.
