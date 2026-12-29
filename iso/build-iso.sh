@@ -267,8 +267,8 @@ test -x "$AIROOTFS/usr/bin/mine-update" || {
     exit 1
 }
 
-sha256sum "$ISO" > "$ISO.sha256"
-sha256sum -c "$ISO.sha256"
+(cd "$OUT_DIR" && sha256sum "$(basename "$ISO")" > "$(basename "$ISO").sha256")
+(cd "$OUT_DIR" && sha256sum -c "$(basename "$ISO").sha256")
 
 command -v xorriso >/dev/null
 xorriso -indev "$ISO" -report_el_torito plain > "$OUT_DIR/ELTORITO-REPORT.txt" 2>&1
