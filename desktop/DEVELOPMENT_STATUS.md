@@ -33,11 +33,19 @@
 - Began shared design-system adoption in `Main.qml`: instantiated `MineTheme` and replaced shell canvas, text, surface, border, focus and semantic status colors with theme tokens. Other screens still need a systematic token migration.
 - CI for these new commits has not yet completed; no new build/test success is claimed.
 
+## 2026-12-30 — Shared theme migration and default file-manager fix
+
+- Replaced the Files hotbar's Dolphin-specific launcher with `ShellBridge::launchFileManager()`, which opens the home directory through `QDesktopServices` and the registered default handler.
+- Added `xdg-utils` as a package runtime dependency.
+- Adopted `MineTheme` across `Main.qml`, `MineSettings.qml`, `MineWelcome.qml`, `MineMonitor.qml` and `MineNotes.qml`. These core screens no longer contain hard-coded hex color literals; colors are sourced from the shared theme object.
+- Added static checks that enforce theme injection, no hard-coded palette literals in those screens, generic file-manager use and the package dependency.
+- Latest source commit: `e91c080fd7eaee3f535eeaf46414ce2b78630aa218a8c373101c8eefeeb83c17`; desktop CI run #163 (`52587708193`) was pending when checked. Earlier intermediate runs were cancelled as successive source commits superseded them. No passing result is claimed for this increment yet.
+
 ## Next implementation tasks
 
 1. Re-run and fix desktop CI until the current shell and service test targets build successfully.
-2. Refactor all existing screens to consume the shared design system.
-3. Complete keyboard/pointer hotbar and launcher workflows; remove placeholder icons/glyphs.
+2. Continue shared design-system adoption in remaining/new UI components and verify token contrast and visual consistency.
+3. Complete launcher favorites/recent apps, empty/loading states and focus restoration; replace remaining placeholder hotbar glyphs.
 4. Make settings and welcome states truthful, safe and actionable.
 5. Implement top panel and quick settings using real service state.
 6. Implement shared panorama engine, including user-imported panorama support.
