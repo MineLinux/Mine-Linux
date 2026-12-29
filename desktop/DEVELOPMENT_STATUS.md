@@ -45,7 +45,7 @@
 
 1. Re-run and fix desktop CI until the current shell and service test targets build successfully.
 2. Continue shared design-system adoption in remaining/new UI components and verify token contrast and visual consistency.
-3. Complete launcher favorites/recent apps, empty/loading states and focus restoration; replace remaining placeholder hotbar glyphs.
+3. Complete launcher favorites/recent apps and loading state; replace remaining placeholder hotbar glyphs.
 4. Make settings and welcome states truthful, safe and actionable.
 5. Implement top panel and quick settings using real service state.
 6. Implement shared panorama engine, including user-imported panorama support.
