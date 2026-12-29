@@ -1,0 +1,91 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+VERSION="0.1.0"
+APP="Mine Update"
+
+usage() {
+    cat <<'EOF'
+Mine Update — safe Arch rolling-release updater
+
+Usage:
+  mine-update              Open the interactive update menu
+  mine-update check        Check for available updates
+  mine-update upgrade      Perform a complete rolling-release upgrade
+  mine-update status       Show system and package-manager status
+  mine-update help         Show this help
+
+The upgrade command always uses pacman -Syu. Partial upgrades are not
+supported. Review pacman's transaction and confirm it yourself.
+EOF
+}
+
+check_updates() {
+    if ! command -v checkupdates >/dev/null 2>&1; then
+        echo "The checkupdates utility is missing (package: pacman-contrib)." >&2
+        return 127
+    fi
+    echo "Checking the Arch rolling-release repositories..."
+    checkupdates || {
+        status=$?
+        if [[ $status -eq 2 ]]; then
+            echo "No updates are currently available."
+            return 0
+        fi
+        return "$status"
+    }
+}
+
+upgrade_system() {
+    echo "Starting a complete MineLinux rolling-release upgrade."
+    echo "This refreshes repository databases and upgrades the entire system."
+    echo "Review the package transaction carefully before confirming."
+    if ! command -v sudo >/dev/null 2>&1; then
+        echo "sudo is required to perform system updates." >&2
+        return 127
+    fi
+    sudo pacman -Syu
+}
+
+show_status() {
+    printf '%s %s\n' "$APP" "$VERSION"
+    printf 'Kernel: '
+    uname -r
+    printf '\nPacman version: '
+    pacman --version | sed -n '2p'
+    printf '\n'
+    if command -v checkupdates >/dev/null 2>&1; then
+        check_updates
+    else
+        echo "Update check unavailable: pacman-contrib is not installed."
+    fi
+}
+
+menu() {
+    while true; do
+        printf '\n=== Mine Update ===\n'
+        printf '1) Check for updates\n'
+        printf '2) Upgrade MineLinux (rolling release)\n'
+        printf '3) System status\n'
+        printf '4) Exit\n'
+        read -r -p 'Choose an action [1-4]: ' choice
+        case "$choice" in
+            1) check_updates ;;
+            2) upgrade_system ;;
+            3) show_status ;;
+            4) break ;;
+            *) echo "Please choose 1, 2, 3 or 4." ;;
+        esac
+        printf '\n'
+    done
+}
+
+case "${1:-menu}" in
+    menu) menu ;;
+    check) check_updates ;;
+    upgrade|update) upgrade_system ;;
+    status) show_status ;;
+    help|-h|--help) usage ;;
+    version|--version) printf 'mine-update %s\n' "$VERSION" ;;
+    *) usage >&2; exit 2 ;;
+esac
