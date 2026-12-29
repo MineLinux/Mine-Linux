@@ -6,7 +6,10 @@ runtime="$tmp/runtime"
 mkdir -p "$runtime"
 chmod 700 "$runtime"
 export XDG_RUNTIME_DIR="$runtime"
-export WAYLAND_DISPLAY="minelinux-test-wayland"
+# wlroots allocates its own display name and exports it to labwc's process.
+# Do not preseed WAYLAND_DISPLAY: doing so can make the compositor choose a
+# different socket name than the client expects.
+unset WAYLAND_DISPLAY
 export WLR_BACKENDS=headless
 export WLR_LIBINPUT_NO_DEVICES=1
 export WLR_RENDERER=pixman
@@ -31,16 +34,22 @@ cleanup() {
   rm -rf "$tmp"
 }
 trap cleanup EXIT
+
+wayland_socket=""
 for _ in $(seq 1 100); do
-  [[ -S "$runtime/$WAYLAND_DISPLAY" ]] && break
+  wayland_socket="$(find "$runtime" -maxdepth 1 -type s -name 'wayland-*' -print -quit)"
+  [[ -n "$wayland_socket" ]] && break
   kill -0 "$compositor_pid" 2>/dev/null || { cat "$tmp/labwc.log"; exit 1; }
   sleep 0.1
 done
-if [[ ! -S "$runtime/$WAYLAND_DISPLAY" ]]; then
+if [[ -z "$wayland_socket" ]]; then
   cat "$tmp/labwc.log" >&2
-  echo "labwc did not create its Wayland socket." >&2
+  echo "labwc did not create a Wayland socket in XDG_RUNTIME_DIR." >&2
   exit 1
 fi
+export WAYLAND_DISPLAY="${wayland_socket##*/}"
+printf 'Using labwc Wayland socket: %s\n' "$WAYLAND_DISPLAY"
+
 set +e
 timeout --signal=TERM 8s "$binary" >"$tmp/shell.log" 2>&1
 status=$?
