@@ -37,6 +37,13 @@ grep -q 'QFile memoryFile' "$ROOT/src/ShellBridge.cpp"
 grep -q 'QFile uptimeFile' "$ROOT/src/ShellBridge.cpp"
 grep -q 'systemStatsChanged' "$ROOT/src/ShellBridge.cpp"
 grep -q 'QProcess::startDetached' "$ROOT/src/ShellBridge.cpp"
+grep -q 'QDesktopServices::openUrl' "$ROOT/src/ShellBridge.cpp"
+grep -q 'launchFileManager' "$ROOT/src/ShellBridge.h"
+grep -q 'shellBridge.launchFileManager()' "$ROOT/Main.qml"
+if grep -q 'org.kde.dolphin' "$ROOT/Main.qml"; then
+    echo "The Files hotbar action must not assume Dolphin is installed." >&2
+    exit 1
+fi
 grep -q 'MineLinux-Recovery' "$ROOT/session/autostart"
 grep -q 'MINELINUX_SHELL_EXIT' "$ROOT/session/autostart"
 grep -q 'qt_policy(SET QTP0001 NEW)' "$ROOT/CMakeLists.txt"
