@@ -20,6 +20,7 @@ ARGS=(
     -smp 2
     -m 3072
     -vga std
+    -audiodev none,id=audio0
     -device qemu-xhci
     -device usb-kbd
     -device usb-mouse
