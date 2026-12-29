@@ -23,11 +23,11 @@ All requirements in `PROJECT_BLUEPRINT.md` remain approved. Documentation and pa
 
 | Area | Status | Evidence / next gate |
 |---|---|---|
-| Arch base / Archiso | In progress | Pinned releng-derived profile builder and ISO workflow added; first build/validation run #20 is in progress |
+| Arch base / Archiso | In progress | Pinned releng-derived profile builder and ISO workflow added; desktop greeter validation passed, ISO build retry #27 is pending after fixing SOURCE_DATE_EPOCH |
 | systemd integration | Pending | Unit review, dependency ordering and boot tests |
 | Wayland / labwc | In progress | Session/autostart source; headless labwc session and recovery smoke tests passed in CI #110; real display session pending |
 | Qt 6/QML shell | In progress | Full-screen shell, launcher, first-run, settings, monitor and notes; CI #110 passed all build/smoke/package stages for 0.7.0 |
-| SDDM | In progress | Original Qt 6 greeter, user/session selectors, live-session action and installed-package runtime smoke test added; CI validation pending |
+| SDDM | In progress | Original Qt 6 greeter, user/session selectors, live-session action and installed-package runtime smoke test passed in desktop CI run #125 |
 | Java hotbar | In progress | Nine action slots exist; authentic licensed texture and full interaction still pending |
 | Mine Welcome | In progress | Resumable local preferences; system locale/timezone/input/network/account integrations pending |
 | Mine Settings | In progress | Wallpaper/date preferences work locally; system service backends pending |
@@ -143,3 +143,21 @@ All requirements in `PROJECT_BLUEPRINT.md` remain approved. Documentation and pa
 - Latest desktop package validation run #125 and ISO build run #20 were in progress when this update was written. No greeter pass or ISO build success is claimed yet.
 - The Arch Linux repositories remain rolling; the workflow records package/tool versions and build time but does not claim bit-for-bit reproducibility.
 - No Calamares installer is integrated. The Install option must remain absent until the real installer and safe disk workflow are implemented and tested.
+
+
+## CI update — 2026-12-29
+
+- Desktop CI run #125 (ID `52502950819`) passed for commit
+  `cbe4972e8b6ded5e4b6bc36d6cf8919d28fce5ebc064b9008d3004f391958b79`.
+  It built `minelinux-shell 0.7.0-3`, installed the package, verified the
+  SDDM theme configuration and Wayland session entry, and successfully loaded
+  `sddm-greeter-qt6` in the Xvfb test-mode smoke test. Existing desktop
+  integration checks passed. QML lint emitted only the expected unqualified
+  access warnings for SDDM-injected context properties.
+- Archiso run #20 (ID `52503003456`) and its pre-fix repeat #23 failed inside
+  mkarchiso with `printf: : invalid number`. The workflow had passed an empty
+  `SOURCE_DATE_EPOCH`. Both the build script and workflow now guarantee a
+  numeric source epoch; the next current run is #27.
+- The current ISO workflow also adds BIOS and UEFI QEMU tests. It checks the
+  custom SDDM greeter, explicitly selects the live session and checks that
+  Mine Welcome appears. QEMU execution has not yet passed.
