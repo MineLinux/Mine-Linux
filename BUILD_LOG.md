@@ -33,11 +33,12 @@ Append chronological entries. Record exact commands, environment, exit status, r
 
 ## 2026-12-29 — Desktop frontend expansion
 - Added MineWelcome.qml: first-run language, keyboard and timezone preference selection with saved progress and a persistent completion gate.
-- Added MineSettings.qml: searchable categories and locally persisted wallpaper/date preferences; the shell applies the selected wallpaper mode and desktop date visibility.
+- Added MineSettings.qml: searchable categories and shared, locally persisted wallpaper/date preferences applied immediately by the shell.
 - Reworked Main.qml to integrate the wizard/settings hub, launcher actions, installed-app discovery, local clock and visible launch-failure feedback.
 - Added ShellBridge discovery of installed .desktop entries, normalized desktop-file IDs for gtk-launch, and respected hidden per-user overrides.
 - Added MineMonitor.qml and read-only live CPU utilisation, logical core count, physical memory usage and uptime from Linux /proc files.
-- Registered the monitor component in CMake, bumped the Arch package to 0.4.0 and extended static source checks.
+- Added MineNotes.qml with local automatic persistence; cloud sync is not enabled.
+- Registered monitor and notes components in CMake, bumped the Arch package to 0.5.0 and extended static source checks.
 - GitHub Actions run #42 / 52487185440 passed the previous frontend commit: Arch Linux CMake build, static source checks, five-second offscreen Qt/QML smoke test and unprivileged package build.
-- The monitor and preference-application changes were committed after run #42; no test result is claimed for them until the new CI run completes.
+- Mine Monitor and Mine Notes are newer than run #42; no test result is claimed for them until the latest CI run completes.
 - No live Wayland/labwc visual session test has been performed.
