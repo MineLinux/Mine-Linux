@@ -121,3 +121,12 @@ Append chronological entries. Record exact commands, environment, exit status, r
 - Five-second offscreen shell smoke test passed.
 - Unprivileged `makepkg` successfully produced `minelinux-shell 0.7.0-1` and its debug package.
 - This validates the source commit in CI. It does not establish pointer/keyboard interaction behavior in a real visual session, physical hardware compatibility, installed-system behavior or ISO readiness.
+
+
+## 2026-12-30 — Default file-manager portability fix and shell theme adoption
+- Branch: `feat/gui-first-development`.
+- Replaced `org.kde.dolphin` launch in the Files hotbar with `ShellBridge::launchFileManager()`, implemented using `QDesktopServices::openUrl(QUrl::fromLocalFile(QDir::homePath()))`. This delegates to the user's registered default file handler and avoids imposing Dolphin as a dependency.
+- Added `xdg-utils` to the desktop package runtime dependencies.
+- Extended `desktop/tests/check-source.sh` to assert the C++ API, QML call site, xdg-utils dependency and absence of the Dolphin-specific ID.
+- Began MineTheme adoption in `Main.qml`, replacing shell-level canvas, text, surface, border, focus and semantic status colors with centralized theme tokens. Other QML screens remain to be migrated.
+- CI is triggered by the latest branch pushes; no test result is claimed in this entry until GitHub reports the run conclusion.
