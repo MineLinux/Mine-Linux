@@ -317,3 +317,5 @@ All requirements in `PROJECT_BLUEPRINT.md` remain approved. Documentation and pa
 - Added repository/command checks and CI syntax/help validation.
 
 **Not yet verified:** a successful follow-up workflow, BIOS and UEFI live login, Mine Welcome visibility, networking/audio/graphics, and installed-system update authorization. The ISO artifact remains withheld until the complete workflow passes.
+
+- Mine Update is packaged by minelinux-shell 0.7.0-4, so the command is present in both the live image and future installed systems using this package.
