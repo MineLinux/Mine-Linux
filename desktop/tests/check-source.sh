@@ -54,6 +54,15 @@ grep -q 'readonly property int controlHeight: 44' "$ROOT/MineTheme.qml"
 grep -q 'Math.max(theme.controlHeight, theme.hitTarget)' "$ROOT/MineActionButton.qml"
 grep -q 'return theme.accentText' "$ROOT/MineActionButton.qml"
 grep -q 'required property QtObject theme' "$ROOT/MineSurface.qml"
+grep -q 'required property QtObject theme' "$ROOT/MineSettings.qml"
+grep -q 'required property QtObject theme' "$ROOT/MineWelcome.qml"
+grep -q 'required property QtObject theme' "$ROOT/MineMonitor.qml"
+grep -q 'required property QtObject theme' "$ROOT/MineNotes.qml"
+grep -q 'theme: mineTheme' "$ROOT/Main.qml"
+if grep -n -E '#[0-9A-Fa-f]{6,8}' "$ROOT/Main.qml" "$ROOT/MineSettings.qml" "$ROOT/MineWelcome.qml" "$ROOT/MineMonitor.qml" "$ROOT/MineNotes.qml"; then
+    echo "Core desktop screens must use shared MineTheme color tokens." >&2
+    exit 1
+fi
 grep -q 'required property QtObject theme' "$ROOT/MineActionButton.qml"
 grep -q 'WCAG AA' "$ROOT/UI_DESIGN_REFERENCE.md"
 grep -q 'labwc owns Wayland compositing' "$ROOT/UI_DESIGN_REFERENCE.md"
