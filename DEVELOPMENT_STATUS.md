@@ -114,6 +114,6 @@ All requirements in `PROJECT_BLUEPRINT.md` remain approved. Documentation and pa
 - Active GUI work is on `feat/gui-first-development`; branch is 12 commits ahead of `desktop-ui-foundation` and has no commits behind it.
 - Five implementation commits add desktop-entry metadata discovery, launcher category/search improvements, keyboard navigation, regression assertions and accessible hotbar controls.
 - Latest commit: `4f77427f68c3999aed392a2a8375c083ef6e04a0a163bf8357002b98f01dac2c`.
-- Workflow run #146 (`52586097173`) was still running at the time of this update; latest changes are not yet marked tested.
+- Workflow run #146 (`52586097173`) passed for exact implementation commit `4f77427f68c3999aed392a2a8375c083ef6e04a0a163bf8357002b98f01dac2c`: 42 Ninja build steps, service bridge tests, command safety checks, headless labwc session, recovery tests, static source checks, offscreen smoke test and Arch package build.
 - Source review identified the hard-coded Dolphin desktop ID in the Files hotbar action as a portability issue because Dolphin is not a declared package dependency.
 - No change to `main`, no merge, no pull request, no ISO build and no hardware validation were performed.
