@@ -191,20 +191,40 @@ ApplicationWindow {
     }
 
     Rectangle {
+        id: launcherPanel
         visible: root.launcherOpen
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: hotbarTexture.top
         anchors.bottomMargin: 12
-        width: Math.min(parent.width - 40, 580)
-        height: Math.min(parent.height - 100, 410)
+        width: Math.min(parent.width - 40, 650)
+        height: Math.min(parent.height - 100, 470)
         radius: 12
         color: "#f017232d"
         border.color: "#668ba2b4"
 
+        property var filteredApplications: []
+
+        function updateFilter(query) {
+            const term = query.trim().toLowerCase()
+            const builtins = [{ id: "__settings", name: "Mine Settings", icon: "preferences-system" }]
+            const allApplications = builtins.concat(shellBridge.applications)
+            filteredApplications = allApplications.filter(app =>
+                term.length === 0 ||
+                app.name.toLowerCase().includes(term) ||
+                app.id.toLowerCase().includes(term))
+        }
+
+        onVisibleChanged: {
+            if (visible) {
+                shellBridge.refreshApplications()
+                updateFilter(search.text)
+            }
+        }
+
         ColumnLayout {
             anchors.fill: parent
             anchors.margins: 20
-            spacing: 14
+            spacing: 12
 
             RowLayout {
                 Layout.fillWidth: true
@@ -221,69 +241,39 @@ ApplicationWindow {
             TextField {
                 id: search
                 Layout.fillWidth: true
-                placeholderText: "Search applications or commands"
-                onAccepted: {
-                    const query = text.trim().toLowerCase()
-                    if (query.includes("setting")) root.settingsOpen = true
-                    else if (query.includes("terminal")) {
-                        if (!shellBridge.launchTerminal()) root.statusMessage = "Mine Terminal could not be started."
-                    } else if (query.includes("update")) {
-                        if (!shellBridge.launchUpdater()) root.statusMessage = "Mine Update is not installed yet."
-                    } else if (query.includes("file") || query.includes("explorer")) {
-                        if (!shellBridge.launchDesktopEntry("org.kde.dolphin")) root.statusMessage = "Mine Explorer is not installed or has no registered launcher."
-                    } else if (query.includes("web") || query.includes("browser")) {
-                        if (!shellBridge.launchDesktopEntry("firefox")) root.statusMessage = "No Firefox desktop entry was found."
-                    } else {
-                        root.statusMessage = "No matching application is available."
-                    }
-                    root.launcherOpen = false
-                }
+                placeholderText: "Search installed applications"
+                onTextChanged: launcherPanel.updateFilter(text)
             }
 
-            GridLayout {
+            GridView {
+                id: appGrid
                 Layout.fillWidth: true
-                columns: 2
-                rowSpacing: 10
-                columnSpacing: 10
+                Layout.fillHeight: true
+                clip: true
+                cellWidth: 142
+                cellHeight: 92
+                model: launcherPanel.filteredApplications
 
-                Button {
-                    Layout.fillWidth: true
-                    Layout.preferredHeight: 76
-                    text: ">_\nMine Terminal"
+                delegate: Button {
+                    required property var modelData
+                    width: appGrid.cellWidth - 8
+                    height: appGrid.cellHeight - 8
+                    text: modelData.name
+                    icon.name: modelData.icon
+                    display: AbstractButton.TextUnderIcon
                     onClicked: {
-                        if (!shellBridge.launchTerminal()) root.statusMessage = "Mine Terminal could not be started."
-                        root.launcherOpen = false
-                    }
-                }
-                Button {
-                    Layout.fillWidth: true
-                    Layout.preferredHeight: 76
-                    text: "⚙\nMine Settings"
-                    onClicked: { root.settingsOpen = true; root.launcherOpen = false }
-                }
-                Button {
-                    Layout.fillWidth: true
-                    Layout.preferredHeight: 76
-                    text: "▤\nMine Explorer"
-                    onClicked: {
-                        if (!shellBridge.launchDesktopEntry("org.kde.dolphin")) root.statusMessage = "Mine Explorer is not installed or has no registered launcher."
-                        root.launcherOpen = false
-                    }
-                }
-                Button {
-                    Layout.fillWidth: true
-                    Layout.preferredHeight: 76
-                    text: "↻\nMine Update"
-                    onClicked: {
-                        if (!shellBridge.launchUpdater()) root.statusMessage = "Mine Update is not installed yet."
+                        if (modelData.id === "__settings") {
+                            root.settingsOpen = true
+                        } else if (!shellBridge.launchDesktopEntry(modelData.id)) {
+                            root.statusMessage = "Could not launch " + modelData.name + "."
+                        }
                         root.launcherOpen = false
                     }
                 }
             }
 
-            Item { Layout.fillHeight: true }
             Label {
-                text: "Meta opens this launcher · Ctrl+Alt+T opens Mine Terminal"
+                text: appGrid.count + " applications · discovered from installed desktop entries"
                 color: "#b9c8d2"
                 font.pixelSize: 12
             }
