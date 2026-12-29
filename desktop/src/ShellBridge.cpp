@@ -76,8 +76,8 @@ void ShellBridge::refreshServiceStatus()
 {
     runCommand("nmcli", {"-t", "-f", "WIFI,STATE", "general"}, [this](bool ok, const QString &out, const QString &err) {
         const QStringList f = out.split('\n');
-        const QString wifi = f.value(0).section(':', 1);
-        const QString state = f.value(1).section(':', 1);
+        const QString wifi = f.value(0).section(':', 0, 0);
+        const QString state = f.value(0).section(':', 1, 1);
         setServiceValue("network", QVariantMap{{"available",ok},{"wifiEnabled",wifi=="enabled"},{"state",state.isEmpty()?(ok?"unknown":err.left(100)):state}});
     });
     runCommand("wpctl", {"get-volume", "@DEFAULT_AUDIO_SINK@"}, [this](bool ok, const QString &out, const QString &err) { updateAudioStatus(ok ? out : err); });
@@ -104,7 +104,7 @@ void ShellBridge::refreshNetworkConnections()
       [this](bool ok,const QString &out,const QString &) {
         QVariantList rows;
         if (ok) for (const QString &line : out.split('\n',Qt::SkipEmptyParts)) {
-            const QStringList fields=line.split(':');
+            const QStringList fields=line.split(QRegularExpression(QStringLiteral("(?<!\\\\):")));
             if(fields.size()<3) continue;
             QString name=fields.at(1); name.replace("\\:",":"); name.replace("\\\\","\\");
             rows.append(QVariantMap{{"uuid",fields.at(0)},{"name",name},{"type",fields.at(2)}});
