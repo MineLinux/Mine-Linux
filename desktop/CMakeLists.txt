@@ -39,6 +39,9 @@ add_executable(minelinux-service-bridge-test
     src/ShellBridge.cpp
     src/ShellBridge.h
 )
+target_include_directories(minelinux-service-bridge-test PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/src
+)
 target_link_libraries(minelinux-service-bridge-test PRIVATE Qt6::Core)
 
 install(TARGETS minelinux-shell RUNTIME DESTINATION bin)
