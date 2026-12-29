@@ -48,6 +48,7 @@ sed -i '/^archinstall$/d' "$PROFILE/packages.x86_64"
 
 cat >> "$PROFILE/packages.x86_64" <<'PACKAGES'
 minelinux-shell
+pacman-mirrorlist
 sddm
 labwc
 qt6-base
