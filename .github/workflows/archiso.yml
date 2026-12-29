@@ -71,15 +71,15 @@ jobs:
               cmake -S desktop -B build/desktop -G Ninja -DCMAKE_BUILD_TYPE=Release
               cmake --build build/desktop --parallel 2
               bash desktop/tests/check-source.sh
-              for script in iso/build-iso.sh iso/qemu-smoke.sh iso/scripts/mine-update desktop/tests/sddm-greeter-smoke.sh; do bash -n "$script"; done
-              bash iso/scripts/mine-update --help
+              for script in iso/build-iso.sh iso/qemu-smoke.sh desktop/scripts/mine-update desktop/tests/sddm-greeter-smoke.sh; do bash -n "$script"; done
+              bash desktop/scripts/mine-update --help
               /usr/lib/qt6/bin/qmllint desktop/sddm-theme/Main.qml
               useradd --create-home builder
               cp -a desktop /tmp/minelinux-desktop-package
               chown -R builder:builder /tmp/minelinux-desktop-package
               cd /tmp/minelinux-desktop-package
               runuser -u builder -- makepkg --nodeps --noconfirm --clean
-              pkg="$(find . -maxdepth 1 -type f -name "minelinux-shell-0.7.0-3-*.pkg.tar.*" ! -name "*debug*" -print -quit)"
+              pkg="$(find . -maxdepth 1 -type f -name "minelinux-shell-0.7.0-4-*.pkg.tar.*" ! -name "*debug*" -print -quit)"
               test -n "$pkg"
               pacman -U --nodeps --noconfirm "$pkg"
               test -f /etc/sddm.conf.d/10-minelinux-theme.conf
