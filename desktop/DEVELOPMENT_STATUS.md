@@ -18,12 +18,12 @@
 - Earlier package 0.5.0 CI run #61 passed build, QML compilation, source checks, offscreen smoke test and unprivileged Arch package build.
 - Package 0.7.0's service-test include-path failure from run #103 was corrected; run #110 subsequently passed the 0.7.0 build, mocked service tests, headless labwc smoke, offscreen smoke, static checks and Arch package build on its exact tested commit.
 - The current GUI-first branch adds desktop-entry metadata search, category filtering, keyboard-first launcher navigation and accessible hotbar buttons.
-- Current branch commit `4f77427f68c3999aed392a2a8375c083ef6e04a0a163bf8357002b98f01dac2c` is being tested by workflow run #146 (`52586097173`); the job was still in progress at the time of this update. No result is claimed yet.
+- Current branch commit `4f77427f68c3999aed392a2a8375c083ef6e04a0a163bf8357002b98f01dac2c` passed workflow run #146 (`52586097173`). The run compiled 42 Ninja steps, passed service-bridge integration and command-safety tests, launched the shell in a headless labwc Wayland session, passed autostart recovery and static source checks, passed the five-second offscreen smoke test, and built the Arch package as an unprivileged user.
 - No local CMake build, independent QML compile, visual labwc session or physical hardware test was performed in this review.
 
 ## Current milestone
 
-**G1 — Initial keyboard-first launcher/hotbar implementation:** source changes committed on `feat/gui-first-development` (commits `7507be3`, `7b948d6`, `01184c2`, `07499f7`, `4f77427`). CI run #146 is pending. This is an implementation milestone, not a runtime or GUI completion claim.
+**G1 — Initial keyboard-first launcher/hotbar implementation:** source changes committed on `feat/gui-first-development` (commits `7507be3`, `7b948d6`, `01184c2`, `07499f7`, `4f77427`). CI run #146 passed for exact implementation commit `4f77427f68c3999aed392a2a8375c083ef6e04a0a163bf8357002b98f01dac2c`. This is a verified CI milestone, not a complete GUI or physical hardware validation claim.
 
 ## Next implementation tasks
 
