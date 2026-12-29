@@ -13,6 +13,7 @@ ApplicationWindow {
     property bool launcherOpen: false
     property bool settingsOpen: false
     property bool monitorOpen: false
+    property bool notesOpen: false
     property string statusMessage: ""
 
     Settings {
@@ -142,6 +143,7 @@ ApplicationWindow {
                         case "update":
                             if (!shellBridge.launchUpdater()) root.statusMessage = "Mine Update is not installed yet."
                             break
+                        case "notes": root.notesOpen = true; break
                         case "monitor": root.monitorOpen = true; break
                         default:
                             root.statusMessage = modelData.label + " integration is not available in this build."
@@ -218,7 +220,8 @@ ApplicationWindow {
             const term = query.trim().toLowerCase()
             const builtins = [
                 { id: "__settings", name: "Mine Settings", icon: "preferences-system" },
-                { id: "__monitor", name: "Mine Monitor", icon: "utilities-system-monitor" }
+                { id: "__monitor", name: "Mine Monitor", icon: "utilities-system-monitor" },
+                { id: "__notes", name: "Mine Notes", icon: "accessories-text-editor" }
             ]
             const allApplications = builtins.concat(shellBridge.applications)
             filteredApplications = allApplications.filter(app =>
@@ -279,6 +282,8 @@ ApplicationWindow {
                             root.settingsOpen = true
                         } else if (modelData.id === "__monitor") {
                             root.monitorOpen = true
+                        } else if (modelData.id === "__notes") {
+                            root.notesOpen = true
                         } else if (!shellBridge.launchDesktopEntry(modelData.id)) {
                             root.statusMessage = "Could not launch " + modelData.name + "."
                         }
@@ -300,6 +305,10 @@ ApplicationWindow {
         anchors.centerIn: parent
         width: Math.min(parent.width - 36, 920)
         height: Math.min(parent.height - 70, 620)
+        wallpaperMode: desktopPreferences.wallpaperMode
+        showDate: desktopPreferences.showDate
+        onWallpaperModeSelected: mode => desktopPreferences.wallpaperMode = mode
+        onShowDateSelected: enabled => desktopPreferences.showDate = enabled
         onCloseRequested: root.settingsOpen = false
     }
 
@@ -309,6 +318,14 @@ ApplicationWindow {
         width: Math.min(parent.width - 36, 900)
         height: Math.min(parent.height - 70, 590)
         onCloseRequested: root.monitorOpen = false
+    }
+
+    MineNotes {
+        visible: root.notesOpen
+        anchors.centerIn: parent
+        width: Math.min(parent.width - 36, 860)
+        height: Math.min(parent.height - 70, 600)
+        onCloseRequested: root.notesOpen = false
     }
 
     MineWelcome {
@@ -334,7 +351,8 @@ ApplicationWindow {
     Shortcut {
         sequence: "Escape"
         onActivated: {
-            if (root.monitorOpen) root.monitorOpen = false
+            if (root.notesOpen) root.notesOpen = false
+            else if (root.monitorOpen) root.monitorOpen = false
             else if (root.settingsOpen) root.settingsOpen = false
             else root.launcherOpen = false
         }
