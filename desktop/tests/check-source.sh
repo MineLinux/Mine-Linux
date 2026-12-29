@@ -10,5 +10,8 @@ grep -q 'ToolTip.text: modelData.label' "$ROOT/Main.qml"
 grep -q 'launchTerminal' "$ROOT/Main.qml"
 grep -q 'launchUpdater' "$ROOT/Main.qml"
 grep -q 'QProcess::startDetached' "$ROOT/src/ShellBridge.cpp"
-! grep -R -n 'PlasmaShell\\|plasmashell' "$ROOT"
-printf 'MineLinux desktop static source checks passed.\\n'
+if grep -R -n -E 'PlasmaShell|plasmashell' "$ROOT"; then
+    echo "Unexpected Plasma dependency in MineLinux desktop source." >&2
+    exit 1
+fi
+printf 'MineLinux desktop static source checks passed.\n'
