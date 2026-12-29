@@ -42,7 +42,7 @@ jobs:
         shell: bash
         run: |
           COMMIT_TIMESTAMP="${{ github.event.head_commit.timestamp }}"
-          if [[ -n "$COMMIT_TIMESTAMP" ]]; then
+          if [[ "$COMMIT_TIMESTAMP" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}T ]]; then
             SOURCE_DATE_EPOCH="$(date -u -d "$COMMIT_TIMESTAMP" +%s)"
           else
             SOURCE_DATE_EPOCH="$(date -u +%s)"
