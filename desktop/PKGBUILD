@@ -1,6 +1,6 @@
 pkgname=minelinux-shell
 pkgver=0.7.0
-pkgrel=3
+pkgrel=4
 pkgdesc='MineLinux Qt 6/QML desktop shell and original SDDM greeter theme'
 arch=('x86_64')
 url='https://github.com/MineLinux/Mine-Linux'
@@ -22,6 +22,7 @@ build() {
 
 package() {
     DESTDIR="$pkgdir" cmake --install "$startdir/../minelinux-shell-build"
+    install -Dm755 "$startdir/scripts/mine-update" "$pkgdir/usr/bin/mine-update"
     install -Dm644 "$startdir/session/minelinux.desktop" \
         "$pkgdir/usr/share/wayland-sessions/minelinux.desktop"
     install -Dm755 "$startdir/session/autostart" \
