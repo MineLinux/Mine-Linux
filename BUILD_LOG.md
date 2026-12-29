@@ -147,5 +147,5 @@ Append chronological entries. Record exact commands, environment, exit status, r
 - Added an explicit launcher empty state that distinguishes no search matches from an empty selected category.
 - Extended `desktop/tests/check-source.sh` to assert focus-return behavior and the empty-state message.
 - Latest implementation/test commit: `2e3e2ee305a1429821948a8f2f3213d1507ca0f7654afd816505ca8ed33a1547`.
-- GitHub Actions desktop CI run #166 / `52587912272` was pending at the time of this log update. Earlier intermediate runs #152, #155, #157, #162, #163 and #165 were cancelled while additional source commits were pushed. No CI pass is claimed for the latest changes.
+- GitHub Actions desktop CI run #166 / `52587912272` was cancelled before job execution. Intermediate runs #152, #155, #157, #162, #163 and #165 were also cancelled while successive source commits were pushed. No CI pass is claimed for the latest changes.
 - No local build or visual runtime test was run in this session.
