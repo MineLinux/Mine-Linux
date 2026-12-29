@@ -83,3 +83,11 @@ All requirements in `PROJECT_BLUEPRINT.md` remain approved. Documentation and pa
 - Source implementation on `desktop-qt6-qml`: structured NetworkManager, PipeWire, BlueZ and display state; saved-network activation; Bluetooth scan/pair/connect/disconnect; live audio volume and mute; per-output display mode/scale changes with automatic rollback unless confirmed.
 - Added mocked service bridge integration tests and a headless labwc Wayland session smoke test to CI.
 - Automated validation for 0.7.0 is pending. Physical GPU, display, Bluetooth and network hardware validation has not been performed.
+
+
+## 2026-12-29 — Desktop CI recovery (0.7.0)
+- Run #107 / `52498329775`: CMake configure, all 36 compile/link steps, mocked service bridge integration and service command safety checks passed.
+- Run #107 failed when the Docker-contained CI runner attempted to execute the installed labwc ELF: `Operation not permitted` (exit 126). The file was mode 0755 on an overlay mount without a `noexec` option. This is currently classified as a CI execution restriction; it is not evidence of a shell/QML defect.
+- Commits `d427921` and `f5846df` adjust the headless labwc smoke launcher to invoke labwc through its ELF interpreter and remove a direct-execution diagnostic that would otherwise fail before the smoke test.
+- CI validation of this correction is pending. Do not mark 0.7.0 tested until the current-head workflow completes all stages.
+- The offscreen QML smoke test, source checks and unprivileged package build remain unverified for 0.7.0 because run #107 stopped before those stages.
