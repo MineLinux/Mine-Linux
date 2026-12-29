@@ -110,3 +110,38 @@ Append chronological entries. Record exact commands, environment, exit status, r
   documented in `iso/README.md`.
 - The MineLinux Archiso profile and ISO workflow remain pending. No ISO was
   built. No installer is integrated and no Install boot option may be shown.
+
+
+## 2026-12-29 — SDDM greeter validation and Archiso workflow (in progress)
+
+- Initial CI runs #111 and #112 failed at the QML lint stage with
+  `qmllint: command not found`. The build logs showed the desktop compile,
+  mocked service tests, labwc session smoke, recovery checks and source checks
+  completed before the missing command stopped the job.
+- Runs #113 and #115 repeated that same pre-fix workflow and failure. The
+  correct Arch Linux Qt 6 QML lint executable is
+  `/usr/lib/qt6/bin/qmllint`, supplied by `qt6-declarative`; both desktop
+  and ISO workflows now call it by absolute path.
+- Added `QtVersion=6` to the SDDM theme metadata. SDDM otherwise can select its
+  Qt 5 greeter binary even when the theme is intended for Qt 6.
+- Added an Xvfb runtime test using `sddm-greeter-qt6 --test-mode`, and changed
+  CI to install the built MineLinux package before previewing the installed
+  theme. It verifies the theme config and Wayland session file as well.
+- The theme now exposes user and session selectors and the explicit live
+  session action. It delegates ordinary authentication to SDDM/PAM.
+- Added a live-only `mine-live` account. It is non-root, not in wheel, and
+  receives no sudo rights. A PAM rule bypasses password auth only for that
+  exact account; all other accounts use Arch `system-login`.
+- Corrected the PAM overlay installation order by using an SDDM systemd
+  `ExecStartPre` drop-in to apply the staged policy after the SDDM package is
+  installed.
+- Added an Archiso profile build script and workflow pinned to upstream Archiso
+  commit `8e3ead17e1e5cfde503534d23be918b8787d3dd3`. The workflow builds the
+  desktop package, stages it in a temporary local pacman repository, builds
+  the live ISO, verifies SHA-256 and El Torito metadata, and retains artifacts
+  for one day.
+- The profile removes `archinstall` and does not include Calamares. It has
+  only a MineLinux Live Environment boot option; no Install option is exposed.
+- Current workflow runs #125 (desktop package/greeter validation) and #20
+  (Archiso ISO build) were still in progress at the time of this log entry.
+  No successful SDDM runtime test or ISO build is claimed.
