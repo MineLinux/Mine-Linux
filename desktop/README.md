@@ -28,9 +28,11 @@ makepkg -si
   memory usage and system uptime read from Linux `/proc` interfaces. It is
   read-only and does not require elevated permissions.
 - Mine Notes editor with automatic local persistence; no cloud sync is enabled.
+- labwc autostart fallback: if the shell exits or is unavailable, a recovery
+  terminal displays the exit status and safe diagnostic commands rather than
+  leaving the user at an unexplained blank desktop.
 - Explicit pending-state messaging for settings whose system service integration
   is not implemented; controls do not pretend to change system configuration.
-- labwc session entry and autostart integration supplied by the package.
 
 ## Known limitations
 
@@ -47,7 +49,7 @@ The shell does not yet provide custom window management, widgets, notifications,
 multi-monitor controls or a full MineLinux application suite; labwc supplies
 the underlying window management.
 
-Run `desktop/tests/check-source.sh` for static source checks. CI also compiles
-the application, runs a five-second offscreen QML smoke test and builds the
-Arch package. A real Wayland/labwc session test is still required before calling
+Run `desktop/tests/check-source.sh` for static source checks. CI compiles the
+application, runs a five-second offscreen QML smoke test and builds the Arch
+package. A real Wayland/labwc session test is still required before calling
 this a working desktop release.
