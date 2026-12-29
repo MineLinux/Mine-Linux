@@ -174,9 +174,20 @@ test -f "$AIROOTFS/etc/pacman.conf" || {
     echo "Archiso did not place pacman.conf in the live root filesystem." >&2
     exit 1
 }
-# The temporary CI-local repository is only a build input. Do not leave a
-# file:///workspace entry in the booted live system.
+# The archive snapshot is a build input only. Restore the standard mirrorlist
+# in the booted system so Mine Update can follow Arch's rolling repositories.
+sed -i '/^Server = https:\/\/archive\.archlinux\.org\/repos\//c\Include = /etc/pacman.d/mirrorlist' \
+    "$AIROOTFS/etc/pacman.conf"
+# The temporary CI-local repository is also build-only.
 sed -i '/^\[minelinux-local\]$/,/^$/d' "$AIROOTFS/etc/pacman.conf"
+if grep -q 'archive.archlinux.org/repos' "$AIROOTFS/etc/pacman.conf"; then
+    echo "The live pacman.conf is still pinned to the build snapshot." >&2
+    exit 1
+fi
+if grep -q '^Server = file:///workspace/repo$' "$AIROOTFS/etc/pacman.conf"; then
+    echo "The live pacman.conf still contains the temporary CI repository." >&2
+    exit 1
+fi
 for repo in core extra multilib; do
     pacman-conf --config "$AIROOTFS/etc/pacman.conf" --repo-list | grep -Fxq "$repo" || {
         echo "The live system is missing the [$repo] repository." >&2
