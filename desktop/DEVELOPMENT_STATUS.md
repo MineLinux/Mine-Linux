@@ -14,20 +14,21 @@
 - Mine Settings hub with searchable categories and shared, locally persisted wallpaper/date preferences applied immediately by the shell.
 - Mine Monitor read-only dashboard with live CPU utilisation, logical core count, physical memory usage and uptime sourced from Linux `/proc`.
 - Mine Notes editor with automatic local persistence through Qt Settings; no cloud sync is enabled.
-- Explicit pending-state messaging for settings whose system service integration is not implemented.
-- Arch package version 0.5.0.
-- Static source checks cover first-run, settings, launcher discovery, system metrics and notes persistence.
+- labwc autostart fallback opens a recovery terminal if the shell exits or cannot start.
+- Qt QML resource policy QTP0001 is explicitly configured.
+- Arch package version 0.5.1.
+- Static source checks cover first-run, settings, launcher discovery, system metrics, notes persistence and recovery startup.
 
 ## Verified tests
 
 - GitHub Actions run `52319228877` passed on 2026-12-28 for the earlier baseline.
-- GitHub Actions run `52487185440` (run #42) passed on 2026-12-29 for the earlier frontend: Arch Linux CMake build, source checks, five-second offscreen QML smoke test and unprivileged Arch package build.
-- Mine Monitor, shared preference wiring and Mine Notes were added after run #42. The latest CI run must pass before these additions are marked tested.
+- GitHub Actions run `52488560566` (run #61) passed on 2026-12-29 for desktop commit `1bbdee7` / package 0.5.0: Arch Linux CMake build (31 Ninja steps), all five QML components compiled, static source checks, five-second offscreen QML smoke test and unprivileged Arch package build.
+- Recovery startup, QTP0001 policy and package 0.5.1 were committed after run #61. A new CI run is required for those latest changes.
 - No live Wayland/labwc session has been launched or visually tested.
 
 ## Not yet verified
 
-- Latest Mine Monitor and Mine Notes changes have not yet passed a fresh CI run.
+- Latest recovery-startup and 0.5.1 changes have not yet passed a fresh CI run.
 - No live Wayland/labwc session or actual user interaction test.
 - Authentic Minecraft Java hotbar and panorama assets are not included pending verified redistribution rights.
 - Mine Welcome stores desktop profile preferences only; it does not change system locale, keyboard configuration, timezone, network, users or security settings.
