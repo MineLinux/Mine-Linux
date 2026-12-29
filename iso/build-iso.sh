@@ -131,7 +131,7 @@ fi
 for repo in core extra multilib; do
     awk -v section="[$repo]" '
         $0 == section { found=1; next }
-        /^\\[/ { if (found) exit }
+        /^\[/ { if (found) exit }
         found && $0 == "Include = /etc/pacman.d/mirrorlist" { valid=1 }
         END { exit !(found && valid) }
     ' "$PROFILE/airootfs/etc/pacman.conf" || {
@@ -215,7 +215,7 @@ if ! cmp -s "$PROFILE/airootfs/etc/pacman.conf" "$AIROOTFS/etc/pacman.conf"; the
 for repo in core extra multilib; do
     awk -v section="[$repo]" '
         $0 == section { found=1; next }
-        /^\\[/ { if (found) exit }
+        /^\[/ { if (found) exit }
         found && $0 == "Include = /etc/pacman.d/mirrorlist" { valid=1 }
         END { exit !(found && valid) }
     ' "$AIROOTFS/etc/pacman.conf" || {
