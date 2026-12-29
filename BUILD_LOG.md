@@ -67,20 +67,25 @@ Append chronological entries. Record exact commands, environment, exit status, r
 - Initial CI run #103 / 52493222469 failed during compilation: service test source included ShellBridge.h but its CMake target lacked the desktop/src include path. The main shell target compiled; downstream tests did not run.
 - Corrective CMake change adds desktop/src to the service test target include directories. A fresh CI run is required; no successful validation is claimed yet.
 
-
 ## 2026-12-29 — Desktop CI compositor execution failure and corrective attempt
 - GitHub Actions run #107 / `52498329775` tested commit `d93cdba` and failed in the headless labwc stage.
 - Verified from the job log: Arch package installation completed; CMake configured; all 36 Ninja build steps compiled and linked; mocked service bridge integration passed; service command safety checks passed.
 - First failing operation: executing `/usr/sbin/labwc` returned `Operation not permitted` (exit 126). Diagnostics showed a regular x86-64 ELF executable with mode 0755 on the container overlay filesystem; the mount options did not include `noexec`. The log does not establish a MineLinux compositor or QML defect.
 - Corrective attempt: commit `d427921` updates the headless smoke script to invoke the installed labwc ELF through its declared dynamic loader, avoiding a direct execve of the labwc file without relaxing container security. Commit `f5846df` removes the earlier direct `labwc --version` diagnostic from the workflow so the test can exercise this path.
-- Validation: run #108 / `52498728094` was queued/in progress on the intermediate commit; run #109 / `52498732751` was pending for the current branch head at the time of this entry. No pass is claimed for either run yet.
-- The later source checks, offscreen QML smoke test and unprivileged package build were not reached in run #107. Main remains untouched.
+- Run #108 / `52498728094` tested the intermediate commit but still hit the old workflow's direct `labwc --version` diagnostic; it did not evaluate the loader workaround.
+- Run #109 / `52498732751` successfully launched labwc through its ELF interpreter and initialized its headless output, but the smoke test expected a preselected socket name while labwc created `wayland-0`.
+- Commit `dae5e680d9afe9af068c2e0aa408a4faf9adf44ae50106cd3d7c4d855407f642` unsets WAYLAND_DISPLAY before launching labwc and discovers the compositor-created `wayland-*` socket dynamically.
 
-- Follow-up run #108 / `52498728094` tested intermediate commit `d427921` with the previous workflow version. It reproduced the same direct-execution failure at the diagnostic `labwc --version` (exit 126); it did not reach the updated smoke script. This run does not evaluate the ELF-loader workaround.
-- Current-head run #109 / `52498732751` uses workflow commit `f5846df` and the updated smoke script; it was still in progress at the time of this log update.
-
-## 2026-12-29 — labwc smoke-test socket discovery correction
-- Current-head run #109 / `52498732751` successfully launched labwc through its ELF interpreter. The compositor initialized its headless output and created the default `wayland-0` socket.
-- The smoke test failed because it pre-exported `WAYLAND_DISPLAY=minelinux-test-wayland` and waited for that exact socket, while labwc selected `wayland-0`. This was a test harness assumption mismatch; compositor startup itself succeeded.
-- Commit `dae5e680` unsets WAYLAND_DISPLAY before starting labwc, discovers the compositor-created `wayland-*` socket in XDG_RUNTIME_DIR, and exports the discovered name for the Qt client. This does not alter compositor or runtime security settings.
-- Validation of this correction is pending a fresh current-head workflow. The offscreen smoke test and package build remain unverified for 0.7.0 until the full job passes.
+## 2026-12-29 — Desktop CI 0.7.0 fully passed
+- Workflow run #110 / `52499543207`, tested exact commit `dae5e680d9afe9af068c2e0aa408a4faf9adf44ae50106cd3d7c4d855407f642`: **success**.
+- Environment: GitHub Actions Ubuntu runner with an `archlinux:base-devel` container; installed current Arch Qt 6, labwc and supporting packages.
+- CMake configured and all 36 Ninja build/link steps passed for `minelinux-shell` and `minelinux-service-bridge-test`.
+- Mocked service bridge integration tests passed.
+- Service command safety checks passed.
+- labwc 0.20.3 started via its ELF interpreter, created `wayland-0`, and the MineLinux shell remained alive in the headless Wayland session.
+- labwc autostart recovery tests passed.
+- Desktop static source checks passed.
+- Five-second offscreen Qt shell smoke test passed.
+- Unprivileged Arch `makepkg` completed successfully and produced `minelinux-shell 0.7.0-1` and its debug package.
+- This is verified desktop CI evidence only. It does not establish physical hardware compatibility, an Archiso build, UEFI boot, SDDM integration, Calamares installation, installed-system boot, or ISO release qualification.
+- Main branch was not modified or merged.
