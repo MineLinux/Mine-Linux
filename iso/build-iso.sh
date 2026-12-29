@@ -104,6 +104,8 @@ ln -sfn /dev/null \
 mkdir -p "$PROFILE/airootfs/etc/systemd/user/default.target.wants"
 ln -sfn /usr/lib/systemd/user/pipewire.socket \
     "$PROFILE/airootfs/etc/systemd/user/default.target.wants/pipewire.socket"
+ln -sfn /usr/lib/systemd/user/pipewire-pulse.socket \
+    "$PROFILE/airootfs/etc/systemd/user/default.target.wants/pipewire-pulse.socket"
 ln -sfn /usr/lib/systemd/user/wireplumber.service \
     "$PROFILE/airootfs/etc/systemd/user/default.target.wants/wireplumber.service"
 
