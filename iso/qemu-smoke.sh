@@ -68,7 +68,7 @@ done
 greeter_found=0
 for _ in $(seq 1 36); do
     kill -0 "$QEMU_PID" 2>/dev/null || { cat "$SERIAL" 2>/dev/null || true; exit 1; }
-    printf 'screendump %s\\n' "$GREETER_IMAGE" | socat - "UNIX-CONNECT:$MONITOR" >/dev/null
+    printf 'screendump %s\\n' "$GREETER_IMAGE" | socat -u - "UNIX-CONNECT:$MONITOR" >/dev/null
     if [[ -s "$GREETER_IMAGE" ]]; then
         tesseract "$GREETER_IMAGE" stdout 2>/dev/null > "$GREETER_TEXT"
         if grep -Eiq 'Try MineLinux|Enter world|Password' "$GREETER_TEXT"; then
