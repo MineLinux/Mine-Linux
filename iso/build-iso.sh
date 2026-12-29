@@ -168,10 +168,19 @@ grep -q 'MineLinux' "$PROFILE/syslinux/archiso_sys-linux.cfg" 2>/dev/null || \
     grep -Rqs 'MineLinux' "$PROFILE/syslinux" "$PROFILE/efiboot"
 
 # Installer must not be shipped or advertised in this pre-installer image.
-# Check package names as complete lines and inspect only boot-menu title/label
-# directives. Broad recursive scans of boot config text can mistake comments,
-# documentation or kernel command-line text for a selectable installer entry.
-if grep -Eq '^[[:space:]]*(archinstall|calamares)[[:space:]]*
+# Match package names as exact tokens. The upstream Archiso "install medium"
+# wording is not an installer menu option; only a dedicated MineLinux install
+# action or installer frontend/package must be rejected.
+if grep -Eq '^[[:space:]]*(archinstall|calamares)[[:space:]]*$' "$PROFILE/packages.x86_64"; then
+    echo "Installer package unexpectedly present in packages.x86_64:" >&2
+    grep -En '^[[:space:]]*(archinstall|calamares)[[:space:]]*$' "$PROFILE/packages.x86_64" >&2
+    exit 1
+fi
+if grep -RniE '^[[:space:]]*(menu[[:space:]]+label|label|title)[[:space:]].*([Ii]nstall[[:space:]]+MineLinux|[Cc]alamares)' \
+    "$PROFILE/syslinux" "$PROFILE/efiboot"; then
+    echo "Installer boot-menu entry unexpectedly present." >&2
+    exit 1
+fi
 
 printf 'ISO: %s\n' "$ISO"
 printf 'SHA256: %s\n' "$(cut -d' ' -f1 "$ISO.sha256")"
