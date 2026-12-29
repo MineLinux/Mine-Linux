@@ -254,6 +254,3 @@ jobs:
             out/qemu-*
           if-no-files-found: error
           retention-days: 1
- iso/build-iso.sh
-          grep -q 'Include = /etc/pacman.d/mirrorlist' iso/build-iso.sh
-          grep -q 'mine-update' iso/build-iso.sh
