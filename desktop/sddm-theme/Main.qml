@@ -116,6 +116,33 @@ Rectangle {
         }
 
         Button {
+            id: liveButton
+            width: parent.width
+            height: 48
+            text: "Try MineLinux (Live)"
+            onClicked: {
+                if (root.authenticating)
+                    return
+                root.authenticating = true
+                root.loginMessage = "Starting the temporary live session..."
+                sddm.login("mine-live", "", sessionModel.lastIndex)
+            }
+            background: Rectangle {
+                color: liveButton.down ? "#263f32" : "#1c3028"
+                border.color: "#82b875"
+                border.width: 2
+                radius: 3
+            }
+            contentItem: Text {
+                text: liveButton.text
+                color: "#dcebd5"
+                font.pixelSize: 15
+                horizontalAlignment: Text.AlignHCenter
+                verticalAlignment: Text.AlignVCenter
+            }
+        }
+
+        Button {
             id: loginButton
             width: parent.width
             height: 54
