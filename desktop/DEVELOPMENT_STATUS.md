@@ -1,7 +1,7 @@
 # MineLinux Desktop Development Status
 
 **Branch:** `feat/gui-first-development`
-**Updated:** 2026-12-29
+**Updated:** 2026-12-30
 **Execution focus:** GUI first; Arch integration, ISO packaging and release validation follow the desktop gates.
 
 ## Current verified baseline
@@ -16,13 +16,14 @@
 ## Current CI evidence and known issue
 
 - Earlier package 0.5.0 CI run #61 passed build, QML compilation, source checks, offscreen smoke test and unprivileged Arch package build.
-- Package 0.7.0 CI run #103 failed while compiling the service-bridge test because the test target could not locate `ShellBridge.h`.
-- The source branch records a corrective include-directory change, but a fresh successful CI run is still required.
-- No physical hardware, full real Wayland session, complete service integration or ISO installation validation is claimed by this status.
+- Package 0.7.0's service-test include-path failure from run #103 was corrected; run #110 subsequently passed the 0.7.0 build, mocked service tests, headless labwc smoke, offscreen smoke, static checks and Arch package build on its exact tested commit.
+- The current GUI-first branch adds desktop-entry metadata search, category filtering, keyboard-first launcher navigation and accessible hotbar buttons.
+- Current branch commit `4f77427f68c3999aed392a2a8375c083ef6e04a0a163bf8357002b98f01dac2c` is being tested by workflow run #146 (`52586097173`); the job was still in progress at the time of this update. No result is claimed yet.
+- No local CMake build, independent QML compile, visual labwc session or physical hardware test was performed in this review.
 
 ## Current milestone
 
-**G0 — GUI-first execution plan and isolated branch:** branch created from `desktop-ui-foundation`; end-to-end roadmap added. This is a planning/documentation milestone, not a GUI completion claim.
+**G1 — Initial keyboard-first launcher/hotbar implementation:** source changes committed on `feat/gui-first-development` (commits `7507be3`, `7b948d6`, `01184c2`, `07499f7`, `4f77427`). CI run #146 is pending. This is an implementation milestone, not a runtime or GUI completion claim.
 
 ## Next implementation tasks
 
@@ -45,3 +46,13 @@
 ## Architecture boundary
 
 labwc remains the compositor/window manager. The MineLinux Qt/QML shell is a Wayland client. Do not introduce Plasma, GNOME or a second compositor. Privileged operations remain outside the shell process.
+
+
+## 2026-12-30 — Source review findings
+
+- Launcher now searches installed desktop-entry name, generic name, comment, desktop ID, keywords and categories; category filtering is populated from discovered desktop entries.
+- Launcher opens with search focus, supports Down to enter the grid, arrow-key grid navigation, Enter activation and Escape dismissal.
+- Hotbar actions are now accessible Qt Quick Buttons with accessible names/descriptions, hover labels and visible keyboard focus.
+- Static regression checks assert the new metadata and accessibility paths. These are source assertions, not runtime interaction tests.
+- Follow-up defect/risk: the hotbar's `Files` action is hard-coded to desktop ID `org.kde.dolphin`, but `desktop/PKGBUILD` does not install or depend on Dolphin. On a minimal MineLinux install this action may fail; replace with a generic default-file-manager launch or a verified installed file-manager choice before sign-off.
+- Remaining launcher gaps: favorites/recent apps, focus restoration on close, explicit no-results/loading states and runtime verification. Hotbar running/active-window awareness and pinning remain unimplemented.
