@@ -170,6 +170,8 @@ Rectangle {
                         visible: root.activeCategory === "Bluetooth"
                         Button { text: "Power on"; onClicked: if (root.bridge) root.bridge.setBluetoothEnabled(true) }
                         Button { text: "Power off"; onClicked: if (root.bridge) root.bridge.setBluetoothEnabled(false) }
+                        Button { text: "Scan 15s"; onClicked: if (root.bridge) root.bridge.startBluetoothDiscovery() }
+                        Button { text: "Stop scan"; onClicked: if (root.bridge) root.bridge.stopBluetoothDiscovery() }
                         Button { text: "Refresh"; onClicked: if (root.bridge) root.bridge.refreshBluetoothDevices() }
                     }
                     ComboBox {
