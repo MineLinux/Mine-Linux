@@ -163,6 +163,17 @@ void ShellBridge::setBluetoothEnabled(bool enabled)
 {
     runServiceCommand("bluetooth","bluetoothctl",{"power",enabled?"on":"off"}); QTimer::singleShot(700,this,&ShellBridge::refreshServiceStatus);
 }
+void ShellBridge::startBluetoothDiscovery()
+{
+    runServiceCommand("bluetooth","bluetoothctl",{"scan","on"},"Scanning for Bluetooth devices");
+    QTimer::singleShot(15000,this,&ShellBridge::stopBluetoothDiscovery);
+    QTimer::singleShot(3000,this,&ShellBridge::refreshBluetoothDevices);
+}
+void ShellBridge::stopBluetoothDiscovery()
+{
+    runServiceCommand("bluetooth","bluetoothctl",{"scan","off"},"Bluetooth scan stopped");
+    refreshBluetoothDevices();
+}
 void ShellBridge::connectBluetoothDevice(const QString &address)
 {
     static const QRegularExpression mac("^(?:[0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}$");
