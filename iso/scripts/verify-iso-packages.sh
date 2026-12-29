@@ -43,7 +43,7 @@ docker run --rm --privileged -v "$ROOTFS:/mnt/rootfs" archlinux:base-devel bash 
       exit 1
     }
   done
-  chroot "$root" pacman -Q pacman pacman-contrib
+  chroot "$root" pacman -Q pacman pacman-contrib sudo
   chroot "$root" /usr/bin/bash -c "command -v checkupdates"
   chroot "$root" pacman -Sy --noconfirm
   chroot "$root" pacman -Ss firefox | grep -q "extra/firefox"
