@@ -74,6 +74,7 @@ jobs:
             out/*.iso
             out/*.sha256
             out/BUILD-MANIFEST.txt
+            out/PACKAGE-MANIFEST.txt
             out/ELTORITO-REPORT.txt
           if-no-files-found: error
           retention-days: 1
