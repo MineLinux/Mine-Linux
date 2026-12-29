@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Mine Update
+Comment=Check for and install MineLinux rolling-release updates
+Exec=foot -e /usr/bin/mine-update menu
+Icon=system-software-update
+Terminal=false
+Categories=System;Settings;
