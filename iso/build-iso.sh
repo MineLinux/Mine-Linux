@@ -45,6 +45,7 @@ xorg-server
 xorg-xwayland
 networkmanager
 pipewire
+pipewire-pulse
 wireplumber
 bluez
 bluez-utils
