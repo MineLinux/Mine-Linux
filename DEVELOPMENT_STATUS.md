@@ -91,3 +91,5 @@ All requirements in `PROJECT_BLUEPRINT.md` remain approved. Documentation and pa
 - Commits `d427921` and `f5846df` adjust the headless labwc smoke launcher to invoke labwc through its ELF interpreter and remove a direct-execution diagnostic that would otherwise fail before the smoke test.
 - CI validation of this correction is pending. Do not mark 0.7.0 tested until the current-head workflow completes all stages.
 - The offscreen QML smoke test, source checks and unprivileged package build remain unverified for 0.7.0 because run #107 stopped before those stages.
+
+- Follow-up run #108 / `52498728094` failed at the old workflow's direct `labwc --version` diagnostic, before reaching the revised smoke script. It does not test the ELF-loader workaround. Current-head run #109 / `52498732751` is the first run using the revised workflow and remains pending final log inspection.
