@@ -10,3 +10,20 @@ If a MineLinux package repository is introduced, sign metadata/packages, documen
 The preinstalled command uses pacman safely, prevents concurrent package managers, preserves signature verification and package locks, explains proposed changes, reports partial failures and offers recovery guidance. No silent destructive cleanup or unreviewed repository changes. Preserve logs and exit codes.
 
 Record release version, source commit, build time, package manifest, channel, checksum, signature, qualification status, changelog and known issues.
+
+
+### Current ISO implementation
+
+The live profile enables the official `core`, `extra` and `multilib`
+repositories against the pinned Arch Linux Archive snapshot. The temporary
+`minelinux-local` repository exists only during image construction and is
+removed from the live image before validation.
+
+The ISO installs `/usr/bin/mine-update`. Its interactive menu separates
+checking from applying a full upgrade. Privileged actions use polkit
+authorization, serialize Mine Update runs with `flock`, refuse to proceed
+when pacman's database lock already exists, retain pacman signature checking,
+leave pacman's normal transaction confirmation enabled, and log operations to
+`/var/log/mine-update.log`. It does not delete locks, remove packages, or
+perform unattended upgrades. Hardware/session and installed-system
+authorization behavior still requires QEMU and installed-system testing.
