@@ -12,7 +12,18 @@ export WLR_LIBINPUT_NO_DEVICES=1
 export WLR_RENDERER=pixman
 export QT_QPA_PLATFORM=wayland
 export QT_QUICK_BACKEND=software
-labwc -d >"$tmp/labwc.log" 2>&1 &
+
+# Some restricted CI container runtimes reject execve() of the labwc ELF
+# itself with EPERM. Invoke its declared ELF interpreter instead; this keeps
+# the same installed labwc binary and does not relax container security.
+labwc_bin="$(command -v labwc)"
+labwc_loader="$(readelf -l "$labwc_bin" | sed -n 's/.*interpreter: \(.*\)]/\1/p')"
+if [[ -z "$labwc_loader" || ! -x "$labwc_loader" ]]; then
+  echo "Could not resolve the ELF interpreter for $labwc_bin." >&2
+  exit 1
+fi
+"$labwc_loader" "$labwc_bin" --version
+"$labwc_loader" "$labwc_bin" -d >"$tmp/labwc.log" 2>&1 &
 compositor_pid=$!
 cleanup() {
   kill "$compositor_pid" 2>/dev/null || true
