@@ -106,7 +106,7 @@ ApplicationWindow {
             model: [
                 { label: "Launcher", glyph: "◆", action: "launcher" },
                 { label: "Mine Terminal", glyph: ">_", action: "terminal" },
-                { label: "Mine Explorer", glyph: "▤", action: "files" },
+                { label: "Files", glyph: "▤", action: "files" },
                 { label: "Web Browser", glyph: "◎", action: "web" },
                 { label: "Mine Settings", glyph: "⚙", action: "settings" },
                 { label: "Mine Update", glyph: "↻", action: "update" },
@@ -115,53 +115,57 @@ ApplicationWindow {
                 { label: "Workspaces", glyph: "▦", action: "workspace" }
             ]
 
-            delegate: Item {
+            delegate: Button {
                 required property var modelData
                 width: (hotbarItems.width - hotbarItems.spacing * 8) / 9
                 height: hotbarItems.height
+                hoverEnabled: true
+                text: modelData.glyph
+                Accessible.name: modelData.label
+                Accessible.description: "Open " + modelData.label
+                ToolTip.visible: hovered
+                ToolTip.text: modelData.label
+                ToolTip.delay: 450
 
-                Text {
-                    anchors.centerIn: parent
-                    text: modelData.glyph
+                contentItem: Text {
+                    text: parent.text
                     color: "#ffffff"
                     font.pixelSize: 21
                     font.bold: true
+                    horizontalAlignment: Text.AlignHCenter
+                    verticalAlignment: Text.AlignVCenter
+                }
+                background: Rectangle {
+                    radius: 4
+                    color: parent.down ? "#667d8e99" : parent.hovered ? "#447d8e99" : "transparent"
+                    border.width: parent.activeFocus ? 2 : 0
+                    border.color: "#a8f0b5"
                 }
 
-                MouseArea {
-                    id: mouse
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    onClicked: {
-                        switch (modelData.action) {
-                        case "launcher": root.launcherOpen = !root.launcherOpen; break
-                        case "terminal":
-                            if (!shellBridge.launchTerminal()) root.statusMessage = "Mine Terminal could not be started."
-                            break
-                        case "files":
-                            if (!shellBridge.launchDesktopEntry("org.kde.dolphin")) root.statusMessage = "Mine Explorer is not installed or has no registered launcher."
-                            break
-                        case "web":
-                            if (!shellBridge.launchDesktopEntry("firefox")) root.statusMessage = "No Firefox desktop entry was found."
-                            break
-                        case "settings": root.settingsOpen = true; break
-                        case "update":
-                            if (!shellBridge.launchUpdater()) root.statusMessage = "Mine Update is not installed yet."
-                            break
-                        case "notes": root.notesOpen = true; break
-                        case "monitor": root.monitorOpen = true; break
-                        default:
-                            root.statusMessage = modelData.label + " integration is not available in this build."
-                            break
-                        }
+                onClicked: {
+                    switch (modelData.action) {
+                    case "launcher": root.launcherOpen = !root.launcherOpen; break
+                    case "terminal":
+                        if (!shellBridge.launchTerminal()) root.statusMessage = "Mine Terminal could not be started."
+                        break
+                    case "files":
+                        if (!shellBridge.launchDesktopEntry("org.kde.dolphin")) root.statusMessage = "The Files application is not installed or has no registered launcher."
+                        break
+                    case "web":
+                        if (!shellBridge.launchDesktopEntry("firefox")) root.statusMessage = "No Firefox desktop entry was found."
+                        break
+                    case "settings": root.settingsOpen = true; break
+                    case "update":
+                        if (!shellBridge.launchUpdater()) root.statusMessage = "Mine Update is not installed yet."
+                        break
+                    case "notes": root.notesOpen = true; break
+                    case "monitor": root.monitorOpen = true; break
+                    default:
+                        root.statusMessage = modelData.label + " integration is not available in this build."
+                        break
                     }
                 }
-
-                ToolTip.visible: mouse.containsMouse
-                ToolTip.text: modelData.label
-                ToolTip.delay: 450
-            }
-        }
+            }        }
     }
 
     Rectangle {
@@ -257,24 +261,43 @@ ApplicationWindow {
 
         property var filteredApplications: []
 
+        function updateCategories() {
+            const categories = new Set()
+            shellBridge.applications.forEach(app => {
+                (app.categories || []).forEach(category => categories.add(category))
+            })
+            categoryFilter.model = ["All applications"].concat(Array.from(categories).sort())
+        }
+
         function updateFilter(query) {
             const term = query.trim().toLowerCase()
             const builtins = [
-                { id: "__settings", name: "Mine Settings", icon: "preferences-system" },
-                { id: "__monitor", name: "Mine Monitor", icon: "utilities-system-monitor" },
-                { id: "__notes", name: "Mine Notes", icon: "accessories-text-editor" }
+                { id: "__settings", name: "Mine Settings", icon: "preferences-system", genericName: "System preferences", categories: ["Settings"] },
+                { id: "__monitor", name: "Mine Monitor", icon: "utilities-system-monitor", genericName: "System monitor", categories: ["System", "Utilities"] },
+                { id: "__notes", name: "Mine Notes", icon: "accessories-text-editor", genericName: "Text editor", categories: ["Office", "Utilities"] }
             ]
             const allApplications = builtins.concat(shellBridge.applications)
-            filteredApplications = allApplications.filter(app =>
-                term.length === 0 ||
-                app.name.toLowerCase().includes(term) ||
-                app.id.toLowerCase().includes(term))
+            const selectedCategory = categoryFilter.currentText
+            filteredApplications = allApplications.filter(app => {
+                const searchable = [
+                    app.name, app.genericName, app.comment, app.id,
+                    (app.keywords || []).join(" "),
+                    (app.categories || []).join(" ")
+                ].join(" ").toLowerCase()
+                const matchesText = term.length === 0 || searchable.includes(term)
+                const matchesCategory = selectedCategory === "All applications" ||
+                    (app.categories || []).includes(selectedCategory)
+                return matchesText && matchesCategory
+            })
+            appGrid.currentIndex = filteredApplications.length > 0 ? 0 : -1
         }
 
         onVisibleChanged: {
             if (visible) {
                 shellBridge.refreshApplications()
+                updateCategories()
                 updateFilter(search.text)
+                Qt.callLater(function() { search.forceActiveFocus() })
             }
         }
 
@@ -300,6 +323,25 @@ ApplicationWindow {
                 Layout.fillWidth: true
                 placeholderText: "Search installed applications"
                 onTextChanged: launcherPanel.updateFilter(text)
+                Keys.onDownPressed: function(event) {
+                    if (appGrid.count > 0) {
+                        appGrid.currentIndex = 0
+                        appGrid.forceActiveFocus()
+                    }
+                    event.accepted = true
+                }
+                Keys.onEscapePressed: function(event) {
+                    root.launcherOpen = false
+                    event.accepted = true
+                }
+            }
+
+            ComboBox {
+                id: categoryFilter
+                Layout.fillWidth: true
+                model: ["All applications"]
+                Accessible.name: "Filter applications by category"
+                onCurrentTextChanged: launcherPanel.updateFilter(search.text)
             }
 
             GridView {
@@ -309,7 +351,13 @@ ApplicationWindow {
                 clip: true
                 cellWidth: 142
                 cellHeight: 92
+                keyNavigationEnabled: true
+                keyNavigationWraps: true
                 model: launcherPanel.filteredApplications
+                Keys.onReturnPressed: function(event) {
+                    if (currentItem) currentItem.click()
+                    event.accepted = true
+                }
 
                 delegate: Button {
                     required property var modelData
