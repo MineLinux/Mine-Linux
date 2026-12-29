@@ -12,8 +12,8 @@ ApplicationWindow {
 
     property bool launcherOpen: false
     property bool settingsOpen: false
+    property bool monitorOpen: false
     property string statusMessage: ""
-    property bool welcomeComplete: preferences.welcomeComplete
 
     Settings {
         id: preferences
@@ -22,6 +22,13 @@ ApplicationWindow {
         property string language: "English (United States)"
         property string keyboard: "Default"
         property string timezone: "System default"
+    }
+
+    Settings {
+        id: desktopPreferences
+        category: "DesktopPreferences"
+        property string wallpaperMode: "Panorama (when installed)"
+        property bool showDate: true
     }
 
     Timer {
@@ -42,6 +49,7 @@ ApplicationWindow {
     Image {
         anchors.fill: parent
         source: "file:///usr/share/backgrounds/minelinux/panorama.jpg"
+        visible: desktopPreferences.wallpaperMode === "Panorama (when installed)"
         fillMode: Image.PreserveAspectCrop
         asynchronous: true
         opacity: 0.72
@@ -62,6 +70,7 @@ ApplicationWindow {
             font.weight: Font.DemiBold
         }
         Text {
+            visible: desktopPreferences.showDate
             text: Qt.formatDate(new Date(), "dddd, d MMMM")
             color: "#d5e0e7"
             font.pixelSize: 14
@@ -133,6 +142,7 @@ ApplicationWindow {
                         case "update":
                             if (!shellBridge.launchUpdater()) root.statusMessage = "Mine Update is not installed yet."
                             break
+                        case "monitor": root.monitorOpen = true; break
                         default:
                             root.statusMessage = modelData.label + " integration is not available in this build."
                             break
@@ -206,7 +216,10 @@ ApplicationWindow {
 
         function updateFilter(query) {
             const term = query.trim().toLowerCase()
-            const builtins = [{ id: "__settings", name: "Mine Settings", icon: "preferences-system" }]
+            const builtins = [
+                { id: "__settings", name: "Mine Settings", icon: "preferences-system" },
+                { id: "__monitor", name: "Mine Monitor", icon: "utilities-system-monitor" }
+            ]
             const allApplications = builtins.concat(shellBridge.applications)
             filteredApplications = allApplications.filter(app =>
                 term.length === 0 ||
@@ -264,6 +277,8 @@ ApplicationWindow {
                     onClicked: {
                         if (modelData.id === "__settings") {
                             root.settingsOpen = true
+                        } else if (modelData.id === "__monitor") {
+                            root.monitorOpen = true
                         } else if (!shellBridge.launchDesktopEntry(modelData.id)) {
                             root.statusMessage = "Could not launch " + modelData.name + "."
                         }
@@ -286,6 +301,14 @@ ApplicationWindow {
         width: Math.min(parent.width - 36, 920)
         height: Math.min(parent.height - 70, 620)
         onCloseRequested: root.settingsOpen = false
+    }
+
+    MineMonitor {
+        visible: root.monitorOpen
+        anchors.centerIn: parent
+        width: Math.min(parent.width - 36, 900)
+        height: Math.min(parent.height - 70, 590)
+        onCloseRequested: root.monitorOpen = false
     }
 
     MineWelcome {
@@ -311,7 +334,8 @@ ApplicationWindow {
     Shortcut {
         sequence: "Escape"
         onActivated: {
-            if (root.settingsOpen) root.settingsOpen = false
+            if (root.monitorOpen) root.monitorOpen = false
+            else if (root.settingsOpen) root.settingsOpen = false
             else root.launcherOpen = false
         }
     }
