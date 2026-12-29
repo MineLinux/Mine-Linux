@@ -184,8 +184,114 @@ if grep -q 'archive.archlinux.org/repos' "$AIROOTFS/etc/pacman.conf"; then
     echo "The live pacman.conf is still pinned to the build snapshot." >&2
     exit 1
 fi
-if grep -q '^Server = file:///workspace/repo$' "$AIROOTFS/etc/pacman.conf"; then
+if grep -q '^Server = file:///workspace/repofor repo in core extra multilib; do
+    pacman-conf --config "$AIROOTFS/etc/pacman.conf" --repo-list | grep -Fxq "$repo" || {
+        echo "The live system is missing the [$repo] repository." >&2
+        exit 1
+    }
+done
+if [[ -d "$AIROOTFS/var/lib/pacman/local" ]]; then
+    pacman --config "$AIROOTFS/etc/pacman.conf" --root "$AIROOTFS" \
+        --dbpath "$AIROOTFS/var/lib/pacman" -Q > "$OUT_DIR/PACKAGE-MANIFEST.txt"
+else
+    echo "Archiso did not retain the package database at the expected path." >&2
+    exit 1
+fi
+
+mapfile -t isos < <(find "$OUT_DIR" -maxdepth 1 -type f -name '*.iso' -print)
+[[ "${#isos[@]}" -eq 1 ]] || { echo "Expected exactly one ISO, found ${#isos[@]}" >&2; exit 1; }
+ISO="${isos[0]}"
+test -x "$AIROOTFS/usr/bin/mine-update" || {
+    echo "Preinstalled mine-update command is missing from the live rootfs." >&2
+    exit 1
+}
+grep -q '^\[multilib\]$' "$AIROOTFS/etc/pacman.conf" || {
+    echo "The live system pacman.conf does not enable [multilib]." >&2
+    exit 1
+}
+sha256sum "$ISO" > "$ISO.sha256"
+sha256sum -c "$ISO.sha256"
+
+command -v xorriso >/dev/null
+xorriso -indev "$ISO" -report_el_torito plain > "$OUT_DIR/ELTORITO-REPORT.txt" 2>&1
+grep -q 'El Torito' "$OUT_DIR/ELTORITO-REPORT.txt"
+grep -q 'MineLinux' "$PROFILE/syslinux/archiso_sys-linux.cfg" 2>/dev/null || \
+    grep -Rqs 'MineLinux' "$PROFILE/syslinux" "$PROFILE/efiboot"
+
+# Installer must not be shipped or advertised in this pre-installer image.
+# Match package names as exact tokens. The upstream Archiso "install medium"
+# wording is not an installer menu option; only a dedicated MineLinux install
+# action or installer frontend/package must be rejected.
+if grep -Eq '^[[:space:]]*(archinstall|calamares)[[:space:]]*$' "$PROFILE/packages.x86_64"; then
+    echo "Installer package unexpectedly present in packages.x86_64:" >&2
+    grep -En '^[[:space:]]*(archinstall|calamares)[[:space:]]*$' "$PROFILE/packages.x86_64" >&2
+    exit 1
+fi
+if grep -RniE '^[[:space:]]*(menu[[:space:]]+label|label|title)[[:space:]].*([Ii]nstall[[:space:]]+MineLinux|[Cc]alamares)' \
+    "$PROFILE/syslinux" "$PROFILE/efiboot"; then
+    echo "Installer boot-menu entry unexpectedly present." >&2
+    exit 1
+fi
+
+printf 'ISO: %s\n' "$ISO"
+printf 'SHA256: %s\n' "$(cut -d' ' -f1 "$ISO.sha256")"
+ "$AIROOTFS/etc/pacman.conf"; then
     echo "The live pacman.conf still contains the temporary CI repository." >&2
+    exit 1
+fi
+if [[ "$(grep -c '^Include = /etc/pacman.d/mirrorlistfor repo in core extra multilib; do
+    pacman-conf --config "$AIROOTFS/etc/pacman.conf" --repo-list | grep -Fxq "$repo" || {
+        echo "The live system is missing the [$repo] repository." >&2
+        exit 1
+    }
+done
+if [[ -d "$AIROOTFS/var/lib/pacman/local" ]]; then
+    pacman --config "$AIROOTFS/etc/pacman.conf" --root "$AIROOTFS" \
+        --dbpath "$AIROOTFS/var/lib/pacman" -Q > "$OUT_DIR/PACKAGE-MANIFEST.txt"
+else
+    echo "Archiso did not retain the package database at the expected path." >&2
+    exit 1
+fi
+
+mapfile -t isos < <(find "$OUT_DIR" -maxdepth 1 -type f -name '*.iso' -print)
+[[ "${#isos[@]}" -eq 1 ]] || { echo "Expected exactly one ISO, found ${#isos[@]}" >&2; exit 1; }
+ISO="${isos[0]}"
+test -x "$AIROOTFS/usr/bin/mine-update" || {
+    echo "Preinstalled mine-update command is missing from the live rootfs." >&2
+    exit 1
+}
+grep -q '^\[multilib\]$' "$AIROOTFS/etc/pacman.conf" || {
+    echo "The live system pacman.conf does not enable [multilib]." >&2
+    exit 1
+}
+sha256sum "$ISO" > "$ISO.sha256"
+sha256sum -c "$ISO.sha256"
+
+command -v xorriso >/dev/null
+xorriso -indev "$ISO" -report_el_torito plain > "$OUT_DIR/ELTORITO-REPORT.txt" 2>&1
+grep -q 'El Torito' "$OUT_DIR/ELTORITO-REPORT.txt"
+grep -q 'MineLinux' "$PROFILE/syslinux/archiso_sys-linux.cfg" 2>/dev/null || \
+    grep -Rqs 'MineLinux' "$PROFILE/syslinux" "$PROFILE/efiboot"
+
+# Installer must not be shipped or advertised in this pre-installer image.
+# Match package names as exact tokens. The upstream Archiso "install medium"
+# wording is not an installer menu option; only a dedicated MineLinux install
+# action or installer frontend/package must be rejected.
+if grep -Eq '^[[:space:]]*(archinstall|calamares)[[:space:]]*$' "$PROFILE/packages.x86_64"; then
+    echo "Installer package unexpectedly present in packages.x86_64:" >&2
+    grep -En '^[[:space:]]*(archinstall|calamares)[[:space:]]*$' "$PROFILE/packages.x86_64" >&2
+    exit 1
+fi
+if grep -RniE '^[[:space:]]*(menu[[:space:]]+label|label|title)[[:space:]].*([Ii]nstall[[:space:]]+MineLinux|[Cc]alamares)' \
+    "$PROFILE/syslinux" "$PROFILE/efiboot"; then
+    echo "Installer boot-menu entry unexpectedly present." >&2
+    exit 1
+fi
+
+printf 'ISO: %s\n' "$ISO"
+printf 'SHA256: %s\n' "$(cut -d' ' -f1 "$ISO.sha256")"
+ "$AIROOTFS/etc/pacman.conf")" -lt 3 ]]; then
+    echo "The live pacman.conf must use the rolling mirrorlist for core, extra and multilib." >&2
     exit 1
 fi
 for repo in core extra multilib; do
