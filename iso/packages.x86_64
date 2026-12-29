@@ -26,3 +26,4 @@ xdg-user-dirs
 xdg-desktop-portal
 xdg-desktop-portal-wlr
 polkit
+pacman-contrib
