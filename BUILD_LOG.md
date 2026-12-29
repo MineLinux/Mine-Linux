@@ -11,7 +11,7 @@ Append chronological entries. Record exact commands, environment, exit status, r
 - Result: GitHub recursive tree verification passed; all 17 expected Markdown/documentation/license paths exist. LICENSE length matches the previous repository's 35,129-byte file. No OS build was run.
 
 ## 2026-12-28 — Desktop strategy and Archiso plan
-- Added the user's OS UI development guide as documentation/design/HOW_TO_DEVELOP_AN_OS_UI.md.
+- Added the user's OS UI development guide as documentation/design/HOW_TO_DEVELOP_AN_OS_UI.md. 
 - Added approved custom Qt 6/QML + Wayland + labwc desktop strategy; KDE libraries may be selectively reused, but Plasma is not the desktop.
 - Added an Archiso-source-based ISO build plan with careful user-facing MineLinux rebranding while preserving upstream attribution and technical provenance.
 - Clarified planning is a reference-only branch and is not intended to merge. No additional branch was created. No Archiso build was started.
@@ -32,10 +32,11 @@ Append chronological entries. Record exact commands, environment, exit status, r
 - This validates compilation, QML module loading in offscreen mode, and package creation; it does not validate a real labwc/Wayland session or visual behavior.
 
 ## 2026-12-29 — Desktop frontend expansion
-- Added MineWelcome.qml: first-run language, keyboard and timezone preference selection with a completion gate.
-- Added MineSettings.qml: searchable settings categories and locally persisted appearance/desktop preferences. Categories without service backends are explicitly marked pending and cannot masquerade as functional system controls.
+- Added MineWelcome.qml: first-run language, keyboard and timezone preference selection with saved progress and a persistent completion gate.
+- Added MineSettings.qml: searchable settings categories and locally persisted appearance/desktop preferences. Categories without service backends are explicitly marked pending.
 - Reworked Main.qml to integrate the wizard/settings hub, launcher actions, local clock and visible launch-failure feedback.
+- Added ShellBridge discovery of installed .desktop application entries from user/system application directories; launcher now filters and launches discovered entries through gtk-launch.
 - Registered the new QML components in CMake and bumped the Arch package version to 0.3.0.
-- Corrected and expanded static source checks.
-- GitHub commits: Mine Welcome 606b8f7; Mine Settings 4986fc5; shell integration 5a1e89d; QML registration ed57d18; test correction pending CI.
-- Validation: no new build/test result is claimed until the corresponding GitHub Actions run completes.
+- Extended static source checks and desktop implementation documentation.
+- GitHub commits include 606b8f7 (Mine Welcome), 4986fc5 (Mine Settings), 5a1e89d (shell integration), ed57d18 (QML registration), 9b31ea8 (package version), 3f6e555 (static checks), 7d36bc2 (resumable setup), and the application discovery commits.
+- Validation: no fresh build/test result is claimed yet; the new implementation is waiting for GitHub Actions verification.
