@@ -137,6 +137,7 @@ Rectangle {
             width: parent.width
             height: 48
             text: "Try MineLinux (Live)"
+            enabled: !root.authenticating && sessionSelector.currentIndex >= 0
             onClicked: {
                 if (root.authenticating)
                     return
