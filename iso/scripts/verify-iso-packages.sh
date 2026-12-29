@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
-ROOT="$(cd -- "$(dirname -- "\${BASH_SOURCE[0]}")/../.." && pwd)"
-ISO="\${1:-}"
+ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd)"
+ISO="${1:-}"
 die() { printf 'ERROR: %s\n' "$*" >&2; exit 1; }
 [[ -n "$ISO" && -f "$ISO" ]] || die "Usage: $0 path/to/minelinux.iso"
 command -v xorriso >/dev/null 2>&1 || die "xorriso is required."
@@ -25,7 +25,7 @@ unsquashfs -no-progress -d "$ROOTFS" "$SQUASHFS" >/dev/null
 PACMAN_CONF="$ROOTFS/etc/pacman.conf"
 [[ -s "$PACMAN_CONF" ]] || die "ISO root filesystem has no /etc/pacman.conf."
 for repo in core extra multilib; do
-  grep -Eq "^[[:space:]]*\\[$repo\\][[:space:]]*$" "$PACMAN_CONF" ||
+  grep -Eq "^[[:space:]]*\[$repo\][[:space:]]*$" "$PACMAN_CONF" ||
     die "ISO pacman.conf is missing active [$repo] repository."
 done
 
