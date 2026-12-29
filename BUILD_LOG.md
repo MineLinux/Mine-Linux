@@ -352,3 +352,14 @@ Append chronological entries. Record exact commands, environment, exit status, r
 - Corrected the underlying UX rather than weakening the check: rebranded the BIOS/syslinux menu labels and help text to "MineLinux Live Environment"; rebranded UEFI systemd-boot entry titles too. The installer guard now inspects actual boot-menu directives only, rather than arbitrary explanatory text.
 - Change committed as `fbe99e5f8ac53e39f2813a88ed8c3195f50ee5db35a158d69e07abf6d466d032`.
 - Workflow #52537447442 is running against this commit. Its build, checksum, BIOS/UEFI QEMU and first-boot checks remain pending.
+
+
+## 2026-12-29 — Modular ISO workflow
+
+- Replaced the single long Archiso job with independently rerunnable jobs: `source-check`, `build-iso`, `qemu-bios`, `qemu-uefi`, and `publish-validated`.
+- Source/shell checks run first and finish quickly. Desktop compilation/package creation and Archiso generation remain in one build job to avoid transferring an intermediate package and duplicating heavyweight Arch container setup.
+- ISO plus manifests are uploaded as a one-day checkpoint artifact after the build. BIOS and UEFI QEMU jobs download that exact checkpoint and run in parallel; GitHub's "Re-run failed jobs" can rerun a failed boot job without rebuilding the ISO.
+- Final validated artifact publication depends on both independent boot jobs succeeding and verifies all greeter/desktop OCR diagnostic outputs.
+- Removed QEMU execution from the heavyweight Docker build job. Added portable relative-path SHA-256 manifests so checks work after artifact download on another runner.
+- Workflow modules: push, source-check, build-iso, qemu-bios, qemu-uefi, publish-validated.
+- Workflow syntax/runtime validation is pending on the next Actions run. Earlier monolithic workflow remains historical; no release has been published.
