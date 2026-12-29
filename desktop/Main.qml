@@ -11,6 +11,7 @@ ApplicationWindow {
     color: mineTheme.canvas
 
     property bool launcherOpen: false
+    property Item launcherFocusReturnItem: null
     property bool settingsOpen: false
     property bool monitorOpen: false
     property bool notesOpen: false
@@ -21,6 +22,16 @@ ApplicationWindow {
     function serviceAvailable(key) {
         const state = shellBridge.serviceStatus[key] || {}
         return !!state.available
+    }
+
+    onLauncherOpenChanged: {
+        if (!launcherOpen && launcherFocusReturnItem) {
+            const focusTarget = launcherFocusReturnItem
+            Qt.callLater(function() {
+                if (focusTarget.visible && focusTarget.enabled)
+                    focusTarget.forceActiveFocus()
+            })
+        }
     }
 
     Settings {
@@ -147,7 +158,10 @@ ApplicationWindow {
 
                 onClicked: {
                     switch (modelData.action) {
-                    case "launcher": root.launcherOpen = !root.launcherOpen; break
+                    case "launcher":
+                        if (root.launcherOpen) root.launcherOpen = false
+                        else { root.launcherFocusReturnItem = hotbarButton; root.launcherOpen = true }
+                        break
                     case "terminal":
                         if (!shellBridge.launchTerminal()) root.statusMessage = "Mine Terminal could not be started."
                         break
@@ -390,9 +404,18 @@ ApplicationWindow {
             }
 
             Label {
+                visible: appGrid.count === 0
+                Layout.fillWidth: true
+                text: search.text.trim().length > 0 ? "No applications match your search." : "No applications are available in this category."
+                color: mineTheme.textSecondary
+                horizontalAlignment: Text.AlignHCenter
+                font.pixelSize: mineTheme.textBody
+            }
+
+            Label {
                 text: appGrid.count + " applications · discovered from installed desktop entries"
                 color: mineTheme.textSecondary
-                font.pixelSize: 12
+                font.pixelSize: mineTheme.textCaption
             }
         }
     }
@@ -442,7 +465,13 @@ ApplicationWindow {
 
     Shortcut {
         sequence: "Meta"
-        onActivated: root.launcherOpen = !root.launcherOpen
+        onActivated: {
+            if (root.launcherOpen) root.launcherOpen = false
+            else {
+                root.launcherFocusReturnItem = root.activeFocusItem
+                root.launcherOpen = true
+            }
+        }
     }
     Shortcut {
         sequence: "Ctrl+Alt+T"
