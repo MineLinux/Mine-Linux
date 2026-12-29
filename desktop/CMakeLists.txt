@@ -34,5 +34,12 @@ target_link_libraries(minelinux-shell PRIVATE
     Qt6::QuickControls2
 )
 
+add_executable(minelinux-service-bridge-test
+    tests/service-bridge-test.cpp
+    src/ShellBridge.cpp
+    src/ShellBridge.h
+)
+target_link_libraries(minelinux-service-bridge-test PRIVATE Qt6::Core)
+
 install(TARGETS minelinux-shell RUNTIME DESTINATION bin)
 install(FILES assets/README.md DESTINATION share/minelinux/assets)
