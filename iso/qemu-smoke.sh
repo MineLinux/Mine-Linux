@@ -23,7 +23,9 @@ ARGS=(
     -device qemu-xhci
     -device usb-kbd
     -device usb-mouse
-    -cdrom "$ISO"
+    -device virtio-scsi-pci,id=scsi0
+    -drive "if=none,id=cd0,media=cdrom,readonly=on,file=$ISO"
+    -device scsi-cd,drive=cd0,bus=scsi0.0
     -boot order=d
     -display vnc=127.0.0.1:1
     -monitor "unix:$MONITOR,server,nowait"
