@@ -2,7 +2,7 @@
 set -Eeuo pipefail
 ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 
-for source in CMakeLists.txt src/main.cpp src/ShellBridge.cpp src/ShellBridge.h src/window-tracker.cpp Main.qml MineTheme.qml MineSurface.qml MineActionButton.qml MineWelcome.qml MineSettings.qml MineMonitor.qml MineNotes.qml UI_DESIGN_REFERENCE.md session/autostart session/minelinux.desktop tests/check-autostart.sh tests/service-bridge-test.cpp tests/service-integration-smoke.sh tests/live-labwc-smoke.sh; do
+for source in CMakeLists.txt src/main.cpp src/ShellBridge.cpp src/ShellBridge.h src/window-tracker.cpp Main.qml MineTheme.qml MineSurface.qml MineActionButton.qml MineWelcome.qml MineSettings.qml MineMonitor.qml MineNotes.qml UI_DESIGN_REFERENCE.md session/autostart session/minelinux.desktop tests/check-autostart.sh tests/service-bridge-test.cpp tests/service-integration-smoke.sh tests/live-labwc-smoke.sh assets/icons/minelinux-launcher.svg assets/icons/minelinux-terminal.svg assets/icons/minelinux-explorer.svg assets/icons/minelinux-settings.svg assets/icons/minelinux-notes.svg assets/icons/minelinux-monitor.svg assets/icons/minelinux-update.svg assets/icons/minelinux-workspaces.svg; do
     test -s "$ROOT/$source"
 done
 
@@ -98,7 +98,11 @@ grep -q 'zwlr_foreign_toplevel_manager_v1' "$ROOT/src/window-tracker.cpp"
 grep -q 'pinnedApplicationIds' "$ROOT/Main.qml"
 grep -q 'favoriteApplicationIds' "$ROOT/Main.qml"
 grep -q 'recentApplicationIds' "$ROOT/Main.qml"
-grep -q 'quickSettingsPanel' "$ROOT/Main.qml'
+grep -q 'quickSettingsPanel' "$ROOT/Main.qml"
+grep -q 'function appForId' "$ROOT/Main.qml"
+grep -q 'function movePinned' "$ROOT/Main.qml"
+grep -q 'Open quick settings' "$ROOT/Main.qml"
+grep -q 'minelinux-settings' "$ROOT/Main.qml"
 grep -q 'refreshServiceStatus' "$ROOT/src/ShellBridge.cpp"
 grep -q 'setWifiEnabled' "$ROOT/src/ShellBridge.cpp"
 grep -q 'setBluetoothEnabled' "$ROOT/src/ShellBridge.cpp"
