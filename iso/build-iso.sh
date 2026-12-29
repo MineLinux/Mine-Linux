@@ -184,20 +184,3 @@ fi
 
 printf 'ISO: %s\n' "$ISO"
 printf 'SHA256: %s\n' "$(cut -d' ' -f1 "$ISO.sha256")"
- "$PROFILE/packages.x86_64"; then
-    echo "Installer package unexpectedly present in packages.x86_64:" >&2
-    grep -En '^[[:space:]]*(archinstall|calamares)[[:space:]]*
-
-printf 'ISO: %s\n' "$ISO"
-printf 'SHA256: %s\n' "$(cut -d' ' -f1 "$ISO.sha256")"
- "$PROFILE/packages.x86_64" >&2
-    exit 1
-fi
-if grep -RniE '^[[:space:]]*(menu[[:space:]]+label|label|title)[[:space:]].*(install|calamares)' \
-    "$PROFILE/syslinux" "$PROFILE/efiboot"; then
-    echo "Installer boot-menu entry unexpectedly present." >&2
-    exit 1
-fi
-
-printf 'ISO: %s\n' "$ISO"
-printf 'SHA256: %s\n' "$(cut -d' ' -f1 "$ISO.sha256")"
