@@ -110,8 +110,6 @@ for repo in core extra multilib; do
 done
 
 cp -a "$ROOT/iso/overlay/airootfs/." "$PROFILE/airootfs/"
-install -Dm755 "$ROOT/iso/scripts/mine-update" \
-    "$PROFILE/airootfs/usr/bin/mine-update"
 
 # Preserve upstream licensing and attribution in the generated live image.
 mkdir -p "$PROFILE/airootfs/usr/share/doc/minelinux/archiso"
