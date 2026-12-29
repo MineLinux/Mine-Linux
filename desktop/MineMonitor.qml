@@ -4,9 +4,10 @@ import QtQuick.Layouts
 
 Rectangle {
     id: root
-    color: "#f016222d"
+    required property QtObject theme
+    color: "theme.surface"
     radius: 14
-    border.color: "#7893a7"
+    border.color: "theme.borderStrong"
     border.width: 1
 
     signal closeRequested()
@@ -38,19 +39,19 @@ Rectangle {
             Layout.fillWidth: true
             Label {
                 text: "MINE MONITOR"
-                color: "#ffffff"
+                color: "theme.textPrimary"
                 font.pixelSize: 22
                 font.bold: true
             }
             Item { Layout.fillWidth: true }
-            Label { text: "LIVE SYSTEM DATA"; color: "#8fb7a2"; font.pixelSize: 10; font.letterSpacing: 1.2 }
+            Label { text: "LIVE SYSTEM DATA"; color: "theme.success"; font.pixelSize: 10; font.letterSpacing: 1.2 }
             ToolButton { text: "×"; onClicked: root.closeRequested() }
         }
 
         Label {
             Layout.fillWidth: true
             text: "Read-only hardware and memory statistics from the Linux kernel."
-            color: "#b9cbd7"
+            color: "theme.textSecondary"
             wrapMode: Text.WordWrap
         }
 
@@ -64,12 +65,12 @@ Rectangle {
                 Layout.fillWidth: true
                 Layout.preferredHeight: 145
                 radius: 10
-                color: "#a5223442"
-                border.color: "#4d6678"
+                color: "theme.surfaceOverlay"
+                border.color: "theme.borderStrong"
                 ColumnLayout {
                     anchors.fill: parent
                     anchors.margins: 16
-                    Label { text: "PROCESSOR"; color: "#9eb5c6"; font.pixelSize: 11; font.bold: true }
+                    Label { text: "PROCESSOR"; color: "theme.textMuted"; font.pixelSize: 11; font.bold: true }
                     RowLayout {
                         Layout.fillWidth: true
                         Label {
@@ -81,7 +82,7 @@ Rectangle {
                         Item { Layout.fillWidth: true }
                         Label {
                             text: (shellBridge.systemStats.logicalCores || 1) + " logical cores"
-                            color: "#b9cbd7"
+                            color: "theme.textSecondary"
                         }
                     }
                     ProgressBar {
@@ -90,7 +91,7 @@ Rectangle {
                         to: 100
                         value: shellBridge.systemStats.cpuPercent || 0
                     }
-                    Label { text: "Recent total CPU utilisation"; color: "#9eb5c6"; font.pixelSize: 11 }
+                    Label { text: "Recent total CPU utilisation"; color: "theme.textMuted"; font.pixelSize: 11 }
                 }
             }
 
@@ -98,12 +99,12 @@ Rectangle {
                 Layout.fillWidth: true
                 Layout.preferredHeight: 145
                 radius: 10
-                color: "#a5223442"
-                border.color: "#4d6678"
+                color: "theme.surfaceOverlay"
+                border.color: "theme.borderStrong"
                 ColumnLayout {
                     anchors.fill: parent
                     anchors.margins: 16
-                    Label { text: "MEMORY"; color: "#9eb5c6"; font.pixelSize: 11; font.bold: true }
+                    Label { text: "MEMORY"; color: "theme.textMuted"; font.pixelSize: 11; font.bold: true }
                     RowLayout {
                         Layout.fillWidth: true
                         Label {
@@ -118,7 +119,7 @@ Rectangle {
                                   + " / "
                                   + Math.round((shellBridge.systemStats.memoryTotalMiB || 0) / 1024 * 10) / 10
                                   + " GiB"
-                            color: "#b9cbd7"
+                            color: "theme.textSecondary"
                         }
                     }
                     ProgressBar {
@@ -127,7 +128,7 @@ Rectangle {
                         to: 100
                         value: shellBridge.systemStats.memoryPercent || 0
                     }
-                    Label { text: "Used memory / total physical memory"; color: "#9eb5c6"; font.pixelSize: 11 }
+                    Label { text: "Used memory / total physical memory"; color: "theme.textMuted"; font.pixelSize: 11 }
                 }
             }
 
@@ -135,12 +136,12 @@ Rectangle {
                 Layout.fillWidth: true
                 Layout.preferredHeight: 105
                 radius: 10
-                color: "#a5223442"
-                border.color: "#4d6678"
+                color: "theme.surfaceOverlay"
+                border.color: "theme.borderStrong"
                 ColumnLayout {
                     anchors.fill: parent
                     anchors.margins: 16
-                    Label { text: "SYSTEM UPTIME"; color: "#9eb5c6"; font.pixelSize: 11; font.bold: true }
+                    Label { text: "SYSTEM UPTIME"; color: "theme.textMuted"; font.pixelSize: 11; font.bold: true }
                     Label {
                         text: root.formatUptime(shellBridge.systemStats.uptimeSeconds || 0)
                         color: "white"
@@ -156,7 +157,7 @@ Rectangle {
             Layout.fillWidth: true
             Label {
                 text: "Updates every 2 seconds · no elevated permissions required"
-                color: "#8fa4b2"
+                color: "theme.textMuted"
                 font.pixelSize: 11
             }
             Item { Layout.fillWidth: true }
