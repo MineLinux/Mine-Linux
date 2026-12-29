@@ -263,8 +263,9 @@ All requirements in `PROJECT_BLUEPRINT.md` remain approved. Documentation and pa
 
 ## Active validation attempt — 2026-12-29
 
-- ISO workflow run #63 (ID `52507532294`) is now running with the expanded
-  Mesa/Vulkan package set and the corrected QEMU monitor script.
+- ISO workflow run #64 (ID `52507668271`) is now running with the expanded
+  Mesa/Vulkan package set and the corrected QEMU monitor script. Run #63 was
+  superseded by the final QEMU newline/continuation correction.
 - The QEMU test requires MineLinux-specific greeter text, sends the live-session
   keyboard action without blocking on the monitor socket, and checks Mine
   Welcome after login.
