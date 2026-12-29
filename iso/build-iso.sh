@@ -153,7 +153,8 @@ ln -sfn /usr/lib/systemd/user/wireplumber.service \
 grep -RIl 'Arch Linux install medium\|Arch Linux' "$PROFILE/syslinux" "$PROFILE/efiboot" 2>/dev/null | \
     while IFS= read -r file; do
         sed -i -e 's/Arch Linux install medium/MineLinux Live Environment/g' \
-               -e 's/Arch Linux/MineLinux/g' "$file"
+               -e 's/Arch Linux/MineLinux/g' \
+               -e 's/It allows you to install MineLinux or perform system maintenance\\./Try MineLinux in a live session or perform system maintenance./g' "$file"
     done
 
 # Record source/toolchain provenance inside the build output.
@@ -230,6 +231,10 @@ fi
 if grep -RniE '^[[:space:]]*(menu[[:space:]]+label|label|title)[[:space:]].*([Ii]nstall[[:space:]]+MineLinux|[Cc]alamares)' \
     "$PROFILE/syslinux" "$PROFILE/efiboot"; then
     echo "Installer boot-menu entry unexpectedly present." >&2
+    exit 1
+fi
+if grep -Rni 'install MineLinux' "$PROFILE/syslinux" "$PROFILE/efiboot"; then
+    echo "The pre-installer boot menu still advertises an unavailable installer." >&2
     exit 1
 fi
 
