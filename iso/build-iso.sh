@@ -154,7 +154,7 @@ grep -RIl 'Arch Linux install medium\|Arch Linux' "$PROFILE/syslinux" "$PROFILE/
     while IFS= read -r file; do
         sed -i -e 's/Arch Linux install medium/MineLinux Live Environment/g' \
                -e 's/Arch Linux/MineLinux/g' \
-               -e 's/It allows you to install MineLinux or perform system maintenance\\./Try MineLinux in a live session or perform system maintenance./g' "$file"
+               -e 's/It allows you to install MineLinux or perform system maintenance\./Try MineLinux in a live session or perform system maintenance./g' "$file"
     done
 
 # Record source/toolchain provenance inside the build output.
