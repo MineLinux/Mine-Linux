@@ -201,6 +201,9 @@ Rectangle {
     Component.onCompleted: {
         if (userSelector.currentIndex >= 0)
             usernameField.text = userSelector.currentText
-        usernameField.forceActiveFocus()
+        // The live environment is the safe default action on installation media.
+        // Keep it focused so keyboard-only users and automated boot tests can
+        // explicitly start the temporary session without entering credentials.
+        liveButton.forceActiveFocus()
     }
 }
