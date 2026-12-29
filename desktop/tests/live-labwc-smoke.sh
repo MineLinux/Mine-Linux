@@ -54,7 +54,15 @@ printf 'Using labwc Wayland socket: %s\n' "$WAYLAND_DISPLAY"
 timeout --signal=TERM 8s "$binary" >"$tmp/shell.log" 2>&1 &
 shell_pid=$!
 sleep 1
-kill -0 "$shell_pid" 2>/dev/null || { cat "$tmp/shell.log" >&2; echo "MineLinux shell exited before tracker validation." >&2; exit 1; }
+if ! kill -0 "$shell_pid" 2>/dev/null; then
+  set +e
+  wait "$shell_pid"
+  shell_status=$?
+  set -e
+  cat "$tmp/shell.log" >&2
+  echo "MineLinux shell exited before tracker validation (status $shell_status)." >&2
+  exit 1
+fi
 set +e
 timeout --signal=TERM 3s "$tracker" >"$tmp/tracker.log" 2>&1
 tracker_status=$?
