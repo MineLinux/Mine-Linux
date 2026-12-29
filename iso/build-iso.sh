@@ -9,7 +9,8 @@ fi
 ROOT="${ROOT:-/workspace}"
 ARCHISO_COMMIT="8e3ead17e1e5cfde503534d23be918b8787d3dd3"
 ARCHISO_PACKAGE_VERSION="92-1"
-SNAPSHOT_DATE="$(date -u -d "@$SOURCE_DATE_EPOCH" +%Y/%m/%d)"
+SNAPSHOT_EPOCH=$((SOURCE_DATE_EPOCH - 86400))
+SNAPSHOT_DATE="$(date -u -d "@$SNAPSHOT_EPOCH" +%Y/%m/%d)"
 UPSTREAM_ARCHIVE="$ROOT/archiso-upstream.tar.gz"
 UPSTREAM_DIR="$ROOT/archiso-upstream"
 PROFILE="$ROOT/profile"
