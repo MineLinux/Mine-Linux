@@ -34,6 +34,20 @@ makepkg -si
 - Explicit pending-state messaging for settings whose system service integration
   is not implemented; controls do not pretend to change system configuration.
 
+## Login integration
+
+An original Qt Quick SDDM theme is now packaged at
+`/usr/share/sddm/themes/minelinux`. It uses SDDM/PAM for authentication and
+does not handle or persist passwords. The package selects this theme through
+`/etc/sddm.conf.d/10-minelinux-theme.conf`; SDDM is the authentication
+backend, not the user-facing stock greeter.
+
+The theme is an early integration foundation. It still needs target-runtime
+greeter testing and a full login UX pass (user profiles, session selection,
+accessibility, power controls and original/rights-cleared panorama artwork).
+Do not enable SDDM in a release ISO until the custom theme is tested and a
+theme-load failure cannot expose the stock greeter.
+
 ## Known limitations
 
 The authentic Java hotbar texture and panorama are not bundled because their
