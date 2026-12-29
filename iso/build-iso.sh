@@ -196,7 +196,7 @@ sha256sum -c "$ISO.sha256"
 command -v xorriso >/dev/null
 xorriso -indev "$ISO" -report_el_torito plain > "$OUT_DIR/ELTORITO-REPORT.txt" 2>&1
 grep -q 'El Torito' "$OUT_DIR/ELTORITO-REPORT.txt"
-grep -q 'MineLinux' "$PROFILE/syslinux/archiso_sys-linux.cfg" 2>/dev/null || \\
+grep -q 'MineLinux' "$PROFILE/syslinux/archiso_sys-linux.cfg" 2>/dev/null || \
     grep -Rqs 'MineLinux' "$PROFILE/syslinux" "$PROFILE/efiboot"
 
 # Installer must not be shipped or advertised in this pre-installer image.
@@ -208,11 +208,11 @@ if grep -Eq '^[[:space:]]*(archinstall|calamares)[[:space:]]*$' "$PROFILE/packag
     grep -En '^[[:space:]]*(archinstall|calamares)[[:space:]]*$' "$PROFILE/packages.x86_64" >&2
     exit 1
 fi
-if grep -RniE '^[[:space:]]*(menu[[:space:]]+label|label|title)[[:space:]].*([Ii]nstall[[:space:]]+MineLinux|[Cc]alamares)' \\
+if grep -RniE '^[[:space:]]*(menu[[:space:]]+label|label|title)[[:space:]].*([Ii]nstall[[:space:]]+MineLinux|[Cc]alamares)' \
     "$PROFILE/syslinux" "$PROFILE/efiboot"; then
     echo "Installer boot-menu entry unexpectedly present." >&2
     exit 1
 fi
 
-printf 'ISO: %s\\n' "$ISO"
-printf 'SHA256: %s\\n' "$(cut -d' ' -f1 "$ISO.sha256")"
+printf 'ISO: %s\n' "$ISO"
+printf 'SHA256: %s\n' "$(cut -d' ' -f1 "$ISO.sha256")"
