@@ -1,0 +1,13 @@
+[SddmGreeterTheme]
+Name=MineLinux
+Description=Original MineLinux login theme
+Author=MineLinux Project
+Copyright=Copyright (C) MineLinux contributors
+License=GPL-3.0-or-later
+Type=sddm-theme
+Version=0.1.0
+Website=https://github.com/MineLinux/Mine-Linux
+MainScript=Main.qml
+ConfigFile=theme.conf
+Theme-Id=minelinux
+Theme-API=2.0
