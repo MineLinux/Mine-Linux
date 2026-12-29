@@ -49,6 +49,7 @@ public:
     Q_INVOKABLE void confirmDisplayConfiguration();
     Q_INVOKABLE void rollbackDisplayConfiguration();
     Q_INVOKABLE bool launchDesktopEntry(const QString &desktopId);
+    Q_INVOKABLE bool launchFileManager();
     Q_INVOKABLE bool launchTerminal();
     Q_INVOKABLE bool launchUpdater();
 signals:
