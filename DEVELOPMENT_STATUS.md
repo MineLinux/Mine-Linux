@@ -1,6 +1,6 @@
 # MineLinux Development Status
 
-**Updated:** 2026-12-29  
+**Updated:** 2026-12-30  
 **Repository:** `MineLinux/Mine-Linux`  
 **Current implementation branch:** `feat/gui-first-development` (GUI-first work; based on `desktop-ui-foundation`)  
 **Planning branch:** documentation/reference only; not intended to merge into main.
@@ -68,12 +68,12 @@ All requirements in `PROJECT_BLUEPRINT.md` remain approved. Documentation and pa
 
 ## Next engineering gates
 
-1. Create a dedicated Archiso integration/build branch from the verified desktop commit, preserving `desktop-qt6-qml` and `main`.
-2. Inspect and pin the official Archiso profile/tooling; add the MineLinux derivative profile and CI ISO build with checksum and short-lived artifacts.
-3. Integrate the 0.7.0 desktop package into the live profile, configure SDDM/labwc session startup and ensure Mine Welcome is the first-run entry point without a blank desktop.
-4. Build the ISO in GitHub Actions and inspect its contents/checksum.
-5. Boot the ISO in disposable UEFI QEMU, then test SDDM and live desktop.
-6. Integrate a verified Calamares package/configuration and test only against disposable virtual disks.
+1. Complete the GUI-first milestones on `feat/gui-first-development`: shared design system, core interactions, first-party experiences, accessibility and real Wayland/labwc runtime validation.
+2. Verify the desktop package in a clean disposable Arch VM, including session startup, recovery and service integration.
+3. Only after the desktop candidate passes its GUI gates, create a dedicated Archiso integration/build branch while preserving `main` and existing desktop branches.
+4. Inspect and pin official Archiso tooling; add the MineLinux profile and CI ISO build with checksum verification and one-day artifact retention.
+5. Integrate the verified desktop package into the live profile and ensure Mine Welcome starts without a blank desktop.
+6. Boot the ISO in disposable BIOS/UEFI QEMU; validate the live desktop and installer safety.
 7. Qualify install/reboot/login/network/audio/graphics/update/backup/recovery before calling an ISO release-ready.
 
 ## Custom desktop system integration (0.6.0)
