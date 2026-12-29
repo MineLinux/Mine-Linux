@@ -1,0 +1,92 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+ISO="${1:?usage: qemu-smoke.sh ISO bios|uefi}"
+MODE="${2:?usage: qemu-smoke.sh ISO bios|uefi}"
+[[ -f "$ISO" ]]
+[[ "$MODE" == "bios" || "$MODE" == "uefi" ]]
+
+OUT_DIR="${OUT_DIR:-$(dirname "$ISO")}"
+TMP="$(mktemp -d)"
+MONITOR="$TMP/monitor.sock"
+SERIAL="$OUT_DIR/qemu-$MODE-serial.log"
+GREETER_IMAGE="$OUT_DIR/qemu-$MODE-greeter.ppm"
+DESKTOP_IMAGE="$OUT_DIR/qemu-$MODE-desktop.ppm"
+GREETER_TEXT="$OUT_DIR/qemu-$MODE-greeter.txt"
+DESKTOP_TEXT="$OUT_DIR/qemu-$MODE-desktop.txt"
+QEMU="$(command -v qemu-system-x86_64)"
+ARGS=(
+    -machine q35
+    -cpu max
+    -smp 2
+    -m 3072
+    -vga virtio
+    -device qemu-xhci
+    -device usb-kbd
+    -device usb-mouse
+    -cdrom "$ISO"
+    -boot order=d
+    -display vnc=127.0.0.1:1
+    -monitor "unix:$MONITOR,server,nowait"
+    -serial "file:$SERIAL"
+    -no-reboot
+)
+
+if [[ "$MODE" == "uefi" ]]; then
+    CODE="$(find /usr/share/edk2/x64 -maxdepth 1 -type f \( -name 'OVMF_CODE.4m.fd' -o -name 'OVMF_CODE.secboot.4m.fd' \) -print -quit)"
+    VARS="$(find /usr/share/edk2/x64 -maxdepth 1 -type f -name 'OVMF_VARS.4m.fd' -print -quit)"
+    [[ -n "$CODE" && -n "$VARS" ]]
+    cp "$VARS" "$TMP/OVMF_VARS.4m.fd"
+    ARGS+=(
+        -machine q35,smm=on,usb=on
+        -drive "if=pflash,format=raw,unit=0,file=$CODE,readonly=on"
+        -drive "if=pflash,format=raw,unit=1,file=$TMP/OVMF_VARS.4m.fd"
+    )
+fi
+
+"$QEMU" "${ARGS[@]}" &
+QEMU_PID=$!
+cleanup() {
+    kill "$QEMU_PID" 2>/dev/null || true
+    wait "$QEMU_PID" 2>/dev/null || true
+    rm -rf "$TMP"
+}
+trap cleanup EXIT
+
+for _ in $(seq 1 30); do
+    kill -0 "$QEMU_PID" 2>/dev/null || { cat "$SERIAL" 2>/dev/null || true; exit 1; }
+    [[ -S "$MONITOR" ]] && break
+    sleep 1
+done
+[[ -S "$MONITOR" ]]
+
+# Allow firmware, kernel, live rootfs and SDDM to start under software emulation.
+sleep 90
+kill -0 "$QEMU_PID" 2>/dev/null || { cat "$SERIAL" 2>/dev/null || true; exit 1; }
+printf 'screendump %s\n' "$GREETER_IMAGE" | socat - "UNIX-CONNECT:$MONITOR" >/dev/null
+test -s "$GREETER_IMAGE"
+tesseract "$GREETER_IMAGE" stdout 2>/dev/null > "$GREETER_TEXT"
+if ! grep -Eiq 'MineLinux|MINE LINUX|Try MineLinux' "$GREETER_TEXT"; then
+    cat "$GREETER_TEXT" >&2
+    cat "$SERIAL" >&2 || true
+    echo "MineLinux SDDM greeter was not detected in $MODE QEMU boot." >&2
+    exit 1
+fi
+
+# The theme initially focuses the username field. Three Tab presses reach the
+# explicit live-session action (session, password, live button), then Enter.
+printf 'sendkey tab\nsendkey tab\nsendkey tab\nsendkey ret\n' | \
+    socat - "UNIX-CONNECT:$MONITOR" >/dev/null
+sleep 60
+kill -0 "$QEMU_PID" 2>/dev/null || { cat "$SERIAL" 2>/dev/null || true; exit 1; }
+printf 'screendump %s\n' "$DESKTOP_IMAGE" | socat - "UNIX-CONNECT:$MONITOR" >/dev/null
+test -s "$DESKTOP_IMAGE"
+tesseract "$DESKTOP_IMAGE" stdout 2>/dev/null > "$DESKTOP_TEXT"
+if ! grep -Eiq 'FIRST RUN|Welcome to MineLinux|Language and input' "$DESKTOP_TEXT"; then
+    cat "$DESKTOP_TEXT" >&2
+    cat "$SERIAL" >&2 || true
+    echo "Mine Welcome was not detected after live login in $MODE QEMU boot." >&2
+    exit 1
+fi
+
+echo "MineLinux $MODE QEMU boot, SDDM greeter and explicit live-session login passed."
