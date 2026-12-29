@@ -1,7 +1,6 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
-import Qt.labs.settings
 
 Rectangle {
     id: root
@@ -11,14 +10,11 @@ Rectangle {
     border.width: 1
 
     property string activeCategory: "Appearance"
+    property string wallpaperMode: "Panorama (when installed)"
+    property bool showDate: true
     signal closeRequested()
-
-    Settings {
-        id: preferences
-        category: "DesktopPreferences"
-        property string wallpaperMode: "Panorama (when installed)"
-        property bool showDate: true
-    }
+    signal wallpaperModeSelected(string mode)
+    signal showDateSelected(bool enabled)
 
     readonly property var categories: [
         { name: "Appearance", glyph: "▧", note: "Wallpaper and visual preferences" },
@@ -116,8 +112,8 @@ Rectangle {
                         visible: root.activeCategory === "Appearance"
                         Layout.fillWidth: true
                         model: ["Panorama (when installed)", "Solid background"]
-                        currentIndex: Math.max(0, model.indexOf(preferences.wallpaperMode))
-                        onActivated: preferences.wallpaperMode = currentText
+                        currentIndex: Math.max(0, model.indexOf(root.wallpaperMode))
+                        onActivated: root.wallpaperModeSelected(currentText)
                     }
                     Label {
                         visible: root.activeCategory === "Appearance"
@@ -129,8 +125,8 @@ Rectangle {
                     CheckBox {
                         visible: root.activeCategory === "Desktop"
                         text: "Show date on desktop"
-                        checked: preferences.showDate
-                        onToggled: preferences.showDate = checked
+                        checked: root.showDate
+                        onToggled: root.showDateSelected(checked)
                     }
                     Label {
                         visible: root.activeCategory !== "Appearance" && root.activeCategory !== "Desktop"
