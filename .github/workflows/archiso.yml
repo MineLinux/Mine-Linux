@@ -80,7 +80,18 @@ jobs:
               bash iso/qemu-smoke.sh "$iso" uefi
             '
 
+      - name: Upload QEMU diagnostics on validation failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: minelinux-qemu-diagnostics-${{ github.sha }}
+          path: |
+            out/qemu-*
+          if-no-files-found: ignore
+          retention-days: 1
+
       - name: Upload ISO, checksum and provenance
+        if: success()
         uses: actions/upload-artifact@v4
         with:
           name: minelinux-live-iso-${{ github.sha }}
