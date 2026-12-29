@@ -236,3 +236,14 @@ Append chronological entries. Record exact commands, environment, exit status, r
   upload.
 - Run #59 was cancelled by the workflow rewrite; run #60 was active and #61
   queued when this entry was recorded.
+
+
+## 2026-12-29 — Live graphics and Vulkan packages
+
+- Added `mesa`, `vulkan-icd-loader`, `vulkan-radeon`, `vulkan-intel`,
+  `vulkan-nouveau`, `vulkan-virtio`, `vulkan-swrast` and
+  `vulkan-mesa-implicit-layers` to the live ISO profile.
+- The packages cover OpenGL, common open-source AMD/Intel/Nouveau Vulkan
+  drivers, Virtio-GPU for QEMU, and software Vulkan fallback.
+- ISO run #62 is validating the expanded package profile and the BIOS/UEFI
+  live-session path.
