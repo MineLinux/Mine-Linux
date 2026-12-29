@@ -94,7 +94,6 @@ Rectangle {
             model: userModel
             textRole: "name"
             currentIndex: userModel.lastIndex >= 0 ? userModel.lastIndex : 0
-            displayText: currentIndex >= 0 ? currentText : "Select user"
             onActivated: usernameField.text = currentText
         }
 
@@ -117,7 +116,6 @@ Rectangle {
             model: sessionModel
             textRole: "name"
             currentIndex: sessionModel.lastIndex >= 0 ? sessionModel.lastIndex : 0
-            displayText: currentIndex >= 0 ? currentText : "Select desktop session"
         }
 
         TextField {
@@ -198,5 +196,9 @@ Rectangle {
         }
     }
 
-    Component.onCompleted: usernameField.forceActiveFocus()
+    Component.onCompleted: {
+        if (userSelector.currentIndex >= 0)
+            usernameField.text = userSelector.currentText
+        usernameField.forceActiveFocus()
+    }
 }
