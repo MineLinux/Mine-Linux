@@ -312,7 +312,7 @@ All requirements in `PROJECT_BLUEPRINT.md` remain approved. Documentation and pa
 - SDDM greeter focuses the safe Try MineLinux (Live) action.
 - QEMU smoke test uses a distinct held Enter event rather than tab-order assumptions.
 - Added the preinstalled mine-update command with polkit authorization, package-manager lock protection, pacman signature verification, normal transaction confirmation and persistent logs.
-- Enabled core, extra and multilib against the pinned Arch Linux Archive snapshot in the generated live system.
+- Enabled core, extra and multilib; the build uses the pinned Arch Linux Archive snapshot, while the finalized live system uses the standard mirrorlist for rolling updates.
 - Removed the temporary CI-local repository from the booted image; it is only used to install the MineLinux shell during image construction.
 - Added repository/command checks and CI syntax/help validation.
 
