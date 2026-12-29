@@ -76,3 +76,10 @@ All requirements in `PROJECT_BLUEPRINT.md` remain approved. Documentation and pa
 - Desktop status indicators reflect whether each service tool query is available, not whether a network connection or peripheral is active.
 - Added required Arch package dependencies and CI source checks.
 - Verification status: fresh CI for 0.6.0 is pending; no live Wayland/labwc or real hardware validation has been performed.
+
+ 
+## Custom desktop service integration (0.7.0)
+
+- Source implementation on `desktop-qt6-qml`: structured NetworkManager, PipeWire, BlueZ and display state; saved-network activation; Bluetooth scan/pair/connect/disconnect; live audio volume and mute; per-output display mode/scale changes with automatic rollback unless confirmed.
+- Added mocked service bridge integration tests and a headless labwc Wayland session smoke test to CI.
+- Automated validation for 0.7.0 is pending. Physical GPU, display, Bluetooth and network hardware validation has not been performed.
