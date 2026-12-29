@@ -141,7 +141,7 @@ All requirements in `PROJECT_BLUEPRINT.md` remain approved. Documentation and pa
 - CI runs #111/#112 failed because the workflow invoked `qmllint` by an unqualified command name; Arch installs it at `/usr/lib/qt6/bin/qmllint` through `qt6-declarative`. The workflow now uses the correct executable path.
 - Later runs #113/#115 repeated the same pre-fix command and failed for the same reason; these do not represent greeter runtime failures.
 - Latest desktop package validation run #125 and ISO build run #20 were in progress when this update was written. No greeter pass or ISO build success is claimed yet.
-- The Arch Linux repositories remain rolling; the workflow records package/tool versions and build time but does not claim bit-for-bit reproducibility.
+- The ISO build now pins both the Archiso 92-1 tool and the ISO package set to the immutable Arch Linux Archive snapshot dated from the MineLinux source commit. Bit-for-bit reproducibility is still not claimed until two independent builds are compared.
 - No Calamares installer is integrated. The Install option must remain absent until the real installer and safe disk workflow are implemented and tested.
 
 
@@ -171,10 +171,25 @@ All requirements in `PROJECT_BLUEPRINT.md` remain approved. Documentation and pa
 - Run #25 (ID `52503533690`) repeated the already-diagnosed empty
   `SOURCE_DATE_EPOCH` failure because it used the pre-fix workflow revision.
   It is not evidence of a new profile/package defect.
-- The latest ISO workflow run #30 (ID `52503927322`) is building the pinned
-  Archiso image and will then test BIOS and UEFI boot, greeter visibility,
-  explicit live-session login and Mine Welcome. No ISO or QEMU pass is claimed
-  until that run completes successfully.
+- The current ISO workflow is queued with commit-date Arch Linux Archive
+  pinning, an enforced Archiso 92-1 tool version, BIOS/UEFI QEMU validation,
+  root-login denial and the final live-session integration. No ISO or QEMU pass
+  is claimed until the current run completes successfully.
 - The QEMU smoke workflow now retains screen captures, OCR text and serial
   diagnostics for one day on failure; the ISO artifact is uploaded only after
   the complete validation job succeeds.
+
+
+## Reproducible-input hardening — 2026-12-29
+
+- The upstream Archiso source commit `8e3ead17e1e5cfde503534d23be918b8787d3dd3`
+  is the revision for Archiso package `92-1` (built 2026-10-31). The workflow
+  now asserts the exact tool package version before building.
+- The build derives `SOURCE_DATE_EPOCH` from the MineLinux source commit and
+  selects the matching daily Arch Linux Archive repository snapshot for both
+  the container toolchain and the live ISO package set.
+- The profile pacman configuration points directly to that immutable snapshot.
+  The installed package manifest and snapshot date are recorded.
+- The ISO version and volume label now derive from the source epoch. Two
+  independent builds still need to be compared before claiming bit-for-bit
+  reproducibility.
