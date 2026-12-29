@@ -16,7 +16,7 @@ static void publish(){QJsonArray rows;for(const auto &[h,w]:windows){Q_UNUSED(h)
 static void title(void *,zwlr_foreign_toplevel_handle_v1 *h,const char *v){windows[h].title=QString::fromUtf8(v?v:"");}
 static void appid(void *,zwlr_foreign_toplevel_handle_v1 *h,const char *v){windows[h].appId=QString::fromUtf8(v?v:"");}
 static void enter(void *,zwlr_foreign_toplevel_handle_v1 *,wl_output *){}static void leave(void *,zwlr_foreign_toplevel_handle_v1 *,wl_output *){}
-static void state(void *,zwlr_foreign_toplevel_handle_v1 *h,wl_array *states){bool active=false;uint32_t *s=nullptr;wl_array_for_each(s,states)if(*s==ZWLR_FOREIGN_TOPLEVEL_HANDLE_V1_STATE_ACTIVATED)active=true;windows[h].activated=active;}
+static void state(void *,zwlr_foreign_toplevel_handle_v1 *h,wl_array *states){bool active=false;for(size_t offset=0;offset+sizeof(uint32_t)<=states->size;offset+=sizeof(uint32_t)){const auto *value=reinterpret_cast<const uint32_t *>(static_cast<const unsigned char *>(states->data)+offset);if(*value==ZWLR_FOREIGN_TOPLEVEL_HANDLE_V1_STATE_ACTIVATED)active=true;}windows[h].activated=active;}
 static void done(void *,zwlr_foreign_toplevel_handle_v1 *){publish();}
 static void closed(void *,zwlr_foreign_toplevel_handle_v1 *h){windows.erase(h);zwlr_foreign_toplevel_handle_v1_destroy(h);publish();}
 static void parent(void *,zwlr_foreign_toplevel_handle_v1 *,zwlr_foreign_toplevel_handle_v1 *){}
