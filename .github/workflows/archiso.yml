@@ -36,7 +36,9 @@ jobs:
           set -euo pipefail
           for script in iso/build-iso.sh iso/qemu-smoke.sh desktop/scripts/mine-update desktop/tests/sddm-greeter-smoke.sh; do bash -n "$script"; done
           bash desktop/tests/check-source.sh
-          grep -q '^for repo in core extra multilib; do
+          grep -Fq 'for repo in core extra multilib; do' iso/build-iso.sh
+          grep -Fq 'Include = /etc/pacman.d/mirrorlist' iso/build-iso.sh
+          grep -q 'mine-update' iso/build-iso.sh
 
   build-iso:
     name: 02 · Build desktop package and ISO
@@ -198,7 +200,7 @@ jobs:
       - name: Verify checksum and test UEFI boot
         run: |
           set -euo pipefail
-          sha256sum -c out/*.sha256
+          (cd out && sha256sum -c *.sha256)
           bash iso/qemu-smoke.sh "$(find out -maxdepth 1 -name '*.iso' -print -quit)" uefi
       - name: Upload UEFI diagnostics
         if: always()
