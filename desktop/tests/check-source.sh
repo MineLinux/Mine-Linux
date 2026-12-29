@@ -2,7 +2,7 @@
 set -Eeuo pipefail
 ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 
-for source in CMakeLists.txt src/main.cpp src/ShellBridge.cpp src/ShellBridge.h Main.qml MineTheme.qml MineSurface.qml MineActionButton.qml MineWelcome.qml MineSettings.qml MineMonitor.qml MineNotes.qml UI_DESIGN_REFERENCE.md session/autostart session/minelinux.desktop tests/check-autostart.sh tests/service-bridge-test.cpp tests/service-integration-smoke.sh tests/live-labwc-smoke.sh; do
+for source in CMakeLists.txt src/main.cpp src/ShellBridge.cpp src/ShellBridge.h src/window-tracker.cpp Main.qml MineTheme.qml MineSurface.qml MineActionButton.qml MineWelcome.qml MineSettings.qml MineMonitor.qml MineNotes.qml UI_DESIGN_REFERENCE.md session/autostart session/minelinux.desktop tests/check-autostart.sh tests/service-bridge-test.cpp tests/service-integration-smoke.sh tests/live-labwc-smoke.sh; do
     test -s "$ROOT/$source"
 done
 
@@ -90,6 +90,15 @@ grep -q 'bluetoothDevices' "$ROOT/src/ShellBridge.h"
 grep -q 'audioStatus' "$ROOT/src/ShellBridge.h"
 grep -q 'displayOutputs' "$ROOT/src/ShellBridge.h"
 grep -q 'service-bridge-test' "$ROOT/CMakeLists.txt"
+grep -q 'minelinux-window-tracker' "$ROOT/CMakeLists.txt"
+grep -q 'wlr-foreign-toplevel-management-unstable-v1.xml' "$ROOT/CMakeLists.txt"
+grep -q 'runningWindows' "$ROOT/src/ShellBridge.h"
+grep -q 'activeWindowAppId' "$ROOT/src/ShellBridge.h"
+grep -q 'zwlr_foreign_toplevel_manager_v1' "$ROOT/src/window-tracker.cpp"
+grep -q 'pinnedApplicationIds' "$ROOT/Main.qml"
+grep -q 'favoriteApplicationIds' "$ROOT/Main.qml"
+grep -q 'recentApplicationIds' "$ROOT/Main.qml"
+grep -q 'quickSettingsPanel' "$ROOT/Main.qml'
 grep -q 'refreshServiceStatus' "$ROOT/src/ShellBridge.cpp"
 grep -q 'setWifiEnabled' "$ROOT/src/ShellBridge.cpp"
 grep -q 'setBluetoothEnabled' "$ROOT/src/ShellBridge.cpp"
@@ -108,4 +117,6 @@ grep -q 'pipewire' "$ROOT/PKGBUILD"
 grep -q 'bluez-utils' "$ROOT/PKGBUILD"
 grep -q 'wlr-randr' "$ROOT/PKGBUILD"
 grep -q 'xdg-utils' "$ROOT/PKGBUILD"
+grep -q 'wlr-protocols' "$ROOT/PKGBUILD"
+grep -q 'wayland' "$ROOT/PKGBUILD"
 printf 'MineLinux desktop static source checks passed.\n'

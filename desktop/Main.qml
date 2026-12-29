@@ -1,4 +1,9 @@
-import QtQuick
+                onClicked: {
+                    if (modelData.action === "launcher") {
+                        if (root.launcherOpen) root.launcherOpen = false
+                        else { root.launcherFocusReturnItem = hotbarButton; root.launcherOpen = true }
+                    } else root.launchApplication(modelData)
+                }import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import Qt.labs.settings
@@ -42,9 +47,6 @@ ApplicationWindow {
         property string language: "English (United States)"
         property string keyboard: "Default"
         property string timezone: "System default"
-        property var pinnedApplicationIds: ["__terminal", "__files", "__settings", "__notes", "__monitor", "__update"]
-        property var favoriteApplicationIds: []
-        property var recentApplicationIds: []
     }
 
     Settings {
@@ -52,6 +54,9 @@ ApplicationWindow {
         category: "DesktopPreferences"
         property string wallpaperMode: "Panorama (when installed)"
         property bool showDate: true
+        property var pinnedApplicationIds: ["__terminal", "__files", "__settings", "__notes", "__monitor", "__update"]
+        property var favoriteApplicationIds: []
+        property var recentApplicationIds: []
     }
 
     Timer {
@@ -135,14 +140,6 @@ ApplicationWindow {
                 ToolTip.text: modelData.name
                 ToolTip.delay: 450
 
-                contentItem: Text {
-                    text: hotbarButton.text
-                    color: "mineTheme.textPrimary"
-                    font.pixelSize: 21
-                    font.bold: true
-                    horizontalAlignment: Text.AlignHCenter
-                    verticalAlignment: Text.AlignVCenter
-                }
                 background: Rectangle {
                     radius: 4
                     color: parent.down ? "mineTheme.surfaceOverlay" : parent.hovered ? "mineTheme.border" : "transparent"

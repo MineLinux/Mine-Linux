@@ -149,3 +149,12 @@ Append chronological entries. Record exact commands, environment, exit status, r
 - Latest implementation/test commit: `2e3e2ee305a1429821948a8f2f3213d1507ca0f7654afd816505ca8ed33a1547`.
 - GitHub Actions desktop CI run #166 / `52587912272` was cancelled before job execution. Intermediate runs #152, #155, #157, #162, #163 and #165 were also cancelled while successive source commits were pushed. No CI pass is claimed for the latest changes.
 - No local build or visual runtime test was run in this session.
+
+
+## 2026-12-30 — Favorites, recent apps, hotbar, active window and quick settings
+
+- Added persistent favorites and recent application lists, pin/unpin and ordered hotbar controls.
+- Added native active-window state display and indicators; the Wayland tracker is a separate protocol client.
+- Added real-state quick settings controls for Wi-Fi, Bluetooth and audio.
+- Added seven original MineLinux SVG icon assets and package installation into hicolor scalable apps.
+- Tests remain pending for this commit; do not treat the feature set as validated until desktop CI and labwc runtime tests pass.

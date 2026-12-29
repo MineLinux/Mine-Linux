@@ -72,3 +72,12 @@ labwc remains the compositor/window manager. The MineLinux Qt/QML shell is a Way
 - Static regression checks assert the new metadata and accessibility paths. These are source assertions, not runtime interaction tests.
 - Resolved: the Files hotbar action now opens the home directory through `QDesktopServices::openUrl`, delegating to the user's registered default handler rather than assuming Dolphin. `xdg-utils` is declared as a runtime dependency.
 - Remaining launcher gaps: favorites/recent apps, focus restoration on close, explicit no-results/loading states and runtime verification. Hotbar running/active-window awareness and pinning remain unimplemented.
+
+
+## 2026-12-30 — Favorites, hotbar and quick-settings integration
+
+- Persisted favorite applications, recent launches and pinned hotbar order in desktop preferences.
+- Added launcher controls to favorite/unfavorite, pin/unpin and move pinned applications up or down. The hotbar is now generated from the saved pinned list.
+- Added active-window label and hotbar active indicators from the native labwc tracker state.
+- Added quick settings backed by the existing NetworkManager, BlueZ and PipeWire bridge. Added original first-party MineLinux SVG icon artwork and hicolor packaging.
+- CI validation is pending; no successful build or visual runtime test is claimed.
