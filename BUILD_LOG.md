@@ -258,3 +258,19 @@ Append chronological entries. Record exact commands, environment, exit status, r
   detection to unique MineLinux text (`Try MineLinux` or `Enter world`),
   excluding generic password prompts that could appear in a fallback theme.
 - Run #62 was superseded; run #63 is queued with this correction.
+
+
+## 2026-12-29 — QEMU monitor fix and latest ISO attempt
+
+- Run #61 was superseded by the graphics-driver update; run #62 was
+  superseded by QEMU smoke-test changes. Neither is counted as a validation
+  result.
+- Inspection of the QEMU test source found doubled backslashes in monitor
+  commands and a line continuation. Corrected them so `printf` emits actual
+  newline-delimited QEMU monitor commands and the keyboard command remains a
+  single shell pipeline.
+- Tightened greeter OCR detection to require the actual live-session or login
+  text rather than the generic MineLinux product name.
+- Run #64 (ID `52507668271`) is executing the current ISO build, checksum,
+  El Torito, BIOS boot and UEFI boot checks. No ISO build or boot pass is
+  claimed until the workflow finishes and the artifact is uploaded.
