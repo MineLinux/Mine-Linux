@@ -183,3 +183,19 @@ Append chronological entries. Record exact commands, environment, exit status, r
   PipeWire PulseAudio socket for compatibility with desktop applications.
 - ISO workflow run #30 is in progress; no ISO build, checksum or QEMU success
   is claimed yet.
+
+
+## 2026-12-29 — Pinned Archiso toolchain and package snapshot
+
+- Confirmed the selected upstream Archiso source revision corresponds to
+  package version `92-1`, built on 2026-10-31. The workflow now asserts
+  `pacman -Q archiso` is exactly `92-1`.
+- The workflow sets `SOURCE_DATE_EPOCH` from the source commit timestamp,
+  derives the daily Arch Linux Archive snapshot date, and configures the
+  build-container mirrorlist to that snapshot before installing tools.
+- The generated profile's `pacman.conf` uses the same snapshot URL for core
+  and extra, so the live ISO package set is not taken from a moving mirror.
+- The ISO version and volume label are derived from the source epoch. The build
+  manifest records the snapshot date and installed package manifest.
+- This makes the package/tool inputs stable for a given commit; two independent
+  builds still must be compared before claiming bit-for-bit reproducibility.
