@@ -56,7 +56,7 @@ jobs:
             archlinux:base-devel \
             bash -euc '
               SNAPSHOT_DATE="$(date -u -d "@$SOURCE_DATE_EPOCH" +%Y/%m/%d)"
-              printf "Server = https://archive.archlinux.org/repos/%s/\\$repo/os/\\$arch\\n" "$SNAPSHOT_DATE" > /etc/pacman.d/mirrorlist
+              printf "Server = https://archive.archlinux.org/repos/%s/\$repo/os/\$arch\n" "$SNAPSHOT_DATE" > /etc/pacman.d/mirrorlist
               pacman -Syyuu --noconfirm --needed archlinux-keyring
               pacman -Syyuu --noconfirm --needed \
                 archiso cmake ninja qt6-base qt6-declarative qt6-wayland \
