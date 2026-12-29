@@ -43,3 +43,16 @@ Append chronological entries. Record exact commands, environment, exit status, r
 - GitHub Actions run #61 / 52488560566 passed commit 1bbdee7 (package 0.5.0): CMake generated and compiled 31 Ninja steps; all five QML components compiled; static source checks passed; five-second offscreen Qt/QML smoke test passed; makepkg produced minelinux-shell and debug packages successfully.
 - Recovery startup, QTP0001 policy and package 0.5.1 were committed after run #61; their CI result is pending.
 - No live Wayland/labwc visual session test has been performed.
+
+
+## 2026-12-29 — Real desktop system service integration (0.6.0)
+
+- Added an asynchronous QProcess-backed system service layer to ShellBridge with bounded command execution and explicit unavailable/error reporting.
+- Integrated NetworkManager status and Wi-Fi radio enable/disable controls using nmcli.
+- Integrated PipeWire/WirePlumber default output status, mute/unmute and volume setting using wpctl. Volume is applied after slider release to avoid spawning a process for every drag event.
+- Integrated BlueZ controller status and Bluetooth power controls using bluetoothctl.
+- Integrated read-only Wayland display output discovery using wlr-randr. Display power/resolution/scale controls are intentionally withheld until output-selection safeguards are implemented.
+- Added compact command-availability indicators to the desktop status area and connected Mine Settings to the shared ShellBridge service state.
+- Added runtime dependencies: networkmanager, pipewire, wireplumber, bluez-utils and wlr-randr. Bumped desktop package/CMake version to 0.6.0.
+- Added CI source assertions for the service APIs, settings panels and dependencies. Corrected the NetworkManager field selection to supported WIFI,STATE general fields.
+- Tests: pending fresh GitHub Actions run for this commit. No live hardware or Wayland service tests have been run.
