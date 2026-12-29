@@ -274,3 +274,12 @@ Append chronological entries. Record exact commands, environment, exit status, r
 - Run #64 (ID `52507668271`) is executing the current ISO build, checksum,
   El Torito, BIOS boot and UEFI boot checks. No ISO build or boot pass is
   claimed until the workflow finishes and the artifact is uploaded.
+
+
+## 2026-12-29 — QEMU monitor command timeout
+
+- Added `timeout 5s` around every unidirectional QEMU monitor socket send.
+  This bounds connection and command delivery independently of the existing
+  finite boot-screen polling loops.
+- Run #64 (`52507668271`) was cancelled by the newer QEMU script revision.
+  Run #65 (`52509120970`) was queued with the timeout fix.
