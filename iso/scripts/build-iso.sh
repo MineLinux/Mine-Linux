@@ -87,6 +87,51 @@ sed -i \
 cat "$ROOT/iso/packages.x86_64" >> "$PROFILE_DIR/packages.x86_64"
 sort -u "$PROFILE_DIR/packages.x86_64" -o "$PROFILE_DIR/packages.x86_64"
 
+# Enable the official core, extra and multilib repositories in both the build
+# profile and the live image. Do this before adding the build-only local repo.
+ensure_official_repositories() {
+  python - "$1" <<'PY'
+from pathlib import Path
+import re
+import sys
+
+path = Path(sys.argv[1])
+lines = path.read_text().splitlines()
+for repo in ("core", "extra", "multilib"):
+    header = re.compile(r"^\\s*#?\\s*\\[\\s*" + re.escape(repo) + r"\\s*\\]\\s*$")
+    start = next((i for i, line in enumerate(lines) if header.match(line)), None)
+    if start is None:
+        if lines and lines[-1].strip():
+            lines.append("")
+        lines.extend((f"[{repo}]", "Include = /etc/pacman.d/mirrorlist"))
+        continue
+    lines[start] = f"[{repo}]"
+    end = next((i for i in range(start + 1, len(lines))
+                if re.match(r"^\\s*#?\\s*\\[", lines[i])), len(lines))
+    include = next((i for i in range(start + 1, end)
+                    if re.match(r"^\\s*#?\\s*Include\\s*=", lines[i])), None)
+    if include is None:
+        lines.insert(end, "Include = /etc/pacman.d/mirrorlist")
+    else:
+        lines[include] = re.sub(r"^\\s*#\\s*", "", lines[include])
+path.write_text("\\n".join(lines) + "\\n")
+PY
+}
+
+LIVE_PACMAN_CONF="$PROFILE_DIR/airootfs/etc/pacman.conf"
+mkdir -p "$(dirname "$LIVE_PACMAN_CONF")"
+[[ -f "$LIVE_PACMAN_CONF" ]] || cp "$PROFILE_DIR/pacman.conf" "$LIVE_PACMAN_CONF"
+ensure_official_repositories "$PROFILE_DIR/pacman.conf"
+ensure_official_repositories "$LIVE_PACMAN_CONF"
+
+# Fail the build early if any official repository is not active in either config.
+for conf in "$PROFILE_DIR/pacman.conf" "$LIVE_PACMAN_CONF"; do
+  for repo in core extra multilib; do
+    grep -Eq "^[[:space:]]*\\[$repo\\][[:space:]]*$" "$conf" ||
+      die "[$repo] is not enabled in $conf"
+  done
+done
+
 # A build-only local repository supplies the independently built shell package.
 # This repository is not added to the installed live system's pacman configuration.
 sed -i '/^\[core\]/i [minelinux-local]\nSigLevel = Optional\nServer = file://'"${LOCAL_REPO}"'\n' \
