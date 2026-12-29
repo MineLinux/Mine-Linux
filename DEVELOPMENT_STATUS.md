@@ -338,3 +338,5 @@ All requirements in `PROJECT_BLUEPRINT.md` remain approved. Documentation and pa
 - Workflow #52520769869 is in progress. The ISO remains unqualified pending checksum, BIOS/UEFI, greeter and Mine Welcome validation.
 
 - Desktop CI run 52520533453 passed: Qt build, source/session/greeter smoke checks, Arch package build/install and packaged mine-update presence/help validation.
+
+- Workflow #52520769869 failed on a duplicated ISO-script tail fragment (syntax error at line 261). The complete tail was replaced with one validated block; the final build also checks the runtime mirrorlist file exists and is non-empty. Run #52521291542 is queued.
