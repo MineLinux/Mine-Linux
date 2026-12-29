@@ -98,3 +98,14 @@ Append chronological entries. Record exact commands, environment, exit status, r
 - Updated `.github/workflows/desktop-ci.yml` so push and pull-request events on `feat/gui-first-development` run the desktop validation workflow.
 - Verification: GitHub confirmed the branch and committed files. Workflow run lookup for the latest commit returned no run at the time of checking; CI is therefore not yet reported as passed.
 - No merge, force-push, destructive operation or ISO build was performed.
+
+
+## 2026-12-30 — GUI-first launcher and hotbar implementation review
+- Repository: `MineLinux/Mine-Linux`; branch: `feat/gui-first-development`.
+- Compared branch with `desktop-ui-foundation`: 12 commits ahead, 0 behind; branch includes the GUI-first roadmap/status setup plus five GUI implementation commits.
+- Reviewed commits: `7507be3` (desktop-entry metadata), `7b948d6` (keyboard-first launcher/hotbar), `01184c2` (source regression assertions), `07499f7` (hotbar focus and QML delegate correction), `4f77427` (semicolon-separated desktop-entry Keywords/Categories parsing).
+- Source changes: launcher search covers name, generic name, comment, desktop ID, keywords and categories; categories are dynamically populated; search receives focus on open; Down enters the result grid; grid supports arrow navigation, Enter launch and Escape close. Hotbar uses accessible Buttons with names/descriptions, hover labels and visible focus.
+- Static checks were inspected and include assertions for accessibility, categories, keyboard navigation and metadata parsing. No independent local CMake/QML build or GUI runtime test was performed in this review.
+- GitHub Actions desktop CI run #146 / `52586097173` was still `in_progress` when checked; do not mark this commit tested until a final conclusion is available.
+- Source review finding: `Files` hotbar action hard-codes `org.kde.dolphin`; Dolphin is not a dependency in `desktop/PKGBUILD`. This may fail on a minimal installation and is queued for correction.
+- No main-branch changes, merge, PR, ISO build or destructive operation.
