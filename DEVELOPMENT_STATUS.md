@@ -373,3 +373,12 @@ All requirements in `PROJECT_BLUEPRINT.md` remain approved. Documentation and pa
 - Source checks are a fast gate. Build and packaging remain consolidated in one heavyweight job to minimize runner startup, Arch container setup and package transfer overhead.
 - ISO checksum manifest now uses relative filenames, making verification portable across jobs.
 - Pending: workflow YAML validation and live execution. ISO remains unapproved until both boot tests and first-boot checks pass.
+
+
+## 2026-12-29 — Boot test and repository follow-up
+
+- QEMU BIOS diagnostics showed a successful MineLinux BIOS boot-menu selection and kernel/initramfs loading, but the VNC screenshot remained black with virtio VGA. Smoke tests now use standard VGA.
+- UEFI OVMF discovery now supports Ubuntu's `/usr/share/OVMF` and other common firmware locations.
+- Workflow-level concurrency cancellation has been removed entirely; active and queued runs are not automatically cancelled by a newer push.
+- Live image repository validation now requires `core`, `extra`, and `multilib`, plus the `pacman-mirrorlist` package. Runtime repo configuration uses the mirrorlist include for all three.
+- Latest run #52543875020 queued; validation is pending.
