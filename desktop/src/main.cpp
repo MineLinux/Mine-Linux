@@ -7,6 +7,7 @@
 #include <QUrl>
 #include <QEventLoop>
 #include <QTimer>
+#include <QDirIterator>
 #include <QDebug>
 #include <cstdio>
 
@@ -19,6 +20,10 @@ int main(int argc, char *argv[])
     QGuiApplication::setApplicationName(QStringLiteral("MineLinux Shell"));
     QGuiApplication::setOrganizationName(QStringLiteral("MineLinux"));
 
+    if (traceStartup) {
+        QDirIterator resources(QStringLiteral(":/"), QDirIterator::Subdirectories);
+        while (resources.hasNext()) std::fprintf(stderr, "MineLinux resource: %s\\n", resources.next().toUtf8().constData());
+    }
     QQmlApplicationEngine engine;
     QObject::connect(&engine, &QQmlApplicationEngine::warnings, &app, [](const QList<QQmlError> &warnings) {
         for (const QQmlError &warning : warnings)
