@@ -4,9 +4,10 @@ import QtQuick.Layouts
 
 Rectangle {
     id: root
-    color: "#e914202b"
+    required property QtObject theme
+    color: "theme.surface"
     radius: 12
-    border.color: "#7893a7"
+    border.color: "theme.borderStrong"
     border.width: 1
 
     property string activeCategory: "Appearance"
@@ -81,7 +82,7 @@ Rectangle {
             spacing: 8
             RowLayout {
                 Layout.fillWidth: true
-                Label { text: "MINE SETTINGS"; color: "#dce8ef"; font.bold: true; font.pixelSize: 14 }
+                Label { text: "MINE SETTINGS"; color: "theme.textPrimary"; font.bold: true; font.pixelSize: 14 }
                 Item { Layout.fillWidth: true }
                 ToolButton { text: "×"; onClicked: root.closeRequested() }
             }
@@ -100,7 +101,7 @@ Rectangle {
             }
         }
 
-        Rectangle { Layout.fillHeight: true; width: 1; color: "#405364" }
+        Rectangle { Layout.fillHeight: true; width: 1; color: "theme.border" }
 
         ColumnLayout {
             Layout.fillWidth: true
@@ -123,7 +124,7 @@ Rectangle {
                     Label {
                         visible: root.activeCategory === "Appearance"
                         text: "These preferences are saved for your user and applied by the desktop shell."
-                        color: "#dce8ef"; wrapMode: Text.WordWrap; Layout.fillWidth: true
+                        color: "theme.textPrimary"; wrapMode: Text.WordWrap; Layout.fillWidth: true
                     }
                     Label { visible: root.activeCategory === "Appearance"; text: "Wallpaper"; color: "white" }
                     ComboBox {
@@ -137,7 +138,7 @@ Rectangle {
                         visible: root.activeCategory === "Appearance"
                         Layout.fillWidth: true
                         text: "The panorama loads only when an authorized image is installed. Otherwise the desktop uses its built-in gradient."
-                        color: "#b9cbd7"; wrapMode: Text.WordWrap
+                        color: "theme.textSecondary"; wrapMode: Text.WordWrap
                     }
 
                     CheckBox {
@@ -150,18 +151,18 @@ Rectangle {
                         visible: root.activeCategory === "Desktop"
                         Layout.fillWidth: true
                         text: "labwc currently provides the underlying window management. MineLinux workspace and window controls are still in development."
-                        color: "#b9cbd7"; wrapMode: Text.WordWrap
+                        color: "theme.textSecondary"; wrapMode: Text.WordWrap
                     }
 
-                    Label { visible: root.activeCategory === "Network"; text: "NetworkManager · saved connections"; color: "#dce8ef"; font.bold: true }
-                    Label { visible: root.activeCategory === "Network"; text: root.serviceText("network"); color: "#b9cbd7"; Layout.fillWidth: true; wrapMode: Text.WordWrap }
+                    Label { visible: root.activeCategory === "Network"; text: "NetworkManager · saved connections"; color: "theme.textPrimary"; font.bold: true }
+                    Label { visible: root.activeCategory === "Network"; text: root.serviceText("network"); color: "theme.textSecondary"; Layout.fillWidth: true; wrapMode: Text.WordWrap }
                     RowLayout {
                         visible: root.activeCategory === "Network"
                         Button { text: "Wi-Fi on"; onClicked: if (root.bridge) root.bridge.setWifiEnabled(true) }
                         Button { text: "Wi-Fi off"; onClicked: if (root.bridge) root.bridge.setWifiEnabled(false) }
                         Button { text: "Refresh"; onClicked: if (root.bridge) root.bridge.refreshServiceStatus() }
                     }
-                    Label { visible: root.activeCategory === "Network"; text: "Connect to a saved NetworkManager profile. Passwords are not requested or stored here."; color: "#b9cbd7"; wrapMode: Text.WordWrap; Layout.fillWidth: true }
+                    Label { visible: root.activeCategory === "Network"; text: "Connect to a saved NetworkManager profile. Passwords are not requested or stored here."; color: "theme.textSecondary"; wrapMode: Text.WordWrap; Layout.fillWidth: true }
                     ComboBox {
                         id: networkPicker; visible: root.activeCategory === "Network"; Layout.fillWidth: true
                         model: root.bridge ? root.bridge.networkConnections : []; textRole: "name"; valueRole: "uuid"
@@ -169,8 +170,8 @@ Rectangle {
                         Component.onCompleted: if (count > 0 && !root.selectedNetworkUuid) root.selectedNetworkUuid = valueAt(0)
                     }
                     Button { visible: root.activeCategory === "Network"; text: "Connect to selected saved network"; enabled: root.bridge && root.selectedNetworkUuid.length > 0; onClicked: root.bridge.connectNetwork(root.selectedNetworkUuid) }
-                    Label { visible: root.activeCategory === "Audio"; text: "PipeWire · default output"; color: "#dce8ef"; font.bold: true }
-                    Label { visible: root.activeCategory === "Audio"; text: root.serviceText("audio"); color: "#b9cbd7"; Layout.fillWidth: true; wrapMode: Text.WordWrap }
+                    Label { visible: root.activeCategory === "Audio"; text: "PipeWire · default output"; color: "theme.textPrimary"; font.bold: true }
+                    Label { visible: root.activeCategory === "Audio"; text: root.serviceText("audio"); color: "theme.textSecondary"; Layout.fillWidth: true; wrapMode: Text.WordWrap }
                     RowLayout {
                         visible: root.activeCategory === "Audio"
                         Button { text: "Unmute"; enabled: root.bridge && root.bridge.audioStatus.available; onClicked: root.bridge.setAudioMuted(false) }
@@ -183,9 +184,9 @@ Rectangle {
                         enabled: root.bridge && root.bridge.audioStatus.available
                         onPressedChanged: if (!pressed && root.bridge) root.bridge.setAudioVolume(Math.round(value))
                     }
-                    Label { visible: root.activeCategory === "Audio"; text: root.bridge && root.bridge.audioStatus.muted ? "Output is muted" : "Output is unmuted"; color: "#b9cbd7" }
-                    Label { visible: root.activeCategory === "Bluetooth"; text: "BlueZ · known devices"; color: "#dce8ef"; font.bold: true }
-                    Label { visible: root.activeCategory === "Bluetooth"; text: root.serviceText("bluetooth"); color: "#b9cbd7"; Layout.fillWidth: true; wrapMode: Text.WordWrap }
+                    Label { visible: root.activeCategory === "Audio"; text: root.bridge && root.bridge.audioStatus.muted ? "Output is muted" : "Output is unmuted"; color: "theme.textSecondary" }
+                    Label { visible: root.activeCategory === "Bluetooth"; text: "BlueZ · known devices"; color: "theme.textPrimary"; font.bold: true }
+                    Label { visible: root.activeCategory === "Bluetooth"; text: root.serviceText("bluetooth"); color: "theme.textSecondary"; Layout.fillWidth: true; wrapMode: Text.WordWrap }
                     RowLayout {
                         visible: root.activeCategory === "Bluetooth"
                         Button { text: "Power on"; onClicked: if (root.bridge) root.bridge.setBluetoothEnabled(true) }
@@ -206,8 +207,8 @@ Rectangle {
                         Button { text: "Connect"; enabled: root.bridge && root.selectedBluetoothAddress.length > 0; onClicked: root.bridge.connectBluetoothDevice(root.selectedBluetoothAddress) }
                         Button { text: "Disconnect"; enabled: root.bridge && root.selectedBluetoothAddress.length > 0; onClicked: root.bridge.disconnectBluetoothDevice(root.selectedBluetoothAddress) }
                     }
-                    Label { visible: root.activeCategory === "Display"; text: "Wayland outputs · wlr-randr"; color: "#dce8ef"; font.bold: true }
-                    Label { visible: root.activeCategory === "Display"; text: root.serviceText("display"); color: "#b9cbd7"; Layout.fillWidth: true; wrapMode: Text.WordWrap }
+                    Label { visible: root.activeCategory === "Display"; text: "Wayland outputs · wlr-randr"; color: "theme.textPrimary"; font.bold: true }
+                    Label { visible: root.activeCategory === "Display"; text: root.serviceText("display"); color: "theme.textSecondary"; Layout.fillWidth: true; wrapMode: Text.WordWrap }
                     ComboBox {
                         id: outputPicker; visible: root.activeCategory === "Display"; Layout.fillWidth: true
                         model: root.bridge ? root.bridge.displayOutputs : []; textRole: "name"
@@ -224,10 +225,10 @@ Rectangle {
                     Button { visible: root.activeCategory === "Display"; text: "Apply for 15 seconds (confirm to keep)"; enabled: root.bridge && root.selectedOutputName.length > 0 && root.selectedDisplayMode.length > 0 && !root.bridge.displayChangePending; onClicked: root.bridge.applyDisplayConfiguration(root.selectedOutputName,root.selectedDisplayMode,root.selectedDisplayScale) }
                     Rectangle {
                         visible: root.activeCategory === "Display" && root.bridge && root.bridge.displayChangePending
-                        Layout.fillWidth: true; height: 92; color: "#553d3420"; radius: 8; border.color: "#e5c98e"
+                        Layout.fillWidth: true; height: 92; color: "theme.surfaceOverlay"; radius: 8; border.color: "theme.warning"
                         ColumnLayout {
                             anchors.fill: parent; anchors.margins: 8
-                            Label { text: "Keep this display configuration? It automatically reverts after 15 seconds."; color: "#ffe8b5"; wrapMode: Text.WordWrap; Layout.fillWidth: true }
+                            Label { text: "Keep this display configuration? It automatically reverts after 15 seconds."; color: "theme.textPrimary"; wrapMode: Text.WordWrap; Layout.fillWidth: true }
                             RowLayout {
                                 Button { text: "Keep changes"; onClicked: root.bridge.confirmDisplayConfiguration() }
                                 Button { text: "Revert now"; onClicked: root.bridge.rollbackDisplayConfiguration() }
@@ -239,7 +240,7 @@ Rectangle {
                         visible: !["Appearance", "Desktop", "Network", "Audio", "Bluetooth", "Display"].includes(root.activeCategory)
                         Layout.fillWidth: true
                         text: "This section is part of the approved MineLinux settings design. Its system integration is not implemented yet; no controls are presented as active."
-                        color: "#e5c98e"; wrapMode: Text.WordWrap
+                        color: "theme.warning"; wrapMode: Text.WordWrap
                     }
                     Item { Layout.fillHeight: true; implicitHeight: 10 }
                 }
