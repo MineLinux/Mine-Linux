@@ -1,44 +1,47 @@
-# Custom desktop branch status
+# MineLinux Desktop Development Status
 
-**Branch:** `desktop-qt6-qml`  
+**Branch:** `feat/gui-first-development`
 **Updated:** 2026-12-29
+**Execution focus:** GUI first; Arch integration, ISO packaging and release validation follow the desktop gates.
 
-## Implemented in source
+## Current verified baseline
 
-- Qt 6/CMake application using Qt Quick/QML.
-- Full-screen desktop surface, optional panorama asset loading, and nine interactive hotbar action slots with hover labels.
-- Launcher overlay with text filtering and discovery of installed `.desktop` application entries from user and system application directories.
-- Desktop-file ID normalization for `gtk-launch`; hidden per-user entries shadow matching system entries.
-- Safe application launching through validated desktop IDs and argv separation.
-- Mine Welcome first-run wizard with language, keyboard and timezone preference selection, saved progress, and a persistent completion gate.
-- Mine Settings hub with searchable categories and shared, locally persisted wallpaper/date preferences applied immediately by the shell.
-- Mine Monitor read-only dashboard with live CPU utilisation, logical core count, physical memory usage and uptime sourced from Linux `/proc`.
-- Mine Notes editor with automatic local persistence through Qt Settings; no cloud sync is enabled.
-- labwc autostart fallback opens a recovery terminal if the shell exits or cannot start.
-- Structured service bridge for NetworkManager, PipeWire, BlueZ and wlroots display outputs.
-- NetworkManager saved-profile discovery and UUID-validated activation; PipeWire live volume/mute; BlueZ discovery/pair/connect/disconnect; display mode/scale changes with 15-second confirmation and automatic rollback.
-- Asynchronous process execution with bounded timeouts and argv-based invocation (no shell interpolation).
-- C++ service bridge test harness, mocked command integration test and headless labwc/Qt Wayland smoke test added to CI.
-- Package/CMake version: 0.7.0.
+- Existing desktop source is a Qt 6/CMake + Qt Quick/QML Wayland shell intended to run under labwc.
+- Source includes a full-screen shell surface, optional panorama asset loading, nine hotbar action slots, launcher overlay and desktop-entry discovery/launching.
+- Mine Welcome, Mine Settings, Mine Monitor and Mine Notes exist in source.
+- ShellBridge contains asynchronous integration paths for NetworkManager, PipeWire, BlueZ and wlroots display outputs.
+- A labwc recovery-terminal fallback exists if the shell exits or fails to start.
+- Shared UI foundation components and a source-level GUI audit/completion plan are present on the base branch.
 
-## Verified tests
+## Current CI evidence and known issue
 
-- GitHub Actions run #61 (`52488560566`) passed for earlier package 0.5.0: Arch CMake build, five QML components compiled, source checks, offscreen QML smoke test and unprivileged Arch package build.
-- GitHub Actions run #103 (`52493222469`) for 0.7.0 **failed** during compilation of the service test target. The shell target itself compiled; the test target could not locate `ShellBridge.h` because its source include directory was not configured.
-- Corrective change: add `desktop/src` as a private include directory for `minelinux-service-bridge-test`. A fresh CI run is required to verify the fix.
-- The CI workflow is intended to run mocked service integration, headless labwc/Wayland, source checks, offscreen Qt/QML and package build; none of those later stages ran in failed run #103 because compilation stopped first.
+- Earlier package 0.5.0 CI run #61 passed build, QML compilation, source checks, offscreen smoke test and unprivileged Arch package build.
+- Package 0.7.0 CI run #103 failed while compiling the service-bridge test because the test target could not locate `ShellBridge.h`.
+- The source branch records a corrective include-directory change, but a fresh successful CI run is still required.
+- No physical hardware, full real Wayland session, complete service integration or ISO installation validation is claimed by this status.
 
-## Not yet verified
+## Current milestone
 
-- The 0.7.0 system integration and the include-path correction have not yet passed a fresh CI run.
-- No physical GPU/monitor, Bluetooth radio, network hardware or real service interaction test has been performed.
-- Headless labwc CI, when it passes, will not replace physical hardware validation.
-- Authentic Minecraft Java hotbar and panorama assets are not included pending verified redistribution rights.
-- Mine Welcome stores desktop profile preferences only; it does not change system locale, keyboard configuration, timezone, network, users or security settings.
-- Mine Settings still lacks the majority of planned system settings backends (power, users, language, accessibility, security, maintenance and cloud integrations).
-- Custom window management, widgets and notifications remain pending; labwc supplies the underlying window management.
-- Multi-monitor output discovery and per-output mode/scale changes exist; output positioning and rotation are not implemented.
+**G0 — GUI-first execution plan and isolated branch:** branch created from `desktop-ui-foundation`; end-to-end roadmap added. This is a planning/documentation milestone, not a GUI completion claim.
+
+## Next implementation tasks
+
+1. Re-run and fix desktop CI until the current shell and service test targets build successfully.
+2. Refactor all existing screens to consume the shared design system.
+3. Complete keyboard/pointer hotbar and launcher workflows; remove placeholder icons/glyphs.
+4. Make settings and welcome states truthful, safe and actionable.
+5. Implement top panel and quick settings using real service state.
+6. Implement shared panorama engine, including user-imported panorama support.
+7. Expand the approved first-party application suite.
+8. Complete accessibility, responsive, Wayland/labwc and Arch package validation.
+
+## Deferred gates
+
+- Arch Linux integration hardening follows GUI feature completion.
+- ISO packaging follows successful desktop validation.
+- BIOS/UEFI, installation, reboot, networking, audio, graphics, update and recovery validation follows ISO packaging.
+- Quick preview ISOs must remain clearly labelled unvalidated; only full validated release-candidate builds may be treated as release candidates.
 
 ## Architecture boundary
 
-labwc is the compositor/window manager. The MineLinux Qt/QML process is the desktop shell client. Qt Wayland Compositor is not introduced as a second compositor; that would conflict with the approved labwc foundation.
+labwc remains the compositor/window manager. The MineLinux Qt/QML shell is a Wayland client. Do not introduce Plasma, GNOME or a second compositor. Privileged operations remain outside the shell process.
