@@ -1,6 +1,11 @@
 name: MineLinux desktop CI
 
 on:
+  pull_request:
+    branches: [desktop-qt6-qml]
+    paths:
+      - "desktop/**"
+      - ".github/workflows/desktop-ci.yml"
   push:
     branches: [desktop-qt6-qml]
     paths:
