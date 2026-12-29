@@ -30,3 +30,27 @@ using it. The live desktop is the MineLinux Qt/QML session launched by SDDM.
 This is the first reproducible ISO integration layer, not a release-qualified
 installer. Calamares, disk partitioning, encryption, dual-boot safeguards,
 recovery, and hardware qualification remain separate acceptance items.
+
+
+## Package management verification
+
+The ISO profile enables the official Arch repositories \`[core]\`, \`[extra]\`, and
+\`[multilib]\` in both the build profile and the live system's
+\`/etc/pacman.conf\`. The live image includes \`pacman\`, \`pacman-contrib\`,
+\`checkupdates\`, \`sudo\`, and the \`mine-update\` command.
+
+After building, CI runs \`iso/scripts/verify-iso-packages.sh\` against the actual
+ISO before uploading it. The verifier checks the ISO checksum, extracts the
+SquashFS root filesystem, verifies repository activation and installed package
+records, synchronizes repository databases, searches for Firefox, and tests
+that \`mine-update upgrade\` routes to the complete \`pacman -Syu\` transaction.
+The updater test uses a temporary harmless sudo shim; it does not upgrade the
+runner or extracted image. The repository synchronization modifies only the
+temporary extracted root filesystem.
+
+Run the same check locally with:
+
+\`\`\`bash
+sudo pacman -S --needed xorriso squashfs-tools docker
+bash iso/scripts/verify-iso-packages.sh out/minelinux-x86_64.iso
+\`\`\`
