@@ -20,7 +20,7 @@ are required before making that stronger claim.
 - UEFI and BIOS boot entries present **MineLinux Live Environment** only.
 - The real installer is not integrated, so there is no Install option and the
   upstream `archinstall` package is removed from the image.
-- The graphical greeter is the original MineLinux SDDM theme, not Breeze.
+- The live system reports `MineLinux Live Environment` through its `/etc/os-release` override.\n- The graphical greeter is the original MineLinux SDDM theme, not Breeze.
 - SDDM remains the PAM authentication/display-manager backend.
 - The greeter offers an explicit **Try MineLinux (Live)** action. It logs into
   a dedicated, unprivileged `mine-live` account. That account is not root,
