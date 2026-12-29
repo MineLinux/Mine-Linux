@@ -2,7 +2,7 @@
 
 **Updated:** 2026-12-29  
 **Repository:** `MineLinux/Mine-Linux`  
-**Current implementation branch:** `desktop-qt6-qml`  
+**Current implementation branch:** `feat/gui-first-development` (GUI-first work; based on `desktop-ui-foundation`)  
 **Planning branch:** documentation/reference only; not intended to merge into main.
 
 ## Status definitions
@@ -107,3 +107,13 @@ All requirements in `PROJECT_BLUEPRINT.md` remain approved. Documentation and pa
 - Updated desktop CI push and pull-request branch filters so this branch receives the same desktop checks.
 - Current branch work is planning and CI wiring. No new GUI feature implementation or fresh CI success is claimed yet.
 - Next: run the desktop CI on this branch, then implement the P0 shared design-system adoption and keyboard-first hotbar/launcher work with test evidence.
+
+
+## 2026-12-30 — GUI-first implementation update
+
+- Active GUI work is on `feat/gui-first-development`; branch is 12 commits ahead of `desktop-ui-foundation` and has no commits behind it.
+- Five implementation commits add desktop-entry metadata discovery, launcher category/search improvements, keyboard navigation, regression assertions and accessible hotbar controls.
+- Latest commit: `4f77427f68c3999aed392a2a8375c083ef6e04a0a163bf8357002b98f01dac2c`.
+- Workflow run #146 (`52586097173`) was still running at the time of this update; latest changes are not yet marked tested.
+- Source review identified the hard-coded Dolphin desktop ID in the Files hotbar action as a portability issue because Dolphin is not a declared package dependency.
+- No change to `main`, no merge, no pull request, no ISO build and no hardware validation were performed.
