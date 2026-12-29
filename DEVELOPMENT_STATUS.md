@@ -340,3 +340,12 @@ All requirements in `PROJECT_BLUEPRINT.md` remain approved. Documentation and pa
 - Desktop CI run 52520533453 passed: Qt build, source/session/greeter smoke checks, Arch package build/install and packaged mine-update presence/help validation.
 
 - Workflow #52520769869 failed on a duplicated ISO-script tail fragment (syntax error at line 261). The complete tail was replaced with one validated block; the final build also checks the runtime mirrorlist file exists and is non-empty. Run #52521291542 is in progress.
+
+
+## 2026-12-29 — ISO build rework
+
+- Corrected the failure in run #52521291542: duplicated script fragments caused a Bash syntax error. Replaced the entire validation tail.
+- Corrected the underlying image-integrity issue: runtime pacman.conf is now installed into the Archiso airootfs overlay before mkarchiso creates the ISO. Post-build checks no longer mutate the staged rootfs.
+- Build uses pinned Arch Linux Archive package inputs; the live image enables core, extra and multilib through /etc/pacman.d/mirrorlist. Added pacman-mirrorlist to the ISO package list.
+- Mine Update remains included and is checked in the generated live rootfs. Desktop package CI #52520533453 passed.
+- Pending: latest ISO build, checksum, BIOS/UEFI QEMU boot and Mine Welcome first-run validation.
