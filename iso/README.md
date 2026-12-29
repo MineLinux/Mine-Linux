@@ -65,16 +65,17 @@ unverified ISO.
 ## Live repositories and Mine Update
 
 The live system enables the official Arch repositories `[core]`, `[extra]`
-and `[multilib]`. Their package servers are pinned to the same Arch Linux
-Archive snapshot used by the ISO build. The temporary CI-only
-`[minelinux-local]` repository is removed from the booted image after the
-MineLinux shell package has been installed; no CI filesystem path is left in
-the live system's pacman configuration.
+and `[multilib]`. Image construction uses one immutable Arch Linux Archive
+snapshot for consistent package inputs, then restores the standard
+`/etc/pacman.d/mirrorlist` in the booted image so Mine Update follows Arch's
+rolling repositories. The temporary CI-only `[minelinux-local]` repository is
+removed before the image is finalized; no CI filesystem path or snapshot pin
+is left in the live system's pacman configuration.
 
-The image includes `/usr/bin/mine-update`. It provides an interactive
-check/apply menu, uses the configured pacman repositories and signature
+The image includes `/usr/bin/mine-update` through the MineLinux desktop
+package. It provides an interactive check/apply menu, uses pacman signature
 verification, serializes its own runs with a lock, respects pacman's existing
 database lock, asks pacman to display and confirm the full upgrade transaction,
 and records privileged update output in `/var/log/mine-update.log`. It never
 uses `--noconfirm`, deletes package locks, or performs cleanup operations.
-The command requires administrator authorization for package operations.
+Administrator authorization is required for package operations.
