@@ -67,7 +67,7 @@ PACKAGES
 cp "$ROOT"/desktop/minelinux-shell-*.pkg.tar.* "$REPO_DIR/"
 repo-add "$REPO_DIR/minelinux-local.db.tar.gz" "$REPO_DIR"/*.pkg.tar.*
 
-sed -i "s|^Include = /etc/pacman.d/mirrorlist$|Server = https://archive.archlinux.org/repos/$SNAPSHOT_DATE/\\$repo/os/\\$arch|" \
+sed -i "s|^Include = /etc/pacman.d/mirrorlist$|Server = https://archive.archlinux.org/repos/$SNAPSHOT_DATE/\$repo/os/\$arch|" \
     "$PROFILE/pacman.conf"
 sed -i '/^\[core\]/i [minelinux-local]\nSigLevel = Optional TrustAll\nServer = file:///workspace/repo\n' \
     "$PROFILE/pacman.conf"
