@@ -50,7 +50,7 @@ jobs:
               pacman -Syu --noconfirm --needed \
                 archiso cmake ninja qt6-base qt6-declarative qt6-wayland \
                 gtk3 labwc sddm xorg-server-xvfb pacman-contrib \
-                xorriso curl git
+                xorriso curl git qemu-desktop edk2-ovmf tesseract socat
               cmake -S desktop -B build/desktop -G Ninja -DCMAKE_BUILD_TYPE=Release
               cmake --build build/desktop --parallel 2
               bash desktop/tests/check-source.sh
@@ -74,6 +74,10 @@ jobs:
               cp minelinux-shell-*.pkg.tar.* /workspace/desktop/
               cd /workspace
               bash iso/build-iso.sh
+              iso="$(find /workspace/out -maxdepth 1 -type f -name "*.iso" -print -quit)"
+              test -n "$iso"
+              bash iso/qemu-smoke.sh "$iso" bios
+              bash iso/qemu-smoke.sh "$iso" uefi
             '
 
       - name: Upload ISO, checksum and provenance
@@ -86,5 +90,6 @@ jobs:
             out/BUILD-MANIFEST.txt
             out/PACKAGE-MANIFEST.txt
             out/ELTORITO-REPORT.txt
+            out/qemu-*
           if-no-files-found: error
           retention-days: 1
