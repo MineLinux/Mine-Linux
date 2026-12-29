@@ -238,3 +238,13 @@ All requirements in `PROJECT_BLUEPRINT.md` remain approved. Documentation and pa
   SDDM greeter/package test, live-user PAM policy, BIOS/UEFI QEMU checks and
   one-day artifact retention are all included in this run.
 - Result is pending; no ISO build or boot success is claimed.
+
+
+## Live graphics stack — 2026-12-29
+
+- Added Mesa OpenGL and Vulkan drivers to the ISO package profile:
+  AMD Radeon, Intel, Nouveau, Virtio-GPU and software Vulkan.
+- This supplies the graphics stack needed for labwc/Qt Quick and the QEMU
+  Virtio-GPU boot test, and provides an open-source baseline for gaming.
+- ISO workflow run #62 includes this package-set change; build and QEMU
+  results are pending.
