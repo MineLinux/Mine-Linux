@@ -178,7 +178,7 @@ test -f "$AIROOTFS/etc/pacman.conf" || {
 }
 # The temporary CI-local repository is only a build input. Do not leave a
 # file:///workspace entry in the booted live system.
-sed -i '/^\\[minelinux-local\\]$/,/^$/d' "$AIROOTFS/etc/pacman.conf"
+sed -i '/^\[minelinux-local\]$/,/^$/d' "$AIROOTFS/etc/pacman.conf"
 for repo in core extra multilib; do
     pacman-conf --config "$AIROOTFS/etc/pacman.conf" --repo-list | grep -Fxq "$repo" || {
         echo "The live system is missing the [$repo] repository." >&2
