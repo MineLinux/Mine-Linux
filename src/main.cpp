@@ -4,6 +4,7 @@
 #include <QQmlContext>
 #include <QQuickStyle>
 #include <QUrl>
+#include <cstdlib>
 int main(int argc, char *argv[])
 {
     QGuiApplication app(argc, argv);

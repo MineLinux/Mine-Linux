@@ -134,6 +134,7 @@ ApplicationWindow {
                 Layout.fillWidth: true; height: 34; color: "#14201d"; radius: 4; border.color: "#46574c"
                 TextInput {
                     id: appSearch
+                    Accessible.name: "Search applications"
                     anchors.fill: parent; anchors.leftMargin: 9; anchors.rightMargin: 9
                     verticalAlignment: TextInput.AlignVCenter
                     color: "#edf3e8"; font.pixelSize: 12; clip: true; selectByMouse: true
