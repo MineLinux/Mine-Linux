@@ -143,6 +143,19 @@ if grep -q 'archive.archlinux.org/repos' "$PROFILE/airootfs/etc/pacman.conf"; th
     echo "Runtime pacman.conf still contains the build snapshot URL." >&2
     exit 1
 fi
+# Verify the exact runtime repository set and mirrorlist package before mkarchiso.
+RUNTIME_REPOS="$(pacman-conf --config "$PROFILE/airootfs/etc/pacman.conf" --repo-list)"
+for repo in core extra multilib; do
+    grep -Fxq "$repo" <<< "$RUNTIME_REPOS" || {
+        echo "Runtime pacman configuration does not expose [$repo]." >&2
+        exit 1
+    }
+done
+grep -qx 'pacman-mirrorlist' "$PROFILE/packages.x86_64" || {
+    echo "pacman-mirrorlist must be installed in the live image." >&2
+    exit 1
+}
+
 for repo in core extra multilib; do
     awk -v section="[$repo]" '
         $0 == section { found=1; next }
