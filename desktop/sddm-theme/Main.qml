@@ -88,6 +88,16 @@ Rectangle {
             opacity: 0.65
         }
 
+        ComboBox {
+            id: userSelector
+            width: parent.width
+            model: userModel
+            textRole: "name"
+            currentIndex: userModel.lastIndex >= 0 ? userModel.lastIndex : 0
+            displayText: currentIndex >= 0 ? currentText : "Select user"
+            onActivated: usernameField.text = currentText
+        }
+
         TextField {
             id: usernameField
             width: parent.width
@@ -99,6 +109,15 @@ Rectangle {
             leftPadding: 16
             background: Rectangle { color: "#18231f"; border.color: "#78917d"; border.width: 2; radius: 3 }
             onAccepted: passwordField.forceActiveFocus()
+        }
+
+        ComboBox {
+            id: sessionSelector
+            width: parent.width
+            model: sessionModel
+            textRole: "name"
+            currentIndex: sessionModel.lastIndex >= 0 ? sessionModel.lastIndex : 0
+            displayText: currentIndex >= 0 ? currentText : "Select desktop session"
         }
 
         TextField {
@@ -125,7 +144,7 @@ Rectangle {
                     return
                 root.authenticating = true
                 root.loginMessage = "Starting the temporary live session..."
-                sddm.login("mine-live", "", sessionModel.lastIndex)
+                sddm.login("mine-live", "", sessionSelector.currentIndex)
             }
             background: Rectangle {
                 color: liveButton.down ? "#263f32" : "#1c3028"
@@ -146,7 +165,7 @@ Rectangle {
             id: loginButton
             width: parent.width
             height: 54
-            enabled: !root.authenticating && usernameField.text.length > 0
+            enabled: !root.authenticating && usernameField.text.length > 0 && sessionSelector.currentIndex >= 0
             text: root.authenticating ? "Entering world..." : "Enter world"
             onClicked: {
                 root.authenticating = true
