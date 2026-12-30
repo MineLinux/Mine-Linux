@@ -8,6 +8,7 @@
 #include <QSettings>
 #include <QStandardPaths>
 #include <algorithm>
+#include <utility>
 
 ApplicationCatalog::ApplicationCatalog(QObject *parent) : QObject(parent)
 {
@@ -50,7 +51,6 @@ void ApplicationCatalog::addBuiltin(const QString &appId, const QString &name,
 void ApplicationCatalog::addDesktopFile(const QString &path)
 {
     QSettings desktop(path, QSettings::IniFormat);
-    desktop.setIniCodec("UTF-8");
     desktop.beginGroup(QStringLiteral("Desktop Entry"));
     const QString type = desktop.value(QStringLiteral("Type")).toString();
     const QString name = desktop.value(QStringLiteral("Name")).toString().trimmed();
