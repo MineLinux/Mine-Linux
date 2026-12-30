@@ -121,7 +121,7 @@ jobs:
                 archiso cmake ninja qt6-base qt6-declarative qt6-wayland qt6-svg \
                 gtk3 labwc sddm xorg-server-xvfb pacman-contrib \
                 xorriso curl git qemu-desktop edk2-ovmf \
-                foot networkmanager pipewire wireplumber bluez-utils wlr-randr polkit kbd \
+                foot networkmanager pipewire wireplumber bluez-utils wlr-randr polkit kbd python \
                 tesseract tesseract-data-eng tesseract-data-osd socat
               pacman -Q archiso | grep -qx "archiso $ARCHISO_PACKAGE_VERSION"
               cmake -S desktop -B build/desktop -G Ninja -DCMAKE_BUILD_TYPE=Release
