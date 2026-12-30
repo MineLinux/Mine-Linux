@@ -477,3 +477,10 @@ Append chronological entries. Record exact commands, environment, exit status, r
 - `MineSettings.qml`: audio slider now retains an optimistic pending volume value through release until the bridge reports the target volume or an unavailable state; the binding no longer snaps back to stale backend volume while the command is in flight.
 - Bumped source and MLR package release to `0.7.0-13` to include the settings fix.
 - Verification pending: desktop CI #274, MLR package build #34 and final ISO/BIOS/UEFI workflow. The previous desktop suite passed in #269; the new asynchronous-state change still needs its own CI pass.
+
+
+## 2026-12-30 — Latest verification checkpoint
+
+- Desktop CI run #274 passed with the Mine Settings asynchronous state changes included. The logs show all current desktop checks passed, including service bridge, recovery, Welcome, SVG assets, configurable ISO path safety, offscreen startup, package build/install and SDDM greeter smoke test.
+- MLR package workflow run #34 passed. Package: `minelinux-shell-0.7.0-13-x86_64.pkg.tar.zst`; SHA-256 verification and package manifest checks for both SVG assets passed. Artifact `minde-arch-package` (ID `18252240637`) has one-day retention and digest `sha256:2d976e4715b56ebb6b53c4a28b914551302cffcab068a180b1c29a07ed61a9b1`.
+- ISO run #267 remains in the build job. Run #271 is queued on the newer package-release-13 source commit and includes the corrected sysusers fixture and final settings changes. Full BIOS/UEFI boot validation remains pending.
