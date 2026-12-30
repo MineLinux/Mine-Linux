@@ -2,12 +2,12 @@
 set -Eeuo pipefail
 
 failures=()
-for unit in NetworkManager.service bluetooth.service sddm.service; do
+for unit in NetworkManager.service bluetooth.service polkit.service sddm.service; do
     if ! systemctl is-active --quiet "$unit"; then
         failures+=("$unit")
     fi
 done
-for executable in /usr/bin/minelinux-shell /usr/bin/foot /usr/bin/mine-update; do
+for executable in /usr/bin/minelinux-shell /usr/bin/foot /usr/bin/mine-update /usr/lib/minelinux/apply-welcome-settings; do
     [[ -x "$executable" ]] || failures+=("$executable")
 done
 
