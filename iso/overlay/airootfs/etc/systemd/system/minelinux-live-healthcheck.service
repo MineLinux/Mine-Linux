@@ -6,7 +6,7 @@ ConditionPathExists=/usr/bin/minelinux-shell
 
 [Service]
 Type=oneshot
-ExecStart=/usr/lib/minelinux/live-healthcheck
+ExecStart=/usr/bin/bash /usr/lib/minelinux/live-healthcheck
 RemainAfterExit=yes
 
 [Install]
