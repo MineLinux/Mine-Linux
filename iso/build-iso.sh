@@ -6,7 +6,9 @@ ROOT="$(realpath -e -- "$ROOT")"
 if [[ "$ROOT" == "/" || "$ROOT" == "$HOME" ]]; then echo "ROOT must not be / or the home directory." >&2; exit 1; fi
 INPUTS="$SOURCE_ROOT/iso/build-inputs.env"
 test -s "$INPUTS" || { echo "Missing ISO build inputs: $INPUTS" >&2; exit 1; }
+CONTAINER_DIGEST_FROM_ENV="${ARCH_CONTAINER_IMAGE_DIGEST:-}"
 source "$INPUTS"
+ARCH_CONTAINER_IMAGE_DIGEST="${CONTAINER_DIGEST_FROM_ENV:-$ARCH_CONTAINER_IMAGE_DIGEST}"
 [[ "${ARCH_REPO_SNAPSHOT:-}" =~ ^[0-9]{4}/[0-9]{2}/[0-9]{2}$ ]] || { echo "Invalid ARCH_REPO_SNAPSHOT" >&2; exit 1; }
 [[ "${ARCHISO_COMMIT:-}" =~ ^[0-9a-f]{40}$ ]] || { echo "Invalid ARCHISO_COMMIT" >&2; exit 1; }
 [[ -n "${ARCHISO_PACKAGE_VERSION:-}" ]] || { echo "Missing ARCHISO_PACKAGE_VERSION" >&2; exit 1; }
