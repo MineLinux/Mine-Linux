@@ -69,6 +69,7 @@ jobs:
               bash desktop/tests/check-autostart.sh
               bash desktop/tests/check-welcome-settings.sh
               bash desktop/tests/check-assets.sh
+              bash desktop/tests/check-iso-build-paths.sh
               /usr/lib/qt6/bin/qmllint desktop/sddm-theme/Main.qml
               bash desktop/tests/smoke-offscreen.sh build/desktop/minelinux-shell
               useradd --create-home builder
