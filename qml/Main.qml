@@ -64,6 +64,7 @@ ApplicationWindow {
     function raiseWindow() { topZ += 1; return topZ }
     function notify(message) { noticeText = message; noticeTimer.restart() }
     function openApp(appId) {
+        applicationCatalog.recordRecent(appId)
         launcherOpen = false
         quickSettingsOpen = false
         if (appId === "settings") { settingsWindow.visible = true; settingsWindow.z = raiseWindow() }
