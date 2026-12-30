@@ -116,7 +116,8 @@ jobs:
           cp -a packaging/archiso/minede/airootfs/. "$profile/airootfs/"
           # Apply and validate the live-only sudo policy before building the ISO.
           chmod 0440 "$profile/airootfs/etc/sudoers.d/10-liveuser"
-          visudo -cf "$profile/airootfs/etc/sudoers"
+          # The releng overlay does not contain the base sudoers file;
+          # validate the drop-in directly (the sudo package supplies the base file).
           visudo -cf "$profile/airootfs/etc/sudoers.d/10-liveuser"
           test -f "$profile/packages.x86_64"
           grep -qx 'minelinux-desktop' "$profile/packages.x86_64"
