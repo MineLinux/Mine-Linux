@@ -3,6 +3,7 @@
 #include <QSocketNotifier>
 #include <QVariantMap>
 #include <algorithm>
+#include <utility>
 #include <wayland-client.h>
 #include "wlr-foreign-toplevel-management-unstable-v1-client-protocol.h"
 
@@ -180,6 +181,7 @@ void LabwcWindowTracker::dispatchWayland()
     if (wl_display_dispatch(m_display) < 0) {
         if (m_notifier) m_notifier->setEnabled(false);
         m_windows.clear();
+        m_windowOrder.clear();
         m_manager = nullptr;
         emit availabilityChanged();
         publishChange();
