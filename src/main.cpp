@@ -24,7 +24,7 @@ int main(int argc, char *argv[])
     engine.rootContext()->setContextProperty(QStringLiteral("windowTracker"), &windowTracker);
     engine.rootContext()->setContextProperty(QStringLiteral("applicationCatalog"), &applicationCatalog);
 
-    const QUrl mainUrl(QStringLiteral("qrc:/qt/qml/MineLinux/Desktop/qml/Main.qml"));
+    const QUrl mainUrl(QStringLiteral("qrc:/qt/qml/MineDE/Shell/qml/Main.qml"));
     QObject::connect(&engine, &QQmlApplicationEngine::objectCreated, &app,
         [mainUrl](QObject *object, const QUrl &objectUrl) {
             if (!object && objectUrl == mainUrl) QCoreApplication::exit(EXIT_FAILURE);
