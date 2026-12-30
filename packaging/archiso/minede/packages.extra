@@ -1,0 +1,11 @@
+minelinux-desktop
+networkmanager
+pipewire
+pipewire-pulse
+wireplumber
+bluez
+bluez-utils
+xorg-xwayland
+mesa
+foot
+thunar
