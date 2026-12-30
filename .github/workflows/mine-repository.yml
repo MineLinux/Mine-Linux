@@ -10,6 +10,14 @@ on:
       - 'packaging/arch/**'
       - 'packaging/update/**'
       - '.github/workflows/mine-repository.yml'
+  pull_request:
+    paths:
+      - 'src/**'
+      - 'qml/**'
+      - 'CMakeLists.txt'
+      - 'packaging/arch/**'
+      - 'packaging/update/**'
+      - '.github/workflows/mine-repository.yml'
   workflow_dispatch:
     inputs:
       channel:
@@ -29,7 +37,42 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  validate:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download source archive
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 \
+            "https://github.com/MineLinux/Mine-Linux/archive/refs/heads/feat/mine-rolling-repository.tar.gz" \
+            --output "$RUNNER_TEMP/source.tar.gz"
+          mkdir "$RUNNER_TEMP/source"
+          tar -xzf "$RUNNER_TEMP/source.tar.gz" --strip-components=1 -C "$RUNNER_TEMP/source"
+      - name: Validate shell helper and updater syntax
+        run: |
+          set -euo pipefail
+          bash -n "$RUNNER_TEMP/source/tests/check-repository-config.sh"
+          bash -n "$RUNNER_TEMP/source/packaging/update/mine-update"
+          cat > "$RUNNER_TEMP/pacman.conf" <<'EOF'
+          [options]
+          SigLevel = Required DatabaseOptional
+          [mine-linux]
+          SigLevel = Required DatabaseOptional
+          Server = https://minelinux.github.io/Mine-Linux/stable
+          EOF
+          bash "$RUNNER_TEMP/source/tests/check-repository-config.sh" "$RUNNER_TEMP/pacman.conf"
+      - name: Validate Arch package metadata
+        run: |
+          pacman -Syu --noconfirm
+          pacman -S --noconfirm --needed base-devel
+          useradd --create-home builder
+          chown -R builder:builder "$RUNNER_TEMP/source"
+          su builder -s /bin/bash -c "cd '$RUNNER_TEMP/source/packaging/arch' && makepkg --printsrcinfo >/dev/null"
+          su builder -s /bin/bash -c "cd '$RUNNER_TEMP/source/packaging/update' && makepkg --printsrcinfo >/dev/null"
+
   build-sign-publish:
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     container:
       image: archlinux:latest
@@ -111,6 +154,8 @@ jobs:
           channel="${{ github.event.inputs.channel || 'development' }}"
           mkdir -p "$RUNNER_TEMP/site/$channel"
           cp -a "$RUNNER_TEMP/repository/." "$RUNNER_TEMP/site/$channel/"
+          gpg --batch --export "$MINE_REPO_KEY_ID" > "$RUNNER_TEMP/site/mine-linux-repository.gpg"
+          gpg --batch --fingerprint "$MINE_REPO_KEY_ID" > "$RUNNER_TEMP/site/mine-linux-repository-fingerprint.txt"
           cat > "$RUNNER_TEMP/site/index.html" <<'EOF'
           <!doctype html><html><head><meta charset="utf-8"><title>MineLinux packages</title></head>
           <body><h1>MineLinux pacman repositories</h1><p>Signed Arch packages for MineDE and MineLinux.</p>
