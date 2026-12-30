@@ -38,6 +38,12 @@ Run MineDE as a normal user in a Wayland session:
 
 A display manager is not required for development; start the session from a TTY or an existing graphical test environment. Do not run the desktop shell as root.
 
+The Arch CI workflow also builds an x86_64 Arch package. Download the `minede-arch-package` artifact from the latest successful workflow run, verify it with `sha256sum -c SHA256SUMS`, and install it with:
+
+    sudo pacman -U minelinux-desktop-0.2.0-1-x86_64.pkg.tar.zst
+
+The test package artifact is retained for one day. It is a development build, not an official MineLinux release.
+
 ## Current implementation
 
 - Qt Quick desktop shell with a nine-slot hotbar, launcher, quick settings and first-run welcome surface.
