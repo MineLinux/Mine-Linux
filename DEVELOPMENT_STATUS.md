@@ -420,3 +420,11 @@ All requirements in `PROJECT_BLUEPRINT.md` remain approved. Documentation and pa
 - No real installer is integrated. Do not advertise an Install option or an installable/release-ready ISO.
 - Physical GPU acceleration, hardware-specific audio/network devices, installation, reboot, backup and recovery qualification remain outstanding.
 - Signed pacman development-channel publication and disposable Arch VM install/update testing remain separate gates; the repository signing passphrase must be available as a GitHub Actions secret before dispatch.
+
+
+### Latest package and greeter verification — 2026-12-30
+
+- The MineDE package is now `0.7.0-11` in both source and MLR recipes.
+- MLR package build run [#30](https://github.com/MineLinux/MineLinux-Repository/actions/runs/52769962193): **success**. The package includes the Welcome helper and PolicyKit action; package SHA-256 and artifact promotion passed. Artifact `minde-arch-package` ID `18247534601`, expires 2026-12-31 14:29:45 UTC, GitHub artifact digest `sha256:e568495f4a16b38ab61ef5d0309cd4dd5f89bef03a5965b21cd4199bc48bc296`.
+- SDDM greeter context references were qualified to remove the remaining QML lint warnings. The final desktop CI run for this exact revision is pending.
+- ISO/BIOS/UEFI validation remains pending; do not treat the package artifact as a published or signed pacman repository package.
