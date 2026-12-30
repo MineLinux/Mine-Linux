@@ -181,7 +181,9 @@ ApplicationWindow {
                     width: appList.width; height: 42; spacing: 4
                     Button {
                         Layout.fillWidth: true; Layout.fillHeight: true
-                        text: (modelData.favorite ? "★  " : "") + modelData.name
+                        text: modelData.name
+                        icon.name: modelData.icon
+                        display: AbstractButton.TextBesideIcon
                         onClicked: {
                             if (modelData.builtin) root.openApp(modelData.appId)
                             else {
@@ -342,8 +344,9 @@ ApplicationWindow {
                     font.pixelSize: modelData.appId === "" ? 20 : 18
                     Accessible.name: modelData.label
                     Accessible.role: Accessible.Button
-                    property bool isRunning: modelData.window
-                        || root.internalAppRunning(modelData.appId)
+                    property bool isRunning: modelData.window || root.internalAppRunning(modelData.appId)
+                    property bool isActiveWindow: modelData.window && windowTracker.windows.some(
+                        function(window) { return window.appId === modelData.appId && window.activated })
                     ToolTip.visible: hovered
                     ToolTip.text: modelData.label
                     onClicked: {
@@ -353,14 +356,15 @@ ApplicationWindow {
                     }
                     background: Rectangle {
                         radius: 2
-                        color: slotButton.hovered || slotButton.activeFocus ? "#43523f" : "#29352f"
-                        border.width: slotButton.activeFocus ? 3 : 1
-                        border.color: slotButton.activeFocus ? preferences.accent : "#566358"
+                        color: slotButton.isActiveWindow ? "#405a38"
+                            : slotButton.hovered || slotButton.activeFocus ? "#43523f" : "#29352f"
+                        border.width: slotButton.isActiveWindow || slotButton.activeFocus ? 3 : 1
+                        border.color: slotButton.isActiveWindow || slotButton.activeFocus ? preferences.accent : "#566358"
                         Rectangle {
                             anchors.right: parent.right; anchors.bottom: parent.bottom
                             anchors.rightMargin: 3; anchors.bottomMargin: 3
                             width: 6; height: 6; radius: 3
-                            color: preferences.accent
+                            color: slotButton.isActiveWindow ? "#f2d36b" : preferences.accent
                             visible: slotButton.isRunning
                         }
                     }
