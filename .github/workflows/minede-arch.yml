@@ -1,9 +1,6 @@
 name: MineDE Arch Linux build
 
 on:
-  push:
-    branches:
-      - feat/minede-arch-compatible
   pull_request:
     paths:
       - 'CMakeLists.txt'
@@ -13,6 +10,10 @@ on:
       - 'tests/**'
       - '.github/workflows/minede-arch.yml'
   workflow_dispatch:
+
+concurrency:
+  group: minede-arch-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
