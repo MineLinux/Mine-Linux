@@ -166,3 +166,50 @@ The Arch build container runs with `docker run --privileged`. Archiso commonly n
 This review inspected source files and workflow definitions only. It did not execute `mkarchiso`, install packages in an Arch container, boot the ISO, run QEMU, test a physical GPU/network/audio device, or test installation to a virtual disk. The repository build log records multiple historical failures and a later queued validation attempt; those historical notes are not a substitute for checking the current workflow run result.
 
 **Status:** Source audit complete; stability not signed off. All high-severity findings should be fixed or explicitly accepted with evidence before the ISO is called stable. A successful end-to-end workflow and repeatable independent build comparison remain separate release gates.
+
+
+## Follow-up remediation implementation (2026-12-30)
+
+The following changes have since been committed to `archiso-integration`. They are
+implementation changes, not a release sign-off; the latest CI and QEMU results
+must still pass before any item is marked tested.
+
+| Original finding | Implementation status |
+|---|---|
+| ISO-01 PR validation | Fixed: pull-request triggers now validate the integration branch. |
+| ISO-02 runtime mirror | Fixed in source: an active HTTPS Arch geo-mirror is staged, checked for a valid template and probed for repository reachability during the build. |
+| ISO-03 configurable ROOT | Fixed: `SOURCE_ROOT` is independent from `ROOT`; local repository URLs are derived from the actual repository directory. |
+| ISO-04 cleanup safety | Fixed: cleanup is confined to the dedicated `.minelinux-build/` directory; source directories are not cleanup targets, and root/home paths are rejected. |
+| ISO-05 toolchain inputs | Partially fixed: snapshot, Archiso commit and package version are centralized in `build-inputs.env`; the resolved container digest is recorded and supports an explicit pin. The digest must be populated after the current build resolves it. |
+| ISO-06 source epoch | Fixed: the workflow obtains the timestamp for the exact GitHub commit SHA, including manual dispatch. |
+| ISO-07 guest coverage | Expanded: a QEMU-only health unit checks NetworkManager connectivity, PipeWire/WirePlumber user units and Mine Update's read-only repository transaction. Desktop recovery is covered by the autostart regression test. |
+| ISO-08 OCR reliance | Improved: OCR remains a visual boot check, while the QEMU guest emits a machine-readable COM1 health marker required by the smoke test. |
+| ISO-09 package provenance | Fixed in source: exactly one non-debug shell package is accepted; its SHA-256 and package identity are recorded. |
+| ISO-10 installer readiness | Intentionally unresolved: no installer is advertised or included until a real installer passes disposable-disk safety tests. |
+| ISO-11 package version glob | Fixed: package discovery no longer hardcodes the current pkgrel. |
+| ISO-12 privileged container | Not changed: Archiso's mount/chroot/loop operations still run in an isolated disposable GitHub-hosted job with read-only repository permissions. A reduced capability experiment remains future work. |
+
+### Desktop integration changes
+
+- Both desktop and ISO workflows now install the runtime dependencies declared by the
+  MineDE package, including the keyboard map data package.
+- The desktop suite is run in both workflows: service bridge integration, headless
+  labwc, offscreen QML, source checks, autostart recovery, Mine Welcome allowlist
+  validation, QML lint, package installation and SDDM greeter smoke.
+- Mine Settings now re-synchronizes network, Bluetooth and display selections when
+  asynchronous service models change. The audio slider uses a conditional binding so
+  backend refreshes can update it after the user releases the control.
+- Mine Welcome applies an allowlisted system locale, console/Wayland keyboard layout
+  and timezone through a PolicyKit-authorized helper. The helper validates every
+  value and the requesting user's home before changing system settings.
+- No Minecraft/Mojang assets were added. The Java hotbar texture and panorama remain
+  blocked on explicit redistribution rights or replacement with original artwork.
+
+### Remaining validation gates
+
+1. Confirm the latest desktop CI run passes all compile, test, QML and packaging steps.
+2. Confirm the ISO build completes with package and mirror provenance checks.
+3. Confirm BIOS and UEFI QEMU boots both emit the required live-health marker.
+4. Pin the resolved Arch container image digest in `build-inputs.env`.
+5. Compare two independent builds before claiming bit-for-bit reproducibility.
+6. Keep installer, physical GPU and hardware-specific release qualification open.
