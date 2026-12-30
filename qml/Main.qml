@@ -23,6 +23,29 @@ ApplicationWindow {
     }
 
     property int topZ: 20
+    property var renderedHotbarSlots: {
+        var result = root.hotbarSlots.slice(0, 4)
+        var seen = {}
+        for (var i = 0; i < result.length; ++i) seen[result[i].appId] = true
+        var running = windowTracker.windows
+        for (var j = 0; j < running.length && result.length < 9; ++j) {
+            var item = running[j]
+            if (!item.appId || seen[item.appId]) continue
+            seen[item.appId] = true
+            result.push({appId: item.appId, glyph: (item.title || item.appId).charAt(0).toUpperCase(),
+                         label: item.title || item.appId, window: true})
+        }
+        while (result.length < 9)
+            result.push({appId: "", glyph: "·", label: "Empty slot", window: false})
+        return result.slice(0, 9)
+    }
+    function internalAppRunning(appId) {
+        if (appId === "settings") return settingsWindow.visible
+        if (appId === "monitor") return monitorWindow.visible
+        if (appId === "files") return filesWindow.visible
+        if (appId === "terminal") return terminalWindow.visible
+        return false
+    }
     property bool launcherOpen: false
     property bool quickSettingsOpen: false
     property bool welcomeOpen: !preferences.firstRunComplete
@@ -95,6 +118,11 @@ ApplicationWindow {
             Text { text: systemBridge.wifiAvailable ? (systemBridge.wifiEnabled ? "◉  NETWORK" : "○  NETWORK") : "—  NETWORK"; color: "#c3d0c5"; font.pixelSize: 10 }
             Text { text: systemBridge.audioAvailable ? (systemBridge.audioMuted ? "◌  MUTED" : "◖  AUDIO") : "—  AUDIO"; color: "#c3d0c5"; font.pixelSize: 10 }
             Text { text: systemBridge.bluetoothAvailable ? "ᛒ  BT" : "—  BT"; color: "#c3d0c5"; font.pixelSize: 10 }
+            Text {
+                text: windowTracker.available ? ("▣  " + windowTracker.windows.length + " WINDOWS") : "▣  WINDOW TRACKING OFF"
+                color: windowTracker.available ? preferences.accent : "#84958a"
+                font.pixelSize: 10
+            }
             Button { text: "QUICK SETTINGS"; onClicked: root.quickSettingsOpen = !root.quickSettingsOpen }
             Text {
                 id: clockText
@@ -290,7 +318,7 @@ ApplicationWindow {
         Row {
             anchors.centerIn: parent; spacing: 2
             Repeater {
-                model: root.hotbarSlots
+                model: root.renderedHotbarSlots
                 delegate: Button {
                     id: slotButton
                     width: 44; height: 44
@@ -298,14 +326,27 @@ ApplicationWindow {
                     font.pixelSize: modelData.appId === "" ? 20 : 18
                     Accessible.name: modelData.label
                     Accessible.role: Accessible.Button
+                    property bool isRunning: modelData.window
+                        || root.internalAppRunning(modelData.appId)
                     ToolTip.visible: hovered
                     ToolTip.text: modelData.label
-                    onClicked: modelData.appId === "" ? root.launcherOpen = true : root.openApp(modelData.appId)
+                    onClicked: {
+                        if (modelData.appId === "") root.launcherOpen = true
+                        else if (modelData.window) windowTracker.activateWindow(modelData.appId)
+                        else root.openApp(modelData.appId)
+                    }
                     background: Rectangle {
                         radius: 2
                         color: slotButton.hovered || slotButton.activeFocus ? "#43523f" : "#29352f"
                         border.width: slotButton.activeFocus ? 3 : 1
                         border.color: slotButton.activeFocus ? preferences.accent : "#566358"
+                        Rectangle {
+                            anchors.right: parent.right; anchors.bottom: parent.bottom
+                            anchors.rightMargin: 3; anchors.bottomMargin: 3
+                            width: 6; height: 6; radius: 3
+                            color: preferences.accent
+                            visible: slotButton.isRunning
+                        }
                     }
                 }
             }
