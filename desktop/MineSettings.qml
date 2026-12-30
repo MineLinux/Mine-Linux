@@ -50,24 +50,46 @@ Rectangle {
         return null
     }
 
+    function modelIndex(model, field, value) {
+        if (!model) return -1
+        for (let i = 0; i < model.length; ++i)
+            if (model[i][field] === value) return i
+        return -1
+    }
+
+    function syncSelections() {
+        if (!bridge) return
+        const networks = bridge.networkConnections || []
+        if (modelIndex(networks, "uuid", selectedNetworkUuid) < 0)
+            selectedNetworkUuid = networks.length ? networks[0].uuid : ""
+        const devices = bridge.bluetoothDevices || []
+        if (modelIndex(devices, "address", selectedBluetoothAddress) < 0)
+            selectedBluetoothAddress = devices.length ? devices[0].address : ""
+        const outputs = bridge.displayOutputs || []
+        if (modelIndex(outputs, "name", selectedOutputName) < 0) {
+            const output = outputs.length ? outputs[0] : null
+            selectedOutputName = output ? output.name : ""
+            selectedDisplayMode = output ? output.currentMode : ""
+            selectedDisplayScale = output ? output.scale : 1.0
+        }
+        Qt.callLater(function() {
+            networkPicker.currentIndex = modelIndex(networks, "uuid", selectedNetworkUuid)
+            bluetoothPicker.currentIndex = modelIndex(devices, "address", selectedBluetoothAddress)
+            outputPicker.currentIndex = modelIndex(outputs, "name", selectedOutputName)
+            const output = selectedOutput()
+            modePicker.currentIndex = output ? output.modes.indexOf(selectedDisplayMode) : -1
+            scalePicker.value = selectedDisplayScale
+        })
+    }
+
+    onBridgeChanged: Qt.callLater(syncSelections)
+    Component.onCompleted: Qt.callLater(syncSelections)
+
     Connections {
         target: root.bridge
-        function onNetworkConnectionsChanged() {
-            if (!root.selectedNetworkUuid && root.bridge.networkConnections.length > 0)
-                root.selectedNetworkUuid = root.bridge.networkConnections[0].uuid
-        }
-        function onBluetoothDevicesChanged() {
-            if (!root.selectedBluetoothAddress && root.bridge.bluetoothDevices.length > 0)
-                root.selectedBluetoothAddress = root.bridge.bluetoothDevices[0].address
-        }
-        function onDisplayOutputsChanged() {
-            if (!root.selectedOutputName && root.bridge.displayOutputs.length > 0) {
-                const out = root.bridge.displayOutputs[0]
-                root.selectedOutputName = out.name
-                root.selectedDisplayMode = out.currentMode
-                root.selectedDisplayScale = out.scale
-            }
-        }
+        function onNetworkConnectionsChanged() { Qt.callLater(root.syncSelections) }
+        function onBluetoothDevicesChanged() { Qt.callLater(root.syncSelections) }
+        function onDisplayOutputsChanged() { Qt.callLater(root.syncSelections) }
     }
 
     RowLayout {
@@ -178,10 +200,16 @@ Rectangle {
                         Button { text: "Refresh"; onClicked: if (root.bridge) root.bridge.refreshServiceStatus() }
                     }
                     Slider {
+                        id: audioVolumeSlider
                         visible: root.activeCategory === "Audio"; Layout.fillWidth: true; from: 0; to: 100
-                        value: root.bridge && root.bridge.audioStatus.available ? root.bridge.audioStatus.volume : 0
                         enabled: root.bridge && root.bridge.audioStatus.available
                         onPressedChanged: if (!pressed && root.bridge) root.bridge.setAudioVolume(Math.round(value))
+                    }
+                    Binding {
+                        target: audioVolumeSlider
+                        property: "value"
+                        value: root.bridge && root.bridge.audioStatus.available ? root.bridge.audioStatus.volume : 0
+                        when: !audioVolumeSlider.pressed
                     }
                     Label { visible: root.activeCategory === "Audio"; text: root.bridge && root.bridge.audioStatus.muted ? "Output is muted" : "Output is unmuted"; color: "#b9cbd7" }
                     Label { visible: root.activeCategory === "Bluetooth"; text: "BlueZ · known devices"; color: "#dce8ef"; font.bold: true }
