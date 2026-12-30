@@ -461,3 +461,11 @@ Append chronological entries. Record exact commands, environment, exit status, r
 - Added installed-asset checks to the ISO package stage and QEMU live health check. The QEMU health check now tests the installed recovery autostart path without disrupting the live shell.
 - Workflow YAML defect correction: after removing the later stale tail, inspection found a second stale embedded Arch build fragment beginning at line 345. That remaining fragment was removed, leaving a 344-line workflow with one build job and one each of BIOS/UEFI/publish jobs. Desktop CI's YAML parse check passed on the earlier commit; the latest complete desktop and ISO jobs are pending.
 - Verification pending: desktop CI #262, ISO pipeline #259, and MLR package build #31. No release ISO or BIOS/UEFI pass is claimed.
+
+
+## 2026-12-30 — Verified desktop and package CI; ISO test correction
+
+- Desktop CI run #269 completed successfully. The logs confirm workflow YAML validation, C++/QML build, service bridge integration, service command safety, headless labwc, labwc recovery, Mine Welcome settings validation, original SVG asset validation, configurable ISO build path safety, offscreen shell startup, MineDE package build/install and SDDM greeter test all passed.
+- MLR package workflow run #33 completed successfully. Built package: `minelinux-shell-0.7.0-12-x86_64.pkg.tar.zst`. SHA-256 verification passed; package manifest checks confirmed `mine-hotbar.svg` and `mine-panorama.svg` are included. Artifact `minde-arch-package` is available with one-day retention (artifact digest: `sha256:5bc7530b361a5b5f22207f904f66639e25742a9ac3e873eed812bf0fdf488c1d`).
+- ISO run #265 completed source checks and desktop build/tests, including the new configurable-path test, then failed at the sysusers fixture step. The explicit config path was incorrectly resolved from the host root despite `--root`; corrected in commit `533d1aed` by letting systemd-sysusers discover the config under the supplied root.
+- Removed duplicate SDDM display-manager symlink and validation blocks in `iso/build-iso.sh`. Latest ISO run #267 includes the sysusers correction and is pending. No BIOS/UEFI ISO validation pass is claimed yet.
