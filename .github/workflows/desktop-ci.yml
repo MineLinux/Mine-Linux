@@ -54,10 +54,10 @@ jobs:
               cp -a desktop /tmp/minelinux-desktop-package
               chown -R builder:builder /tmp/minelinux-desktop-package
               cd /tmp/minelinux-desktop-package
-              runuser -u builder -- makepkg --nodeps --noconfirm --clean
+              runuser -u builder -- makepkg --noconfirm --clean
               pkg="$(find . -maxdepth 1 -type f -name "minelinux-shell-0.7.0-6-*.pkg.tar.*" ! -name "*debug*" -print -quit)"
               test -n "$pkg"
-              pacman -U --nodeps --noconfirm "$pkg"
+              pacman -U --noconfirm "$pkg"
               test -f /etc/sddm.conf.d/10-minelinux-theme.conf
               grep -qx "Current=minelinux" /etc/sddm.conf.d/10-minelinux-theme.conf
               test -f /usr/share/wayland-sessions/minelinux.desktop
