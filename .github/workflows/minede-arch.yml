@@ -29,7 +29,7 @@ jobs:
       - name: Install Arch build and ISO dependencies
         run: |
           pacman -Syu --noconfirm
-          pacman -S --noconfirm --needed base-devel cmake ninja pkgconf qt6-base qt6-declarative qt6-wayland wayland wlr-protocols labwc git archiso pacman-contrib curl
+          pacman -S --noconfirm --needed base-devel cmake ninja pkgconf qt6-base qt6-declarative qt6-wayland wayland wlr-protocols labwc git archiso pacman-contrib curl sudo
 
       # GitHub's SHA-256 object-format repository is not yet compatible with
       # actions/checkout's SHA-1 git init. Fetch the public source archive instead.
@@ -74,6 +74,20 @@ jobs:
           retention-days: 1
           if-no-files-found: error
 
+      - name: Build MineLinux password-free update package
+        run: |
+          set -euo pipefail
+          su builder -s /bin/bash -c "cd '$GITHUB_WORKSPACE/packaging/update' && makepkg --nodeps --noconfirm --cleanbuild"
+
+      - name: Verify update package and install it into the test ISO
+        run: |
+          set -euo pipefail
+          package="$(find packaging/update -maxdepth 1 -name '*.pkg.tar.zst' -print -quit)"
+          test -n "$package"
+          pacman -Qip "$package"
+          bsdtar -tf "$package" | grep -E 'usr/bin/mine-update|mine-update.service|mine-update.timer|50-mine-update.rules'
+          cp "$package" /tmp/minede-repo/
+
       - name: Create temporary local pacman repository for Archiso
         run: |
           set -euo pipefail
@@ -91,6 +105,7 @@ jobs:
           Server = file://$repo_dir
           EOF
           cat packaging/archiso/minede/packages.extra >> "$profile/packages.x86_64"
+          printf '%s\\n' minelinux-update >> "$profile/packages.x86_64"
           cp -a packaging/archiso/minede/airootfs/. "$profile/airootfs/"
           # Apply and validate the live-only sudo policy before building the ISO.
           chmod 0440 "$profile/airootfs/etc/sudoers.d/10-liveuser"
@@ -102,6 +117,7 @@ jobs:
           mkdir -p "$profile/airootfs/etc/systemd/system/graphical.target.wants"
           ln -s /usr/lib/systemd/system/NetworkManager.service "$profile/airootfs/etc/systemd/system/multi-user.target.wants/NetworkManager.service"
           ln -s /usr/lib/systemd/system/bluetooth.service "$profile/airootfs/etc/systemd/system/multi-user.target.wants/bluetooth.service"
+          ln -s /usr/lib/systemd/system/mine-update.timer "$profile/airootfs/etc/systemd/system/multi-user.target.wants/mine-update.timer"
           ln -s /usr/lib/systemd/system/gdm.service "$profile/airootfs/etc/systemd/system/graphical.target.wants/gdm.service"
           # GNOME is the reliable graphical fallback for this VM image. MineDE
           # remains installed as a selectable Wayland session from the login UI.
