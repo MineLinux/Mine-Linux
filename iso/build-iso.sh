@@ -107,6 +107,18 @@ polkit
 kbd
 ttf-dejavu
 noto-fonts
+# Broad hardware support: the linux-firmware meta package installs the
+# standard vendor firmware set; optional server/SoC firmware is included too.
+linux-firmware
+linux-firmware-liquidio
+linux-firmware-marvell
+linux-firmware-mellanox
+linux-firmware-nfp
+linux-firmware-qcom
+linux-firmware-qlogic
+sof-firmware
+amd-ucode
+intel-ucode
 PACKAGES
 
 # Build the project's local package repository. Trust applies only to this
@@ -290,6 +302,7 @@ grep -RIl 'Arch Linux install medium\|Arch Linux' "$PROFILE/syslinux" "$PROFILE/
     printf 'SOURCE_DATE_EPOCH: %s\n' "$SOURCE_DATE_EPOCH"
     printf 'Build UTC: %s\n' "$(date -u -d "@$SOURCE_DATE_EPOCH" +%FT%TZ)"
     printf 'Arch Linux Archive snapshot: %s\n' "$ARCH_REPO_SNAPSHOT"
+    printf 'Firmware packages: linux-firmware (default vendor set), liquidio, marvell, mellanox, nfp, qcom, qlogic, sof-firmware, amd-ucode, intel-ucode\n'
     printf 'MineLinux package: %s\n' "$PACKAGE_NAME"
     printf 'MineLinux package SHA256: %s\n' "$PACKAGE_SHA256"
     printf 'Arch container image digest: %s\n' "${ARCH_CONTAINER_IMAGE_DIGEST:-not-recorded}"
