@@ -1,0 +1,39 @@
+name: MineDE Arch Linux build
+
+on:
+  push:
+    branches:
+      - feat/minede-arch-compatible
+  pull_request:
+    paths:
+      - 'CMakeLists.txt'
+      - 'src/**'
+      - 'qml/**'
+      - 'packaging/arch/**'
+      - 'tests/**'
+      - '.github/workflows/minede-arch.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-arch:
+    runs-on: ubuntu-latest
+    container:
+      image: archlinux:latest
+    steps:
+      - name: Install Arch build dependencies
+        run: |
+          pacman -Syu --noconfirm
+          pacman -S --noconfirm --needed base-devel cmake ninja pkgconf qt6-base qt6-declarative qt6-wayland wayland wlr-protocols labwc
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Configure
+        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
+      - name: Build
+        run: cmake --build build --parallel
+      - name: Run source contract tests
+        run: ctest --test-dir build --output-on-failure
+      - name: Verify install manifest
+        run: DESTDIR="$PWD/stage" cmake --install build
