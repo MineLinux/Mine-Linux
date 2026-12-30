@@ -1,6 +1,6 @@
-# MineDE — Arch Linux development
+# MLDE — Arch Linux development
 
-MineDE is the independent desktop environment being built for MineLinux. This branch is designed to install on a normal Arch Linux system before any MineLinux Archiso backend work begins.
+MLDE is the independent desktop environment being built for MineLinux. This branch is designed to install on a normal Arch Linux system before any MineLinux Archiso backend work begins.
 
 ## Architecture
 
@@ -8,15 +8,17 @@ MineDE is the independent desktop environment being built for MineLinux. This br
 - Wayland session managed by labwc.
 - XWayland remains available through the compositor/session environment for legacy applications.
 - NetworkManager, PipeWire/WirePlumber and BlueZ are optional integrations; absent services are reported as unavailable.
-- The hotbar obtains real external-window metadata from labwc through the standard `wlr-foreign-toplevel-management-unstable-v1` Wayland protocol. MineDE does not depend on a fictional labwc IPC socket or Sway IPC.
+- The hotbar obtains real external-window metadata from labwc through the standard `wlr-foreign-toplevel-management-unstable-v1` Wayland protocol. MLDE does not depend on a fictional labwc IPC socket or Sway IPC.
 - The protocol XML is supplied by Arch's `wlr-protocols` package and bindings are generated at build time with `wayland-scanner`.
+
+See [UPSTREAM_COMPONENTS.md](UPSTREAM_COMPONENTS.md) for the upstream dependency licence register, attribution rules and release obligations.
 
 ## Build on Arch Linux
 
 Install the development stack:
 
     sudo pacman -Syu
-    sudo pacman -S --needed base-devel cmake ninja pkgconf qt6-base qt6-declarative qt6-wayland wayland wlr-protocols labwc
+    sudo pacman -S --needed base-devel git cmake ninja pkgconf qt6-base qt6-declarative qt6-wayland wayland wlr-protocols labwc xorg-xwayland sddm
 
 Build and test:
 
@@ -25,16 +27,22 @@ Build and test:
     ctest --test-dir build --output-on-failure
     sudo cmake --install build
 
+The Arch package is named `mlde` and currently declares version `0.3.0`.
+
 Or build the Arch package from the repository:
 
     cd packaging/arch
     makepkg -si
 
-Run MineDE as a normal user in a Wayland session:
+Run MLDE as a normal user in a Wayland session:
 
-    minede-session
+    mlde-session
 
 A display manager is not required for development; start the session from a TTY or an existing graphical test environment. Do not run the desktop shell as root.
+
+## Display-manager integration
+
+The package installs `mlde.desktop` in `/usr/share/wayland-sessions`, which SDDM and other compatible display managers can discover. The session starts labwc as the logged-in user; the shell refuses to run as root. SDDM is optional because users may choose another compatible display manager.
 
 ## MineLinux rolling update service
 
@@ -46,13 +54,17 @@ Routine updates use the system pacman's normal repository signature policy and p
     mine-update --status
     journalctl -u mine-update.service
 
-This is an initial implementation for integration testing. The service does not promise automatic rollback if an upstream package update is broken, and users should retain a recovery path and backups. The service is deliberately separate from the MineDE shell package.
+This is an initial implementation for integration testing. The service does not promise automatic rollback if an upstream package update is broken, and users should retain a recovery path and backups. The service is deliberately separate from the MLDE shell package.
+
+## MineLinux Repository (MLR) package signing
+
+The development workflow signs its temporary test packages and repository database with a short-lived CI-only key, then builds with pacman's `Required DatabaseRequired` policy. This validates signature enforcement; it is not the MLR release key. Before MLR publication, the release pipeline must sign the final package with the official MineLinux key, publish the matching SHA-256 checksum, and distribute the signing-key fingerprint through the trusted MineLinux channel. Never set pacman's signature policy to `Never` or `TrustAll` for installed repositories.
 
 ## Bootable Arch VM test ISO
 
-The `.github/workflows/minede-arch.yml` workflow builds the MineDE package and the `minelinux-update` package, creates a temporary local pacman repository, layers both packages into the upstream Archiso releng profile, and produces a bootable x86_64 Arch Linux live ISO. The ISO automatically logs in as the unprivileged `liveuser` on tty1 and starts the MineDE labwc session. The live ISO grants passwordless sudo only to its ephemeral `liveuser`; that rule is not part of the installed updater package.
+The `.github/workflows/minede-arch.yml` workflow builds the MLDE package and the `minelinux-update` package, creates a temporary local pacman repository with required package/database signatures, layers both packages into the upstream Archiso releng profile, and produces a bootable x86_64 Arch Linux live ISO. SDDM automatically logs the unprivileged `liveuser` into the `mlde.desktop` Wayland session, which starts labwc and the MLDE shell. The live ISO grants passwordless sudo only to its ephemeral `liveuser`; that rule is not part of the installed updater package.
 
-Download the `minede-arch-vm-iso` artifact from the latest successful workflow run. Verify the matching SHA-256 file before booting. The ISO artifact is retained for one day and is intended for VM testing only; it is not a MineLinux release or an installer. It does not write to a VM disk automatically.
+Download the `mlde-arch-vm-iso` artifact from the latest successful workflow run. Verify the matching SHA-256 file before booting. The ISO artifact is retained for one day and is intended for VM testing only; it is not a MineLinux release or an installer. It does not write to a VM disk automatically.
 
 ## Current implementation
 

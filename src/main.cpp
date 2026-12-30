@@ -11,8 +11,10 @@
 int main(int argc, char *argv[])
 {
     QGuiApplication app(argc, argv);
-    QGuiApplication::setApplicationName(QStringLiteral("MineDE"));
-    QGuiApplication::setApplicationVersion(QStringLiteral("0.2.0"));
+    QGuiApplication::setApplicationName(QStringLiteral("MLDE"));
+    QGuiApplication::setApplicationDisplayName(QStringLiteral("MineLinux Desktop Environment"));
+    QGuiApplication::setDesktopFileName(QStringLiteral("mlde"));
+    QGuiApplication::setApplicationVersion(QStringLiteral("0.3.0"));
     QGuiApplication::setOrganizationName(QStringLiteral("MineLinux"));
     QQuickStyle::setStyle(QStringLiteral("Fusion"));
 
@@ -24,7 +26,7 @@ int main(int argc, char *argv[])
     engine.rootContext()->setContextProperty(QStringLiteral("windowTracker"), &windowTracker);
     engine.rootContext()->setContextProperty(QStringLiteral("applicationCatalog"), &applicationCatalog);
 
-    const QUrl mainUrl(QStringLiteral("qrc:/qt/qml/MineDE/Shell/qml/Main.qml"));
+    const QUrl mainUrl(QStringLiteral("qrc:/qt/qml/MLDE/Shell/qml/Main.qml"));
     QObject::connect(&engine, &QQmlApplicationEngine::objectCreated, &app,
         [mainUrl](QObject *object, const QUrl &objectUrl) {
             if (!object && objectUrl == mainUrl) QCoreApplication::exit(EXIT_FAILURE);

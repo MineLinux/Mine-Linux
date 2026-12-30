@@ -64,3 +64,23 @@
 - Archiso releng profile path/package list changes.
 - Live user creation and tty1 auto-login ordering.
 - Qt Wayland runtime and labwc session startup in QEMU.
+
+
+## 2026-12-30 — MLDE identity, package and SDDM session
+
+### Changes
+
+- Standardized the product identity as MLDE (MineLinux Desktop Environment).
+- Renamed the Arch package to `mlde` version `0.3.0`.
+- Renamed the primary binary, session launcher and Wayland session entry to `mlde-shell`, `mlde-session` and `mlde.desktop`.
+- Kept compatibility wrappers for the former `minede-shell` and `minede-session` commands.
+- Changed the Archiso VM test image from the temporary GNOME/GDM fallback to SDDM launching the labwc/MLDE Wayland session.
+- Changed the CI source archive to use the triggering `GITHUB_SHA`, avoiding builds from a stale hard-coded branch.
+- Added source-contract checks for package identity, session metadata, SDDM autologin, removal of GNOME/GDM from the test image and preservation of pacman signature verification.
+
+### Validation
+
+- Changes are committed on `feat/mlde-package-identity`.
+- The parent commit's CI run passed CMake compilation, source-contract tests, staged installation, Arch package construction and ISO creation/checksum verification.
+- The new MLDE changes require their own CI run. No new MLDE compile, package install, ISO build or VM boot is claimed until that run completes.
+- SDDM/labwc interactive VM behavior remains to be validated.

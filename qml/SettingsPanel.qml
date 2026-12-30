@@ -64,8 +64,8 @@ Item {
                 }
                 ColumnLayout {
                     spacing: 8
-                    Text { text: "MineLinux Desktop"; color: "#eff4e9"; font.pixelSize: 16; font.bold: true }
-                    Text { text: "Development build 0.1.0"; color: "#aab9ad" }
+                    Text { text: "MineLinux Desktop Environment"; color: "#eff4e9"; font.pixelSize: 16; font.bold: true }
+                    Text { text: "Development build 0.3.0"; color: "#aab9ad" }
                     Text { text: "Qt 6 / QML · Wayland · labwc"; color: "#aab9ad" }
                     Text { text: "This is the first desktop engineering slice, not a release-ready operating system."; color: "#d6a84d"; wrapMode: Text.WordWrap; Layout.fillWidth: true }
                 }

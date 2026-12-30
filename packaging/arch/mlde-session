@@ -1,0 +1,10 @@
+#!/bin/sh
+set -eu
+if [ "$(id -u)" -eq 0 ]; then
+  echo "MLDE must not be started as root." >&2
+  exit 1
+fi
+export XDG_SESSION_TYPE=wayland
+export XDG_CURRENT_DESKTOP=MLDE
+export XDG_SESSION_DESKTOP=MLDE
+exec /usr/bin/labwc -C /usr/share/xdg/labwc/mlde

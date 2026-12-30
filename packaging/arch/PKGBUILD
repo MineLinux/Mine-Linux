@@ -1,41 +1,33 @@
-pkgname=minelinux-desktop
-pkgver=0.2.0
+pkgname=mlde
+pkgver=0.3.0
 pkgrel=1
-pkgdesc='MineDE Qt 6/QML Wayland desktop shell for Arch Linux'
+pkgdesc='MineLinux Desktop Environment — Qt 6/QML Wayland shell for labwc'
 arch=('x86_64' 'aarch64')
 url='https://github.com/MineLinux/Mine-Linux'
 license=('GPL-3.0-or-later')
-depends=(
-  'qt6-base'
-  'qt6-declarative'
-  'qt6-wayland'
-  'wayland'
-  'labwc'
-)
+depends=('qt6-base' 'qt6-declarative' 'qt6-wayland' 'wayland' 'labwc' 'xorg-xwayland')
 optdepends=(
   'networkmanager: Wi-Fi and network controls'
   'pipewire: audio controls'
   'wireplumber: PipeWire session management'
   'bluez: Bluetooth controls'
   'bluez-utils: bluetoothctl integration'
-  'foot: optional terminal shortcut'
+  'sddm: display manager with Wayland session discovery'
+  'foot: optional terminal emulator'
   'thunar: optional file manager'
-  'xorg-xwayland: XWayland support for legacy X11 applications'
 )
-makedepends=('cmake' 'ninja' 'pkgconf' 'wlr-protocols')
-source=("minelinux-desktop::git+https://github.com/MineLinux/Mine-Linux.git#branch=feat/minede-arch-compatible")
+makedepends=('git' 'cmake' 'ninja' 'pkgconf' 'wlr-protocols')
+source=("mlde::git+https://github.com/MineLinux/Mine-Linux.git#branch=feat/mlde-package-identity")
 sha256sums=('SKIP')
 
 build() {
-  cmake -S "$srcdir/minelinux-desktop" -B "$srcdir/minelinux-desktop/build" \
+  cmake -S "$srcdir/mlde" -B "$srcdir/mlde/build" \
     -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr
-  cmake --build "$srcdir/minelinux-desktop/build"
+  cmake --build "$srcdir/mlde/build"
 }
-
 check() {
-  ctest --test-dir "$srcdir/minelinux-desktop/build" --output-on-failure
+  ctest --test-dir "$srcdir/mlde/build" --output-on-failure
 }
-
 package() {
-  DESTDIR="$pkgdir" cmake --install "$srcdir/minelinux-desktop/build"
+  DESTDIR="$pkgdir" cmake --install "$srcdir/mlde/build"
 }

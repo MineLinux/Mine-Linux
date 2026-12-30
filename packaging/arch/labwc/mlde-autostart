@@ -1,0 +1,3 @@
+#!/bin/sh
+# labwc starts MLDE for the logged-in user after the Wayland session is ready.
+/usr/bin/mlde-shell &

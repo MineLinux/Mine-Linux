@@ -1,14 +1,24 @@
-# MineDE Development Status
+# MLDE Development Status
 
 Updated: 2026-12-30
 
+## MLDE package identity milestone
+
+- Product name standardized as MLDE (MineLinux Desktop Environment).
+- Arch package renamed to `mlde` version `0.3.0`.
+- Primary executable and Wayland session renamed to `mlde-shell`, `mlde-session` and `mlde.desktop`.
+- Compatibility wrappers retain the former `minede-shell` and `minede-session` commands.
+- Archiso test environment uses SDDM to start the labwc/MLDE Wayland session; GNOME/GDM are removed from the test package set.
+- CI source archive is fetched by the triggering commit SHA rather than a fixed development branch.
+- This milestone does not complete the desktop shell or establish VM runtime validation.
+
 ## Current direction
 
-MineDE is being developed and packaged for standard Arch Linux first. No MineLinux Archiso backend changes are included in this branch.
+MLDE is being developed and packaged for standard Arch Linux first. No MineLinux Archiso backend changes are included in this branch.
 
 ## Implemented on `feat/minede-arch-compatible`
 
-- Qt 6/QML shell build target and MineDE-named Wayland session files.
+- Qt 6/QML shell build target and MLDE-named Wayland session files.
 - labwc session startup and per-user autostart configuration.
 - Native Wayland foreign-toplevel client using `wlr-foreign-toplevel-management-unstable-v1`.
 - Live external-window enumeration, app ID/title/state tracking, and activate/close/minimize/maximize requests.
@@ -22,9 +32,9 @@ MineDE is being developed and packaged for standard Arch Linux first. No MineLin
 
 ## Arch VM test ISO workflow added
 
-- Added an Archiso-based live ISO build to the same GitHub Actions workflow as the MineDE Arch package build.
-- The workflow layers the MineDE package into an upstream Archiso releng profile using a temporary local pacman repository.
-- The live ISO is configured for an unprivileged `liveuser` auto-login on tty1 and starts the MineDE Wayland session.
+- Added an Archiso-based live ISO build to the same GitHub Actions workflow as the MLDE Arch package build.
+- The workflow layers the MLDE package into an upstream Archiso releng profile using a temporary local pacman repository.
+- The live ISO is configured for SDDM autologin to `mlde.desktop` for the unprivileged `liveuser` and starts the labwc/MLDE Wayland session.
 - NetworkManager and Bluetooth services are enabled for the live environment; PipeWire/WirePlumber, XWayland, Mesa, foot and Thunar are included.
 - ISO and SHA-256 checksum are uploaded as `minede-arch-vm-iso` with one-day artifact retention.
 - The first workflow run for this addition is queued; ISO creation and boot behavior are not yet verified.
@@ -35,7 +45,7 @@ MineDE is being developed and packaged for standard Arch Linux first. No MineLin
 - Added a root-owned systemd oneshot service running the normal signed-repository `pacman -Syu --noconfirm --needed` operation.
 - Added a daily persistent systemd timer with randomized delay.
 - Added a narrowly scoped polkit rule allowing an active local user to start only `mine-update.service`; it does not grant passwordless sudo or arbitrary root commands.
-- Added the updater package to the MineDE Arch VM ISO build and enabled its timer in the live test image.
+- Added the updater package to the MLDE Arch VM ISO build and enabled its timer in the live test image.
 - Added source-contract coverage and usage/security documentation.
 - Package build, polkit behaviour, timer operation and real update execution remain pending CI/VM verification.
 

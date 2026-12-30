@@ -1,7 +1,0 @@
-[Desktop Entry]
-Name=MineDE
-Comment=MineLinux desktop environment
-Exec=/usr/bin/minede-session
-TryExec=/usr/bin/minede-session
-Type=Application
-DesktopNames=MineDE

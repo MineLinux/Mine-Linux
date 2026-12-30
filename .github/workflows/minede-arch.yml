@@ -1,4 +1,4 @@
-name: MineDE Arch Linux build and VM test ISO
+name: MLDE Arch Linux build and VM test ISO
 
 on:
   pull_request:
@@ -13,7 +13,7 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: minede-arch-${{ github.head_ref || github.ref_name }}
+  group: mlde-arch-${{ github.head_ref || github.ref_name }}
   cancel-in-progress: true
 
 permissions:
@@ -29,153 +29,151 @@ jobs:
       - name: Install Arch build and ISO dependencies
         run: |
           pacman -Syu --noconfirm
-          pacman -S --noconfirm --needed base-devel cmake ninja pkgconf qt6-base qt6-declarative qt6-wayland wayland wlr-protocols labwc git archiso pacman-contrib curl sudo
+          pacman -S --noconfirm --needed base-devel cmake ninja pkgconf qt6-base qt6-declarative qt6-wayland wayland wlr-protocols labwc git archiso pacman-contrib curl sudo sddm xorg-server gnupg
 
-      # GitHub's SHA-256 object-format repository is not yet compatible with
-      # actions/checkout's SHA-1 git init. Fetch the public source archive instead.
-      - name: Download source archive
+      - name: Download exact pull-request source
         run: |
           set -euo pipefail
           curl --fail --location --retry 3 --retry-delay 2 \
-            "https://github.com/MineLinux/Mine-Linux/archive/refs/heads/feat/minede-arch-compatible.tar.gz" \
-            --output "$RUNNER_TEMP/minede-source.tar.gz"
-          tar -xzf "$RUNNER_TEMP/minede-source.tar.gz" --strip-components=1 -C "$GITHUB_WORKSPACE"
+            "https://github.com/MineLinux/Mine-Linux/archive/${GITHUB_SHA}.tar.gz" \
+            --output "$RUNNER_TEMP/mlde-source.tar.gz"
+          mkdir -p "$GITHUB_WORKSPACE/source"
+          tar -xzf "$RUNNER_TEMP/mlde-source.tar.gz" --strip-components=1 -C "$GITHUB_WORKSPACE/source"
+          cd "$GITHUB_WORKSPACE/source"
 
-      - name: Configure MineDE
-        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
-
-      - name: Compile MineDE
-        run: cmake --build build --parallel
-
-      - name: Run MineDE source contract tests
-        run: ctest --test-dir build --output-on-failure
-
-      - name: Verify staged installation
-        run: DESTDIR="$PWD/stage" cmake --install build
-
-      - name: Build Arch package as an unprivileged user
+      - name: Configure, compile and test MLDE
+        working-directory: source
         run: |
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
+          cmake --build build --parallel
+          ctest --test-dir build --output-on-failure
+          DESTDIR="$PWD/stage" cmake --install build
+
+      - name: Create ephemeral CI-only package signing key
+        run: |
+          set -euo pipefail
+          export GNUPGHOME="$RUNNER_TEMP/mlde-gnupg"
+          mkdir -m 0700 -p "$GNUPGHOME"
+          cat > "$RUNNER_TEMP/mlde-ci-key.conf" <<'EOF'
+          Key-Type: RSA
+          Key-Length: 3072
+          Name-Real: MLDE CI Test Signing Key
+          Name-Email: mlde-ci@example.invalid
+          Expire-Date: 0
+          %no-protection
+          %commit
+          EOF
+          gpg --batch --generate-key "$RUNNER_TEMP/mlde-ci-key.conf"
+          keyid="$(gpg --batch --list-secret-keys --with-colons | awk -F: '$1 == "fpr" { print $10; exit }')"
+          test -n "$keyid"
+          gpg --batch --export "$keyid" > "$RUNNER_TEMP/mlde-ci-key.pub"
+          pacman-key --init
+          pacman-key --add "$RUNNER_TEMP/mlde-ci-key.pub"
+          gpg --homedir /etc/pacman.d/gnupg --batch --yes --quick-lsign-key "$keyid"
+          echo "GNUPGHOME=$GNUPGHOME" >> "$GITHUB_ENV"
+          echo "MLDE_CI_KEYID=$keyid" >> "$GITHUB_ENV"
+
+      - name: Build and inspect the MLDE Arch package
+        working-directory: source
+        run: |
+          set -euo pipefail
           useradd --create-home --shell /bin/bash builder
-          chown -R builder:builder "$GITHUB_WORKSPACE"
-          su builder -s /bin/bash -c "cd '$GITHUB_WORKSPACE/packaging/arch' && makepkg --nodeps --noconfirm --cleanbuild"
-
-      - name: Verify Arch package contents
-        run: |
+          chown -R builder:builder "$GITHUB_WORKSPACE/source"
+          su builder -s /bin/bash -c "cd '$GITHUB_WORKSPACE/source/packaging/arch' && makepkg --nodeps --noconfirm --cleanbuild"
           package="$(find packaging/arch -maxdepth 1 -name '*.pkg.tar.zst' -print -quit)"
           test -n "$package"
           pacman -Qip "$package"
-          bsdtar -tf "$package" | grep -E 'usr/bin/minede-shell|usr/bin/minede-session|wayland-sessions/minede.desktop'
-
-      - name: Publish short-lived Arch package artifact
+          bsdtar -tf "$package" | grep -E 'usr/bin/mlde-shell|usr/bin/mlde-session|wayland-sessions/mlde.desktop'
+          gpg --batch --yes --detach-sign --default-key "$MLDE_CI_KEYID" "$package"
+          gpg --batch --verify "$package.sig" "$package"
+          mkdir -p "$GITHUB_WORKSPACE/artifacts"
+          cp "$package" "$GITHUB_WORKSPACE/artifacts/"
+          cp "$package.sig" "$GITHUB_WORKSPACE/artifacts/"
+      - name: Upload MLDE package
         uses: actions/upload-artifact@v4
         with:
-          name: minede-arch-package
-          path: packaging/arch/*.pkg.tar.zst
+          name: mlde-arch-package
+          path: artifacts/*.pkg.tar.zst*
           retention-days: 1
           if-no-files-found: error
 
-      - name: Build MineLinux password-free update package
+      - name: Build MineLinux updater package
+        working-directory: source
         run: |
           set -euo pipefail
-          su builder -s /bin/bash -c "cd '$GITHUB_WORKSPACE/packaging/update' && makepkg --nodeps --noconfirm --cleanbuild"
-
-      - name: Verify update package and install it into the test ISO
-        run: |
-          set -euo pipefail
+          su builder -s /bin/bash -c "cd '$GITHUB_WORKSPACE/source/packaging/update' && makepkg --nodeps --noconfirm --cleanbuild"
           package="$(find packaging/update -maxdepth 1 -name '*.pkg.tar.zst' -print -quit)"
           test -n "$package"
           pacman -Qip "$package"
           bsdtar -tf "$package" | grep -E 'usr/bin/mine-update|mine-update.service|mine-update.timer|50-mine-update.rules'
+          gpg --batch --yes --detach-sign --default-key "$MLDE_CI_KEYID" "$package"
+          gpg --batch --verify "$package.sig" "$package"
+          cp "$package" "$GITHUB_WORKSPACE/artifacts/"
+          cp "$package.sig" "$GITHUB_WORKSPACE/artifacts/"
 
-      - name: Publish short-lived MineLinux updater package artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: minelinux-update-package
-          path: packaging/update/*.pkg.tar.zst
-          retention-days: 1
-          if-no-files-found: error
-
-      - name: Create temporary local pacman repository for Archiso
+      - name: Create temporary build-only pacman repository
+        working-directory: source
         run: |
           set -euo pipefail
-          repo_dir=/tmp/minede-repo
+          repo_dir=/tmp/mlde-repo
           mkdir -p "$repo_dir"
-          cp packaging/arch/*.pkg.tar.zst packaging/update/*.pkg.tar.zst "$repo_dir/"
-          repo-add "$repo_dir/minede-local.db.tar.gz" "$repo_dir"/*.pkg.tar.zst
-          profile="$RUNNER_TEMP/minede-archiso-profile"
+          cp "$GITHUB_WORKSPACE/artifacts/"*.pkg.tar.zst "$repo_dir/"
+          cp "$GITHUB_WORKSPACE/artifacts/"*.pkg.tar.zst.sig "$repo_dir/"
+          repo-add --sign --key "$MLDE_CI_KEYID" "$repo_dir/mlde-local.db.tar.gz" "$repo_dir"/*.pkg.tar.zst
+          profile="$RUNNER_TEMP/mlde-archiso-profile"
           mkdir -p "$profile"
           cp -a /usr/share/archiso/configs/releng/. "$profile/"
           cat >> "$profile/pacman.conf" <<EOF
 
-          [minede-local]
-          SigLevel = Optional TrustAll
+          [mlde-local]
+          SigLevel = Required DatabaseRequired
           Server = file://$repo_dir
           EOF
           cat packaging/archiso/minede/packages.extra >> "$profile/packages.x86_64"
           printf '%s\n' minelinux-update >> "$profile/packages.x86_64"
           cp -a packaging/archiso/minede/airootfs/. "$profile/airootfs/"
-          # Apply and validate the live-only sudo policy before building the ISO.
           chmod 0440 "$profile/airootfs/etc/sudoers.d/10-liveuser"
-          # The releng overlay does not contain the base sudoers file;
-          # validate the drop-in directly (the sudo package supplies the base file).
           visudo -cf "$profile/airootfs/etc/sudoers.d/10-liveuser"
-          test -f "$profile/packages.x86_64"
-          grep -qx 'minelinux-desktop' "$profile/packages.x86_64"
+          grep -qx 'mlde' "$profile/packages.x86_64"
           mkdir -p "$profile/airootfs/etc/systemd/system/multi-user.target.wants"
           mkdir -p "$profile/airootfs/etc/systemd/system/graphical.target.wants"
           ln -s /usr/lib/systemd/system/NetworkManager.service "$profile/airootfs/etc/systemd/system/multi-user.target.wants/NetworkManager.service"
           ln -s /usr/lib/systemd/system/bluetooth.service "$profile/airootfs/etc/systemd/system/multi-user.target.wants/bluetooth.service"
           mkdir -p "$profile/airootfs/etc/systemd/system/timers.target.wants"
           ln -s /usr/lib/systemd/system/mine-update.timer "$profile/airootfs/etc/systemd/system/timers.target.wants/mine-update.timer"
-          ln -s /usr/lib/systemd/system/gdm.service "$profile/airootfs/etc/systemd/system/graphical.target.wants/gdm.service"
-          # GNOME is the reliable graphical fallback for this VM image. MineDE
-          # remains installed as a selectable Wayland session from the login UI.
-          rm -f "$profile/airootfs/etc/profile.d/minede-session.sh"
-          rm -f "$profile/airootfs/etc/systemd/system/getty@tty1.service.d/autologin.conf"
+          ln -s /usr/lib/systemd/system/sddm.service "$profile/airootfs/etc/systemd/system/graphical.target.wants/sddm.service"
           mkdir -p "$profile/airootfs/etc/systemd/system"
           ln -s /usr/lib/systemd/system/graphical.target "$profile/airootfs/etc/systemd/system/default.target"
           cat >> "$profile/profiledef.sh" <<EOF
 
-          # MineDE test image identity (overrides upstream releng defaults).
-          iso_name="archlinux-minede"
-          iso_label="ARCHMINED"
-          iso_publisher="MineDE Arch Test"
-          iso_application="MineDE Arch Test Environment"
-          iso_version="0.2.${GITHUB_RUN_NUMBER}"
+          iso_name="archlinux-mlde"
+          iso_label="ARCHMLDE"
+          iso_publisher="MineLinux MLDE Test"
+          iso_application="MineLinux Desktop Environment Test"
+          iso_version="0.3.${GITHUB_RUN_NUMBER}"
           install_dir="arch"
           EOF
-          echo "MINEDE_PROFILE=$profile" >> "$GITHUB_ENV"
+          echo "MLDE_PROFILE=$profile" >> "$GITHUB_ENV"
 
-      - name: Validate generated Archiso profile
+      - name: Build bootable Arch Linux MLDE test ISO
+        working-directory: source
         run: |
           set -euo pipefail
-          test -d "$MINEDE_PROFILE/airootfs"
-          test -f "$MINEDE_PROFILE/profiledef.sh"
-          grep -qx 'minelinux-desktop' "$MINEDE_PROFILE/packages.x86_64"
-
-      - name: Build bootable Arch Linux ISO containing MineDE
-        run: |
-          set -euo pipefail
-          mkdir -p "$GITHUB_WORKSPACE/out"
-          mkarchiso -v -w "$RUNNER_TEMP/minede-archiso-work" -o "$GITHUB_WORKSPACE/out" "$MINEDE_PROFILE"
-
-      - name: Verify ISO structure and checksum
-        run: |
-          set -euo pipefail
+          mkdir -p out
+          mkarchiso -v -w "$RUNNER_TEMP/mlde-archiso-work" -o "$GITHUB_WORKSPACE/source/out" "$MLDE_PROFILE"
           iso="$(find out -maxdepth 1 -type f -name '*.iso' -print -quit)"
-          test -n "$iso"
-          test -s "$iso"
+          test -n "$iso" && test -s "$iso"
           file "$iso"
           xorriso -indev "$iso" -report_el_torito plain
           sha256sum "$iso" | tee "$iso.sha256"
           sha256sum -c "$iso.sha256"
 
-      - name: Upload MineDE Arch VM test ISO
+      - name: Upload MLDE Arch VM test ISO
         uses: actions/upload-artifact@v4
         with:
-          name: minede-arch-vm-iso
+          name: mlde-arch-vm-iso
           path: |
-            out/*.iso
-            out/*.sha256
+            source/out/*.iso
+            source/out/*.sha256
           retention-days: 1
           if-no-files-found: error

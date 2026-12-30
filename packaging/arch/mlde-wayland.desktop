@@ -1,0 +1,7 @@
+[Desktop Entry]
+Name=MineLinux Desktop Environment
+Comment=MLDE — the original Qt 6 Wayland desktop for MineLinux
+Exec=/usr/bin/mlde-session
+TryExec=/usr/bin/mlde-session
+Type=Application
+DesktopNames=MLDE

@@ -1,4 +1,0 @@
-#!/bin/sh
-# labwc starts MineDE for the logged-in user after the Wayland session is ready.
-# The desktop shell must never run as root.
-/usr/bin/minede-shell &
