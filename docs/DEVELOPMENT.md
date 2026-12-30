@@ -51,8 +51,13 @@ The test package artifact is retained for one day. It is a development build, no
 - Native Wayland foreign-toplevel client for real external-window enumeration and state tracking.
 - Hotbar integration that displays running external windows and requests activation through the Wayland protocol.
 - Desktop-file application discovery, safe direct process launching, persistent favorites and recent-app ordering.
-- Desktop-file application discovery, safe direct process launching, persistent favorites and recent-app ordering.
 - Arch PKGBUILD and clean Arch Linux CI workflow.
+
+## Bootable Arch VM test ISO
+
+The `.github/workflows/minede-arch.yml` workflow builds the MineDE package, creates a temporary local pacman repository, layers the MineDE package into the upstream Archiso releng profile, and produces a bootable x86_64 Arch Linux live ISO. The ISO automatically logs in as the unprivileged `liveuser` on tty1 and starts the MineDE labwc session.
+
+Download the `minede-arch-vm-iso` artifact from the latest successful workflow run. Verify the matching SHA-256 file before booting. The ISO artifact is retained for one day and is intended for VM testing only; it is not a MineLinux release or an installer. It does not write to a VM disk automatically.
 
 ## Known limitations — not yet complete
 
