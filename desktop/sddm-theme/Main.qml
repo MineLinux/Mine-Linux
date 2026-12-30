@@ -100,7 +100,7 @@ Rectangle {
             width: parent.width
             model: root.usersModel
             textRole: "name"
-            currentIndex: root.usersModel.lastIndex >= 0 ? userModel.lastIndex : 0
+            currentIndex: root.usersModel.lastIndex >= 0 ? root.usersModel.lastIndex : 0
             onActivated: usernameField.text = currentText
         }
 
@@ -122,7 +122,7 @@ Rectangle {
             width: parent.width
             model: root.sessionsModel
             textRole: "name"
-            currentIndex: root.sessionsModel.lastIndex >= 0 ? sessionModel.lastIndex : 0
+            currentIndex: root.sessionsModel.lastIndex >= 0 ? root.sessionsModel.lastIndex : 0
         }
 
         TextField {
@@ -178,7 +178,7 @@ Rectangle {
                     return
                 root.authenticating = true
                 root.loginMessage = "Authenticating..."
-                sddm.login(usernameField.text.trim(), passwordField.text, sessionSelector.currentIndex)
+                root.sddmApi.login(usernameField.text.trim(), passwordField.text, sessionSelector.currentIndex)
             }
             background: Rectangle {
                 color: loginButton.enabled ? (loginButton.down ? "#527b4d" : "#6f9e62") : "#536052"
