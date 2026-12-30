@@ -30,7 +30,7 @@ jobs:
       - name: Install Arch build dependencies
         run: |
           pacman -Syu --noconfirm
-          pacman -S --noconfirm --needed base-devel cmake ninja pkgconf qt6-base qt6-declarative qt6-wayland wayland wlr-protocols labwc
+          pacman -S --noconfirm --needed base-devel cmake ninja pkgconf git qt6-base qt6-declarative qt6-wayland wayland wlr-protocols labwc
       - name: Check out source
         uses: actions/checkout@v4
       - name: Configure
@@ -41,3 +41,21 @@ jobs:
         run: ctest --test-dir build --output-on-failure
       - name: Verify install manifest
         run: DESTDIR="$PWD/stage" cmake --install build
+      - name: Build Arch package as an unprivileged user
+        run: |
+          useradd --create-home --shell /bin/bash builder
+          chown -R builder:builder "$GITHUB_WORKSPACE"
+          su builder -s /bin/bash -c "cd '$GITHUB_WORKSPACE/packaging/arch' && makepkg --syncdeps --noconfirm --cleanbuild"
+      - name: Generate package checksum
+        run: |
+          cd packaging/arch
+          sha256sum ./*.pkg.tar.zst > SHA256SUMS
+      - name: Upload Arch package for manual testing
+        uses: actions/upload-artifact@v4
+        with:
+          name: minede-arch-package
+          path: |
+            packaging/arch/*.pkg.tar.zst
+            packaging/arch/SHA256SUMS
+          retention-days: 1
+          if-no-files-found: error
