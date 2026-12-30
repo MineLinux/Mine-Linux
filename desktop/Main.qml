@@ -371,6 +371,7 @@ ApplicationWindow {
     }
 
     MineWelcome {
+        bridge: shellBridge
         visible: !preferences.welcomeComplete
         onFinished: {
             preferences.language = selectedLanguage
