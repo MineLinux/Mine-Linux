@@ -46,7 +46,7 @@ jobs:
         run: |
           set -euo pipefail
           for script in iso/build-iso.sh iso/qemu-smoke.sh iso/overlay/airootfs/usr/lib/minelinux/live-healthcheck desktop/scripts/mine-update desktop/scripts/apply-welcome-settings desktop/tests/sddm-greeter-smoke.sh; do bash -n "$script"; done
-systemd-analyze verify iso/overlay/airootfs/etc/systemd/system/minelinux-live-healthcheck.service
+          systemd-analyze verify iso/overlay/airootfs/etc/systemd/system/minelinux-live-healthcheck.service
           bash desktop/tests/check-source.sh
           grep -Fq -- '-audio none' iso/qemu-smoke.sh
           grep -Fq 'for repo in core extra multilib; do' iso/build-iso.sh
@@ -131,7 +131,7 @@ systemd-analyze verify iso/overlay/airootfs/etc/systemd/system/minelinux-live-he
               bash desktop/tests/check-autostart.sh
               bash desktop/tests/check-welcome-settings.sh
               for script in iso/build-iso.sh iso/qemu-smoke.sh iso/overlay/airootfs/usr/lib/minelinux/live-healthcheck desktop/scripts/mine-update desktop/scripts/apply-welcome-settings desktop/tests/sddm-greeter-smoke.sh; do bash -n "$script"; done
-systemd-analyze verify iso/overlay/airootfs/etc/systemd/system/minelinux-live-healthcheck.service
+              systemd-analyze verify iso/overlay/airootfs/etc/systemd/system/minelinux-live-healthcheck.service
               bash desktop/scripts/mine-update --help
               /usr/lib/qt6/bin/qmllint desktop/sddm-theme/Main.qml
               useradd --create-home builder
