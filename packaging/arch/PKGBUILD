@@ -20,6 +20,7 @@ optdepends=(
   'bluez-utils: bluetoothctl integration'
   'foot: optional terminal shortcut'
   'thunar: optional file manager'
+  'xorg-xwayland: XWayland support for legacy X11 applications'
 )
 makedepends=('cmake' 'ninja' 'pkgconf' 'wlr-protocols')
 source=("minelinux-desktop::git+https://github.com/MineLinux/Mine-Linux.git#branch=feat/minede-arch-compatible")
