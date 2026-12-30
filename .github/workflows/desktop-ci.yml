@@ -5,6 +5,8 @@ on:
     branches: [desktop-qt6-qml, archiso-integration]
     paths:
       - "desktop/**"
+      - "iso/**"
+      - ".github/workflows/archiso.yml"
       - ".github/workflows/desktop-ci.yml"
   pull_request:
     branches: [desktop-qt6-qml, archiso-integration]
