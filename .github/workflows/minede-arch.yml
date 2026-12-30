@@ -50,6 +50,40 @@ jobs:
       - name: Run MineDE source contract tests
         run: ctest --test-dir build --output-on-failure
 
+      - name: Validate QML source syntax
+        run: qmllint qml/*.qml
+
+      - name: Smoke-test MineDE QML engine
+        run: |
+          set -euo pipefail
+          log="$RUNNER_TEMP/minede-qml-smoke.log"
+          QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software ./build/minede-shell >"$log" 2>&1 &
+          shell_pid=$!
+          cleanup() { kill "$shell_pid" 2>/dev/null || true; wait "$shell_pid" 2>/dev/null || true; }
+          trap cleanup EXIT
+          sleep 8
+          if ! kill -0 "$shell_pid" 2>/dev/null; then
+            cat "$log"
+            echo "MineDE exited before the QML smoke-test window elapsed." >&2
+            exit 1
+          fi
+          if grep -Eiq 'failed to load|module .* is not installed|Type .* unavailable|ReferenceError|TypeError' "$log"; then
+            cat "$log"
+            echo "QML runtime reported a load or execution error." >&2
+            exit 1
+          fi
+          echo "MineDE remained alive for 8 seconds with the offscreen Qt platform."
+
+      - name: Calculate SHA-256 for the exact MineDE package source pin
+        run: |
+          set -euo pipefail
+          source_commit=37c831f0383c57c06e4d5183d6403a15c7c7d133150a94b5bcf491ab4433e2a7
+          curl --fail --location --retry 3 --retry-delay 2 \
+            "https://codeload.github.com/MineLinux/Mine-Linux/tar.gz/$source_commit" \
+            --output "$RUNNER_TEMP/mlde-source-pinned.tar.gz"
+          sha256sum "$RUNNER_TEMP/mlde-source-pinned.tar.gz" | tee "$RUNNER_TEMP/mlde-source-pin.sha256"
+          echo "Pinned source commit: $source_commit"
+
       - name: Verify staged installation
         run: DESTDIR="$PWD/stage" cmake --install build
 
