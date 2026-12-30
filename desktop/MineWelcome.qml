@@ -37,15 +37,6 @@ Rectangle {
         }
     }
 
-    function systemKeymap() {
-        switch (selectedKeyboard) {
-        case "English (UK)": return "uk"
-        case "Malayalam":
-        case "Hindi":
-        case "Tamil": return "in"
-        default: return "us"
-        }
-    }
 
     Connections {
         target: root.bridge
@@ -188,7 +179,7 @@ Rectangle {
                                 return
                             }
                             root.applyStatus = "Applying system settings; approve the system prompt if requested."
-                            root.bridge.applyWelcomeSettings(root.systemLocale(), root.systemKeymap(), root.selectedTimezone)
+                            root.bridge.applyWelcomeSettings(root.systemLocale(), root.selectedKeyboard, root.selectedTimezone)
                         } else {
                             root.step++
                         }
