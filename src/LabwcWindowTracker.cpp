@@ -115,6 +115,8 @@ void LabwcWindowTracker::managerToplevel(void *data,
 void LabwcWindowTracker::managerFinished(void *data, zwlr_foreign_toplevel_manager_v1 *)
 {
     auto *self = static_cast<LabwcWindowTracker *>(data);
+    for (auto *handle : self->m_windows.keys())
+        zwlr_foreign_toplevel_handle_v1_destroy(handle);
     self->m_windows.clear();
     self->m_manager = nullptr;
     emit self->availabilityChanged();
