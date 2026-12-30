@@ -9,3 +9,13 @@ xorg-xwayland
 mesa
 foot
 thunar
+gnome-shell
+gnome-session
+gdm
+gnome-control-center
+gnome-terminal
+nautilus
+gnome-keyring
+gnome-backgrounds
+gnome-themes-extra
+adwaita-icon-theme
