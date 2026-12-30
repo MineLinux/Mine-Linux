@@ -42,7 +42,7 @@ Rectangle {
         target: root.bridge
         function onWelcomeSettingsStatusChanged() {
             root.applyStatus = root.bridge.welcomeSettingsStatus
-            if (root.applyStatus === "System settings applied.") {
+            if (root.applyStatus.startsWith("System settings applied.")) {
                 welcomeProgress.savedStep = 0
                 root.finished()
             }
