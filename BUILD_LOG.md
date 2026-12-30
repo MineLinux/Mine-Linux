@@ -433,4 +433,4 @@ Append chronological entries. Record exact commands, environment, exit status, r
 - Mapped English UK to XKB `gb`, and Malayalam/Hindi/Tamil to their explicit `in` XKB variants; console keymaps and graphical XKB variants are validated separately. Locale/keyboard activation timing is stated in the wizard.
 - Bumped both source and MLR package recipes to `minelinux-shell 0.7.0-11`.
 - MLR workflow run #30 succeeded: main package built, SHA-256 verified, package file list validated and artifact promotion succeeded. Artifact ID `18247534601`; SHA-256 artifact digest `e568495f4a16b38ab61ef5d0309cd4dd5f89bef03a5965b21cd4199bc48bc296`; one-day retention.
-- Desktop CI for the greeter cleanup and hardened helper is running; the earlier full desktop run #233 passed. ISO build and BIOS/UEFI QEMU checks remain pending.
+- Desktop CI run #239 succeeded: service bridge, live labwc, offscreen QML, recovery, Welcome allowlist, package build/install, PolicyKit/helper installation and SDDM greeter smoke all passed. SDDM QML lint emitted no warnings. ISO build and BIOS/UEFI QEMU checks remain pending.
