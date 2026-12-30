@@ -391,3 +391,36 @@ Append chronological entries. Record exact commands, environment, exit status, r
 - Added source-validation guard requiring `-audio none` in `iso/qemu-smoke.sh`.
 - Commits: `2799a80` (QEMU audio disabled), `b72c591` (CI guard).
 - Static source inspection confirms the option is present for both BIOS and UEFI runs. No claim is made that the warning is absent from a completed run until the triggered CI job's logs are inspected.
+
+
+## 2026-12-30 — Desktop, package and ISO hardening
+
+### CI dependency failures
+
+- Desktop CI and ISO CI initially failed at `makepkg` because the container did not install all declared MineDE runtime dependencies: `foot`, `networkmanager`, `pipewire`, `wireplumber`, `bluez-utils` and `wlr-randr`. Added the complete dependency set to both workflows and added `kbd` for first-run keyboard configuration.
+- A C++ compile failed because `QFileInfo::isExecutable` was called as a static method. Corrected it to `QFileInfo(helper).isExecutable()`.
+- Desktop package validation still searched for `minelinux-shell-0.7.0-6` after the package release changed. Replaced the hardcoded pkgrel glob with validated package discovery.
+- ISO package staging originally copied the debug package as well as the runtime package. It now stages only the selected non-debug package.
+- Archiso reported a package file conflict for `/etc/sddm.conf.d/10-minelinux-theme.conf`. Removed the duplicate rootfs overlay copy; the MineDE package is the single owner of this file.
+- A workflow YAML indentation error was introduced while adding systemd unit verification. Corrected the indentation and kept `systemd-analyze verify` inside the Arch build container.
+
+### Source and behavior changes
+
+- Hardened ISO build cleanup to remove only `.minelinux-build/`; separated source and output roots; derived the local package repository URL from its real path.
+- Centralized Archiso commit, package version and archive snapshot in `iso/build-inputs.env`; pinned the resolved Arch container digest; made `SOURCE_DATE_EPOCH` derive from the exact commit timestamp.
+- Added an active HTTPS Arch geo-mirror overlay, mirror-template validation and a bounded endpoint probe. The build records the exact package filename and SHA-256 and verifies the installed rootfs package matches the artifact.
+- Expanded CI to run service bridge, headless labwc, offscreen QML, source, recovery/autostart, Welcome allowlist, QML lint and SDDM tests.
+- Added the allowlisted Mine Welcome PolicyKit helper and original-artwork-only asset paths. Mine Settings now resynchronizes asynchronous selections and keeps audio slider state reactive.
+- Added a QEMU-only health unit and serial readiness marker. It checks core services, NetworkManager connectivity, PipeWire/WirePlumber, Mine Update's read-only repository check and the Mine Welcome PolicyKit application path.
+
+### Verified results
+
+- Desktop CI run #233: success — all desktop compile, regression, package and SDDM checks passed.
+- MLR package build run #27: success — `minelinux-shell 0.7.0-8` built, package SHA-256 verified, package file list validated and artifact promotion succeeded. Artifact digest: `sha256:e44b6c72afe9e784aca50d6f7e1beb6ebbc7574ad8d393a42e5ffcfee06c84c9`. Artifact retention: one day.
+- ISO run #214: source/shell validation passed; ISO build step was still running at the time of this log entry. No BIOS/UEFI result or release artifact is claimed here.
+
+### Outstanding
+
+- Complete the latest ISO build and both BIOS/UEFI QEMU health checks; diagnose any failures from their logs.
+- Generate original hotbar/panorama artwork or obtain explicit redistribution rights; no Minecraft assets were bundled.
+- Complete installer, disk-safety, installation, reboot, physical hardware, backup/recovery and signed development-repository publication gates.
