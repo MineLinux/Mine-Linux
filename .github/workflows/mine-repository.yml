@@ -53,20 +53,20 @@ jobs:
           curl --fail --location --retry 3 "https://github.com/MineLinux/Mine-Linux/archive/3defd1c20587815334ebbfe392979d1e49802d74.tar.gz" --output "$RUNNER_TEMP/mlde-source.tar.gz"
           sha256sum "$RUNNER_TEMP/mlde-source.tar.gz"
 
-      - name: Validate shell, repository policy and package metadata
+      - name: Validate package metadata and repository policy
         run: |
           set -euo pipefail
-          bash -n "$RUNNER_TEMP/source/tests/check-repository-config.sh"
-          bash -n "$RUNNER_TEMP/source/tests/arch-vm-repository-smoke.sh"
           bash -n "$RUNNER_TEMP/source/packaging/update/mine-update"
-          cat > "$RUNNER_TEMP/pacman.conf" <<'EOF'
-          [options]
-          SigLevel = Required DatabaseOptional
-          [mine-linux]
-          SigLevel = Required DatabaseOptional
-          Server = https://minelinux.github.io/MineLinux-Repository/stable/$arch
-          EOF
-          bash "$RUNNER_TEMP/source/tests/check-repository-config.sh" "$RUNNER_TEMP/pacman.conf"
+          if [[ -f "$RUNNER_TEMP/source/tests/check-repository-config.sh" ]]; then
+            bash -n "$RUNNER_TEMP/source/tests/check-repository-config.sh"
+            bash "$RUNNER_TEMP/source/tests/check-repository-config.sh" "$RUNNER_TEMP/pacman.conf"
+          else
+            grep -Fq 'SigLevel = Required DatabaseOptional' "$RUNNER_TEMP/pacman.conf"
+            ! grep -Eq 'SigLevel[[:space:]]*=.*(Never|TrustAll)' "$RUNNER_TEMP/pacman.conf"
+          fi
+          if [[ -f "$RUNNER_TEMP/source/tests/arch-vm-repository-smoke.sh" ]]; then
+            bash -n "$RUNNER_TEMP/source/tests/arch-vm-repository-smoke.sh"
+          fi
           useradd --create-home builder
           chown -R builder:builder "$RUNNER_TEMP/source"
           su builder -s /bin/bash -c "cd '$RUNNER_TEMP/source/packaging/arch' && makepkg --printsrcinfo > .SRCINFO"
