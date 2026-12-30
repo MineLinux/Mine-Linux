@@ -106,7 +106,6 @@ jobs:
                 gtk3 labwc sddm xorg-server-xvfb pacman-contrib \
                 xorriso curl git qemu-desktop edk2-ovmf \
                 foot networkmanager pipewire wireplumber bluez-utils wlr-randr polkit \
-
                 tesseract tesseract-data-eng tesseract-data-osd socat
               pacman -Q archiso | grep -qx "archiso 92-1"
               cmake -S desktop -B build/desktop -G Ninja -DCMAKE_BUILD_TYPE=Release
