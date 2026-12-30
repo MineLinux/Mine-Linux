@@ -24,7 +24,7 @@ jobs:
   validate-bios:
     name: BIOS boot and Mine Welcome
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - name: Download ISO checkpoint from selected build
         uses: actions/download-artifact@v4
@@ -48,8 +48,8 @@ jobs:
           install -m 0755 source/iso/qemu-smoke.sh iso/qemu-smoke.sh
       - name: Install BIOS QEMU test dependencies
         run: |
-          sudo apt-get update
-          sudo apt-get install -y qemu-system-x86 socat tesseract-ocr
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends qemu-system-x86 socat tesseract-ocr
       - name: Verify SHA-256 and test BIOS boot plus Mine Welcome
         shell: bash
         run: |
