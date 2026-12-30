@@ -15,7 +15,7 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: minede-arch-${{ github.ref }}
+  group: minede-arch-${{ github.ref }}-${{ github.event_name }}
   cancel-in-progress: true
 
 permissions:
