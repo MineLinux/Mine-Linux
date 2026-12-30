@@ -10,4 +10,4 @@ ExecStart=/usr/lib/minelinux/live-healthcheck
 RemainAfterExit=yes
 
 [Install]
-WantedBy=multi-user.target
+WantedBy=graphical.target
