@@ -13,7 +13,7 @@ validate() {
         *) echo "Unsupported locale." >&2; return 1 ;;
     esac
     case "$keyboard" in
-        "English (US)"|"English (UK)"|Malayalam|Hindi|Tamil) ;;
+        Default|"English (US)"|"English (UK)"|Malayalam|Hindi|Tamil) ;;
         *) echo "Unsupported keyboard choice." >&2; return 1 ;;
     esac
     case "$timezone" in
@@ -35,7 +35,7 @@ keyboard="$2"
 timezone="$3"
 validate "$locale" "$keyboard" "$timezone"
 case "$keyboard" in
-    "English (US)") console_keymap="us"; xkb_layout="us"; xkb_variant="" ;;
+    Default|"English (US)") console_keymap="us"; xkb_layout="us"; xkb_variant="" ;;
     "English (UK)") console_keymap="uk"; xkb_layout="gb"; xkb_variant="" ;;
     Malayalam) console_keymap="in"; xkb_layout="in"; xkb_variant="mal" ;;
     Hindi) console_keymap="in"; xkb_layout="in"; xkb_variant="bolnagri" ;;
@@ -64,17 +64,17 @@ passwd_entry="$(getent passwd "$PKEXEC_UID")"
 [[ -n "$passwd_entry" ]] || { echo "Could not resolve the requesting user." >&2; exit 1; }
 IFS=: read -r account _ uid gid _ home _ <<< "$passwd_entry"
 [[ -d "$home" && "$uid" == "$PKEXEC_UID" ]] || { echo "Invalid requesting user home directory." >&2; exit 1; }
-
-sed -i -E "s/^[#[:space:]]*(${locale}[[:space:]]+UTF-8)/\\1/" /etc/locale.gen
-locale-gen
-localectl set-locale "LANG=$locale"
-localectl set-keymap "$console_keymap"
 if [[ -n "$xkb_variant" ]]; then
     grep -Eq "^[[:space:]]*xkb_symbols \"$xkb_variant\"" "/usr/share/X11/xkb/symbols/$xkb_layout" || {
         echo "Requested graphical keyboard variant is not installed: $xkb_layout($xkb_variant)" >&2
         exit 1
     }
 fi
+
+sed -i -E "s/^[#[:space:]]*(${locale}[[:space:]]+UTF-8)/\\1/" /etc/locale.gen
+locale-gen
+localectl set-locale "LANG=$locale"
+localectl set-keymap "$console_keymap"
 if [[ "$timezone" != "System default" ]]; then
     timedatectl set-timezone "$timezone"
 fi
