@@ -32,12 +32,17 @@ jobs:
       - name: Install Arch build and ISO dependencies
         run: |
           pacman -Syu --noconfirm
-          pacman -S --noconfirm --needed base-devel cmake ninja pkgconf qt6-base qt6-declarative qt6-wayland wayland wlr-protocols labwc git archiso pacman-contrib
+          pacman -S --noconfirm --needed base-devel cmake ninja pkgconf qt6-base qt6-declarative qt6-wayland wayland wlr-protocols labwc git archiso pacman-contrib curl
 
-      - name: Check out source
-        uses: actions/checkout@v4
-        with:
-          ref: feat/minede-arch-compatible
+      # GitHub's SHA-256 object-format repository is not yet compatible with
+      # actions/checkout's SHA-1 git init. Fetch the public source archive instead.
+      - name: Download source archive
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 --retry-delay 2 \
+            "https://github.com/MineLinux/Mine-Linux/archive/refs/heads/feat/minede-arch-compatible.tar.gz" \
+            --output "$RUNNER_TEMP/minede-source.tar.gz"
+          tar -xzf "$RUNNER_TEMP/minede-source.tar.gz" --strip-components=1 -C "$GITHUB_WORKSPACE"
 
       - name: Configure MineDE
         run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
