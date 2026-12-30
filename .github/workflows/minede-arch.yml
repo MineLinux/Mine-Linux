@@ -1,6 +1,9 @@
 name: MineDE Arch Linux build and VM test ISO
 
 on:
+  push:
+    branches:
+      - feat/minede-arch-compatible
   pull_request:
     paths:
       - 'CMakeLists.txt'
@@ -13,7 +16,7 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: minede-arch-${{ github.event.pull_request.number || github.ref }}
+  group: minede-arch-${{ github.head_ref || github.ref_name }}
   cancel-in-progress: true
 
 permissions:
