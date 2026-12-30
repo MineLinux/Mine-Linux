@@ -382,7 +382,7 @@ void ShellBridge::applyWelcomeSettings(const QString &locale, const QString &key
         QStringLiteral("ta_IN.UTF-8"), QStringLiteral("bn_IN.UTF-8")
     };
     static const QSet<QString> allowedKeyboards {
-        QStringLiteral("English (US)"), QStringLiteral("English (UK)"),
+        QStringLiteral("Default"), QStringLiteral("English (US)"), QStringLiteral("English (UK)"),
         QStringLiteral("Malayalam"), QStringLiteral("Hindi"), QStringLiteral("Tamil")
     };
     static const QSet<QString> allowedTimezones {
