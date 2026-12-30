@@ -435,3 +435,14 @@ All requirements in `PROJECT_BLUEPRINT.md` remain approved. Documentation and pa
 - ISO run #214 built the ISO successfully, but BIOS QEMU validation **failed**: SDDM did not start and the greeter was not detected. The UEFI job was skipped because of an incorrect workflow condition; that condition is fixed for pushes and pull requests.
 - The next diagnostic image emits the SDDM journal to the QEMU serial log when the display manager is inactive. The health-check service no longer blocks the graphical target.
 - Root cause of SDDM startup failure remains unverified. Latest diagnostic build #226 and full BIOS/UEFI pipeline #227 are running. ISO release status remains **blocked** until SDDM starts and both BIOS and UEFI QEMU tests pass.
+
+
+## 2026-12-30 — CI and ISO hardening follow-up
+
+- Existing baseline already includes complete Arch package dependencies in both CI build environments, mirror-template and HTTPS endpoint validation, exact package SHA-256/provenance recording, commit-derived `SOURCE_DATE_EPOCH`, pinned Archiso/container inputs, and asynchronous Mine Settings/Welcome system integration.
+- Hardened custom ISO build roots: non-default roots inside the source tree are rejected before `.minelinux-build` cleanup; the default source-root build location remains supported.
+- Expanded desktop CI to run `check-autostart.sh` and `check-welcome-settings.sh` alongside service, Wayland, source, QML and package checks.
+- Removed the SDDM ordering dependency from the QEMU health-check unit so a failed/restarting SDDM cannot prevent the diagnostic service from running and reporting the actual SDDM journal.
+- Removed a duplicated stale 405-line tail from `.github/workflows/archiso.yml` that made the workflow invalid YAML. A new CI run is required to verify the repaired workflow and rerun BIOS/UEFI tests.
+- Pending: inspect the new SDDM journal diagnostics; fix the actual SDDM startup cause; rerun full ISO build, BIOS and UEFI tests. No ISO validation is claimed yet.
+- Visual assets remain blocked on original/appropriately licensed artwork; no Minecraft assets were added.
