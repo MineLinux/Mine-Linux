@@ -90,6 +90,11 @@ jobs:
           EOF
           cat packaging/archiso/minede/packages.extra >> "$profile/packages.x86_64"
           cp -a packaging/archiso/minede/airootfs/. "$profile/airootfs/"
+          test -f "$profile/packages.x86_64"
+          grep -qx 'minelinux-desktop' "$profile/packages.x86_64"
+          mkdir -p "$profile/airootfs/etc/systemd/system/multi-user.target.wants"
+          ln -s /usr/lib/systemd/system/NetworkManager.service "$profile/airootfs/etc/systemd/system/multi-user.target.wants/NetworkManager.service"
+          ln -s /usr/lib/systemd/system/bluetooth.service "$profile/airootfs/etc/systemd/system/multi-user.target.wants/bluetooth.service"
           cat >> "$profile/profiledef.sh" <<EOF
 
           # MineDE test image identity (overrides upstream releng defaults).
