@@ -2,19 +2,19 @@
 set -Eeuo pipefail
 
 usage() {
-    echo "Usage: apply-welcome-settings LOCALE KEYMAP TIMEZONE" >&2
+    echo "Usage: apply-welcome-settings LOCALE KEYBOARD TIMEZONE" >&2
     exit 2
 }
 
 validate() {
-    local locale="$1" keymap="$2" timezone="$3"
+    local locale="$1" keyboard="$2" timezone="$3"
     case "$locale" in
         en_US.UTF-8|en_GB.UTF-8|hi_IN.UTF-8|ml_IN.UTF-8|ta_IN.UTF-8|bn_IN.UTF-8) ;;
         *) echo "Unsupported locale." >&2; return 1 ;;
     esac
-    case "$keymap" in
-        us|uk|in) ;;
-        *) echo "Unsupported keyboard layout." >&2; return 1 ;;
+    case "$keyboard" in
+        "English (US)"|"English (UK)"|Malayalam|Hindi|Tamil) ;;
+        *) echo "Unsupported keyboard choice." >&2; return 1 ;;
     esac
     case "$timezone" in
         "System default"|Asia/Kolkata|UTC|Europe/London|America/New_York|Asia/Tokyo) ;;
@@ -31,9 +31,16 @@ fi
 [[ "$#" -eq 3 ]] || usage
 [[ "$EUID" -eq 0 ]] || { echo "This helper must be run through the system authorization service." >&2; exit 1; }
 locale="$1"
-keymap="$2"
+keyboard="$2"
 timezone="$3"
-validate "$locale" "$keymap" "$timezone"
+validate "$locale" "$keyboard" "$timezone"
+case "$keyboard" in
+    "English (US)") console_keymap="us"; xkb_layout="us"; xkb_variant="" ;;
+    "English (UK)") console_keymap="uk"; xkb_layout="gb"; xkb_variant="" ;;
+    Malayalam) console_keymap="in"; xkb_layout="in"; xkb_variant="mal" ;;
+    Hindi) console_keymap="in"; xkb_layout="in"; xkb_variant="bolnagri" ;;
+    Tamil) console_keymap="in"; xkb_layout="in"; xkb_variant="tam_unicode" ;;
+esac
 
 command -v locale-gen >/dev/null
 command -v localectl >/dev/null
@@ -42,8 +49,8 @@ grep -Eq "^[#[:space:]]*${locale}[[:space:]]+UTF-8([[:space:]]|$)" /etc/locale.g
     echo "Requested locale is not available in /etc/locale.gen." >&2
     exit 1
 }
-localectl list-keymaps | grep -Fxq "$keymap" || {
-    echo "Requested console keymap is not installed: $keymap" >&2
+localectl list-keymaps | grep -Fxq "$console_keymap" || {
+    echo "Requested console keymap is not installed: $console_keymap" >&2
     exit 1
 }
 if [[ "$timezone" != "System default" ]]; then
@@ -61,7 +68,13 @@ IFS=: read -r account _ uid gid _ home _ <<< "$passwd_entry"
 sed -i -E "s/^[#[:space:]]*(${locale}[[:space:]]+UTF-8)/\\1/" /etc/locale.gen
 locale-gen
 localectl set-locale "LANG=$locale"
-localectl set-keymap "$keymap"
+localectl set-keymap "$console_keymap"
+if [[ -n "$xkb_variant" ]]; then
+    grep -Eq "^[[:space:]]*xkb_symbols \"$xkb_variant\"" "/usr/share/X11/xkb/symbols/$xkb_layout" || {
+        echo "Requested graphical keyboard variant is not installed: $xkb_layout($xkb_variant)" >&2
+        exit 1
+    }
+fi
 if [[ "$timezone" != "System default" ]]; then
     timedatectl set-timezone "$timezone"
 fi
@@ -72,9 +85,10 @@ config_file="$config_dir/environment"
 install -d -m 0700 -o "$uid" -g "$gid" "$config_dir"
 tmp="$(mktemp "$config_dir/.environment.XXXXXX")"
 if [[ -f "$config_file" ]]; then
-    awk -F= '$1 != "XKB_DEFAULT_LAYOUT" { print }' "$config_file" > "$tmp"
+    awk -F= '$1 != "XKB_DEFAULT_LAYOUT" && $1 != "XKB_DEFAULT_VARIANT" { print }' "$config_file" > "$tmp"
 fi
-printf 'XKB_DEFAULT_LAYOUT=%s\n' "$keymap" >> "$tmp"
+printf 'XKB_DEFAULT_LAYOUT=%s\n' "$xkb_layout" >> "$tmp"
+if [[ -n "$xkb_variant" ]]; then printf 'XKB_DEFAULT_VARIANT=%s\n' "$xkb_variant" >> "$tmp"; fi
 chown "$uid:$gid" "$tmp"
 chmod 0600 "$tmp"
 mv -f -- "$tmp" "$config_file"
