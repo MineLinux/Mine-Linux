@@ -390,3 +390,33 @@ All requirements in `PROJECT_BLUEPRINT.md` remain approved. Documentation and pa
 - Smoke test now requires all key greeter labels and clicks the actual live-session button before waiting for Mine Welcome.
 - The live account's home directory is now created during sysusers setup and checked/created in SDDM ExecStartPre before the login UI starts.
 - Latest workflow #52549233158 passed source validation; ISO build queued. Final BIOS/UEFI verification pending.
+
+
+## Engineering update — 2026-12-30
+
+**Active integration branch:** `archiso-integration` in `MineLinux/Mine-Linux`.
+**Package recipe/release repository:** `MineLinux/MineLinux-Repository`.
+
+### Implemented in source
+
+- Both desktop and ISO CI install the declared MineDE runtime dependencies, including `kbd`; package discovery no longer hardcodes `pkgrel`.
+- The desktop suite now covers service bridge parsing/commands, headless labwc, offscreen QML, source validation, autostart recovery, Mine Welcome settings validation, QML lint, package build/install and SDDM greeter smoke.
+- Mine Settings synchronizes network, Bluetooth and display selections after asynchronous model updates; the audio slider retains a reactive backend binding when not being dragged.
+- Mine Welcome applies a validated locale, console keymap, Wayland XKB layout/variant and timezone through a narrowly scoped PolicyKit helper. Locale and keyboard changes take effect on the next login; timezone changes immediately.
+- ISO build inputs are centralized in `iso/build-inputs.env`, including a pinned Arch container image digest. The build script separates `SOURCE_ROOT` and `ROOT`, confines cleanup to `.minelinux-build/`, validates the active runtime mirror, records the exact MineLinux package SHA-256 and checks the installed package identity.
+- BIOS and UEFI QEMU jobs are required on branch pushes and pull requests. The QEMU-only guest health unit checks NetworkManager connectivity, PipeWire/WirePlumber, the read-only Mine Update transaction and the Mine Welcome PolicyKit path. Recovery remains covered by the autostart regression test.
+- Official Minecraft textures, screenshots and panorama assets are not bundled. Asset paths now explicitly reserve space for original MineLinux artwork or assets with redistribution rights.
+
+### Verified results
+
+- Desktop CI run [#233](https://github.com/MineLinux/Mine-Linux/actions/runs/52768454134): **success**. Compilation, service tests, headless/offscreen tests, QML checks, package build/install, helper/policy installation and SDDM smoke all passed.
+- MLR package build run [#27](https://github.com/MineLinux/MineLinux-Repository/actions/runs/52768469847): **success**. Built and validated `minelinux-shell 0.7.0-8`; SHA-256 verification passed; artifact promotion succeeded. The artifact expires after one day. It is not yet signed or published to the pacman development repository.
+- ISO run [#214](https://github.com/MineLinux/Mine-Linux/actions/runs/52768454141): source/shell validation passed; Arch ISO build is still running. BIOS/UEFI QEMU validation and final ISO artifact promotion are not yet verified.
+
+### Remaining blockers / release gates
+
+- Wait for the latest Archiso build and BIOS/UEFI QEMU health checks to pass; fix any errors from actual logs.
+- Original hotbar and panorama artwork still needs to be created and reviewed; do not redistribute Minecraft game assets without explicit permission.
+- No real installer is integrated. Do not advertise an Install option or an installable/release-ready ISO.
+- Physical GPU acceleration, hardware-specific audio/network devices, installation, reboot, backup and recovery qualification remain outstanding.
+- Signed pacman development-channel publication and disposable Arch VM install/update testing remain separate gates; the repository signing passphrase must be available as a GitHub Actions secret before dispatch.
