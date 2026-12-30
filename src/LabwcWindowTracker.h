@@ -2,6 +2,7 @@
 
 #include <QObject>
 #include <QHash>
+#include <QList>
 #include <QSocketNotifier>
 #include <QVariantList>
 
@@ -64,4 +65,5 @@ private:
     zwlr_foreign_toplevel_manager_v1 *m_manager = nullptr;
     QSocketNotifier *m_notifier = nullptr;
     QHash<zwlr_foreign_toplevel_handle_v1 *, WindowState> m_windows;
+    QList<zwlr_foreign_toplevel_handle_v1 *> m_windowOrder;
 };
