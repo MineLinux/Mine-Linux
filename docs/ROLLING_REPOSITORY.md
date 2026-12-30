@@ -7,14 +7,15 @@ MLR is MineLinux's own signed package repository. It is separate from Arch Linux
 - **pacman** remains the native Arch package manager and manages Arch system packages and dependencies.
 - **minepkg** is the planned MineLinux-facing package-management command. It will provide a curated MineLinux interface while delegating transactions and dependency resolution to pacman. It must not replace or fork pacman.
 - **MLR** is the MineLinux package repository served independently from the source repository.
+- **mlde** is the Arch package name for MineLinux Desktop Environment (MineDE).
 
 The intended user interface is:
 
 ```sh
-sudo minepkg install minede
-sudo minepkg remove minede
+sudo minepkg install mlde
+sudo minepkg remove mlde
 minepkg search terminal
-minepkg info minede
+minepkg info mlde
 sudo minepkg update
 ```
 
@@ -27,7 +28,7 @@ The dedicated publication repository is `MineLinux/MineLinux-Repository`. The in
 - Stable: `https://minelinux.github.io/MineLinux-Repository/stable/$arch`
 - Development: `https://minelinux.github.io/MineLinux-Repository/development/$arch`
 
-The URL must be verified after Pages is configured. The publication workflow pushes repository content to the target repository's `main` branch; it does not enable Pages automatically. The current build targets `x86_64`; do not advertise other architectures until their packages are built and tested.
+The publication workflow pushes repository content to the target repository's `main` branch; it does not enable Pages automatically. The current build targets `x86_64`; do not advertise other architectures until their packages are built and tested.
 
 ## Required GitHub configuration
 
@@ -36,7 +37,7 @@ In the **MineLinux/Mine-Linux** source repository:
 - Secret `MINE_REPOSITORY_TOKEN`: a fine-grained token with Contents: Read and write access only to `MineLinux/MineLinux-Repository`.
 - Secret `MINE_REPO_PRIVATE_KEY`: ASCII-armored private GPG signing key. Use the existing MineLinux Repository Signing key. Never commit or paste the private key.
 - Variable `MINE_REPO_KEY_ID`: full signing-key fingerprint.
-- Create environments `mine-repository-development` and `mine-repository-stable`; protect stable with required reviewers.
+- Create environments `mine-repository-development` and `mine-repository-stable`; protect stable with required reviewers and restrict development deployment to `feat/mine-rolling-repository`.
 
 In **MineLinux/MineLinux-Repository**, configure GitHub Pages to deploy from the `main` branch and root directory. The public key and fingerprint are published for discovery, but clients must verify the fingerprint through an independent official channel before trusting it.
 
@@ -47,7 +48,7 @@ After Pages is enabled, the public key is independently verified, and the key is
 ```ini
 [mine-linux]
 SigLevel = Required DatabaseOptional
-Server = https://minelinux.github.io/MineLinux-Repository/$repo/$arch
+Server = https://minelinux.github.io/MineLinux-Repository/stable/$arch
 ```
 
 For development, use a distinct repository block and endpoint:
@@ -58,35 +59,35 @@ SigLevel = Required DatabaseOptional
 Server = https://minelinux.github.io/MineLinux-Repository/development/$arch
 ```
 
-The stable repository block should use the stable path. Do not enable both channels unless intentionally testing development packages. Package signatures are mandatory; database signatures are generated and verified by CI.
+Do not enable both channels unless intentionally testing development packages. Package signatures are mandatory; database signatures are generated and verified by CI.
 
 ## Publication and integrity guarantees
 
+- Publishing is manual through `workflow_dispatch`; select the development channel for initial testing. Stable publication requires the protected stable environment's approval.
 - Each publish replaces only the selected channel directory. The other channel, README, and unrelated repository files remain intact.
 - Every package is detached-signed with the MineLinux repository key.
 - The repository database is signed with `repo-add --sign --key`.
 - CI verifies package signatures, database signature, and SHA-256 checksums using `sha256sum --check --strict`.
 - The workflow fails closed if any signing credential or the target-repository token is missing.
-- Stable publication uses a protected GitHub environment.
 - Never use `SigLevel = Never`, `TrustAll`, or unsigned packages as workarounds.
 - The signing key must be distributed through a separately verified keyring/bootstrap mechanism before users enable MLR.
 
 ## Arch VM acceptance test
 
-The repository is not considered production-ready until an Arch Linux VM has successfully:
+The repository is not considered production-ready until a disposable Arch Linux VM has successfully:
 1. Imported and locally trusted the independently verified MineLinux signing key.
 2. Synced the MLR database with signature checking enabled.
-3. Installed a package from MLR with pacman.
+3. Installed `mlde` from MLR with pacman.
 4. Upgraded that package from a newer published build.
 5. Removed the package cleanly.
 6. Repeated database/package signature verification and SHA-256 manifest checks.
 
-Do not test against the host's real package database. Use a disposable Arch VM snapshot and never disable signature checks to make a test pass.
+Do not test against the host's real package database. Never disable signature checks to make a test pass.
 
 ## Current limitations
 
-- GitHub Pages must still be enabled and the final URLs verified.
-- GitHub Actions secrets/variables and environment protection must be configured by a repository administrator.
+- GitHub Pages must be verified after the first successful publication.
 - The minepkg frontend is a planned interface, not yet shipped.
 - The Arch VM installation/update acceptance test remains pending until executed and its logs reviewed.
 - Mine Update's unattended transaction behavior requires separate review before production use.
+- The PKGBUILD source currently uses a moving development branch and `sha256sums=('SKIP')`; pinning an immutable source revision and checksum is required before stable releases.
