@@ -64,7 +64,7 @@ check 'model: root.renderedHotbarSlots' qml/Main.qml
 check 'windowTracker.activateWindow' qml/Main.qml
 check 'setWifiEnabled' qml/Main.qml
 check 'labwc' packaging/arch/minede-session
-check '^mlde
+check '^mlde$' packaging/archiso/minede/packages.extra
 check 'liveuser' packaging/archiso/minede/airootfs/etc/sysusers.d/minede-live.conf
 check 'AutomaticLogin=liveuser' packaging/archiso/minede/airootfs/etc/gdm/custom.conf
 check 'enable gdm.service' packaging/archiso/minede/airootfs/usr/lib/systemd/system-preset/90-minede.preset
