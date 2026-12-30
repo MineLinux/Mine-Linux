@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080">
+  <title>MineLinux Original Voxel Panorama</title>
+  <desc>An original voxel-inspired sunset landscape created for MineLinux.</desc>
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#253b70"/><stop offset=".48" stop-color="#d77c69"/><stop offset=".76" stop-color="#ffbf65"/><stop offset="1" stop-color="#f4d38a"/></linearGradient>
+    <linearGradient id="water" x2="0" y2="1"><stop stop-color="#5aa4b6"/><stop offset="1" stop-color="#182e55"/></linearGradient>
+    <linearGradient id="sun" x2="0" y2="1"><stop stop-color="#fff7b2"/><stop offset="1" stop-color="#ff9d45"/></linearGradient>
+    <linearGradient id="mountain" x2="0" y2="1"><stop stop-color="#8290a6"/><stop offset="1" stop-color="#394d68"/></linearGradient>
+    <linearGradient id="grass" x2="0" y2="1"><stop stop-color="#6f9b54"/><stop offset="1" stop-color="#294c3b"/></linearGradient>
+    <filter id="glow"><feGaussianBlur stdDeviation="22"/></filter>
+  </defs>
+  <rect width="1920" height="1080" fill="url(#sky)"/>
+  <circle cx="960" cy="520" r="170" fill="#ffd978" opacity=".48" filter="url(#glow)"/>
+  <rect x="906" y="466" width="108" height="108" fill="url(#sun)"/>
+  <g fill="#f8c49a" opacity=".55">
+    <path d="M80 170h230v34h-68v28H90v-30H36v-28h44zM1450 132h270v40h-70v30h-180v-28h-65v-42zM650 290h180v25h-50v22H620v-24h30z"/>
+  </g>
+  <path d="M0 670 0 560 160 400 260 470 410 280 550 460 690 340 820 500 980 360 1120 490 1280 300 1450 460 1600 260 1770 450 1920 330 1920 760Z" fill="url(#mountain)"/>
+  <path d="m0 560 160-160 70 72-70-20-50 64-110 80zm410-280 140 180-100-48-60 30-90-45zm690 210 180-190 90 90-110-28-60 70zm500-230 170 190-100-36-60 44-80-55z" fill="#d0c7c0" opacity=".55"/>
+  <path d="M0 680 140 610 260 650 390 570 530 640 690 580 820 650 960 590 1110 650 1280 580 1430 640 1600 560 1740 630 1920 560v520H0Z" fill="#365a4b"/>
+  <path d="M0 760 170 700 300 740 430 680 580 760 740 690 900 770 1060 700 1210 770 1390 680 1550 750 1730 670 1920 730v350H0Z" fill="url(#grass)"/>
+  <path d="M0 800h300v34H0zm420-70h260v30H420zm880-30h280v32h-280zm390-70h230v28h-230z" fill="#8bb96b"/>
+  <path d="M650 1080 760 900 870 820 970 780 1070 820 1180 910 1290 1080Z" fill="url(#water)"/>
+  <path d="m870 840 100-35 100 40 120 115-180-58-140 10-150 80z" fill="#8bc5c7" opacity=".52"/>
+  <g fill="#243f36">
+    <path d="M130 760h42v-95h-42zM110 680h82v-55h-82zM120 640h62v-58h-62zM1470 730h40v-100h-40zM1440 650h100v-55h-100zM1455 610h70v-65h-70zM1760 720h45v-112h-45zM1730 630h110v-55h-110zM1750 590h70v-60h-70z"/>
+  </g>
+  <g fill="#5e8b51">
+    <path d="M95 625h110v35H95zm20-40h70v40h-70zm1325 0h130v42h-130zm22-48h84v48h-84zm290 0h95v45h-95z"/>
+  </g>
+  <g fill="#e5a6a0">
+    <rect x="330" y="840" width="18" height="18"/><rect x="354" y="816" width="18" height="18"/><rect x="378" y="840" width="18" height="18"/>
+    <rect x="1510" y="830" width="20" height="20"/><rect x="1536" y="804" width="20" height="20"/><rect x="1562" y="830" width="20" height="20"/>
+  </g>
+  <g fill="#f4d98a"><rect x="480" y="900" width="16" height="16"/><rect x="510" y="930" width="16" height="16"/><rect x="1370" y="900" width="16" height="16"/></g>
+  <path d="M0 980 210 900 420 940 600 890 760 950 940 920 1120 960 1300 900 1490 960 1690 900 1920 950v130H0Z" fill="#203c32" opacity=".8"/>
+  <path d="M0 1020h1920v60H0z" fill="#182d2b" opacity=".4"/>
+</svg>
