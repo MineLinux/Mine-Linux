@@ -41,6 +41,7 @@ qt_add_qml_module(minelinux-shell URI MineLinux.Desktop VERSION 1.0
     QML_FILES qml/Main.qml qml/WindowFrame.qml qml/SettingsPanel.qml
               qml/MonitorPanel.qml qml/WelcomePanel.qml qml/ExternalAppPanel.qml
 )
+target_include_directories(minelinux-shell PRIVATE ${CMAKE_CURRENT_BINARY_DIR})
 target_link_libraries(minelinux-shell PRIVATE
     Qt6::Core Qt6::Gui Qt6::Qml Qt6::Quick Qt6::QuickControls2
     PkgConfig::WAYLAND_CLIENT
