@@ -1,0 +1,11 @@
+// Permit an active local desktop user to start only the MineLinux update unit.
+// The unit itself is fixed and runs pacman with the system's normal signature policy.
+polkit.addRule(function(action, subject) {
+    if (action.id === "org.freedesktop.systemd1.manage-units" &&
+        action.lookup("unit") === "mine-update.service" &&
+        action.lookup("verb") === "start" &&
+        subject.active === true &&
+        subject.local === true) {
+        return polkit.Result.YES;
+    }
+});
