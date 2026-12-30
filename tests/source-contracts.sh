@@ -27,7 +27,13 @@ required_files=(
   packaging/archiso/minede/airootfs/etc/sysusers.d/minede-live.conf
   packaging/archiso/minede/airootfs/etc/tmpfiles.d/minede-live.conf
   packaging/archiso/minede/airootfs/etc/gdm/custom.conf
+  packaging/archiso/minede/airootfs/etc/sudoers.d/10-liveuser
   packaging/archiso/minede/airootfs/usr/lib/systemd/system-preset/90-minede.preset
+  packaging/update/PKGBUILD
+  packaging/update/mine-update
+  packaging/update/mine-update.service
+  packaging/update/mine-update.timer
+  packaging/update/50-mine-update.rules
 )
 for file in "${required_files[@]}"; do
   test -s "$root/$file" || { echo "missing or empty: $file" >&2; exit 1; }
@@ -66,6 +72,12 @@ check 'gnome-shell' packaging/archiso/minede/packages.extra
 check 'gdm' packaging/archiso/minede/packages.extra
 check 'mkarchiso' .github/workflows/minede-arch.yml
 check 'minede-arch-vm-iso' .github/workflows/minede-arch.yml
+check 'pacman -Syu --noconfirm --needed' packaging/update/mine-update.service
+check 'mine-update.service' packaging/update/50-mine-update.rules
+check 'subject.active' packaging/update/50-mine-update.rules
+check 'OnCalendar=daily' packaging/update/mine-update.timer
+check 'mine-update.timer' .github/workflows/minede-arch.yml
+check 'sha256sum' .github/workflows/minede-arch.yml
 
 if grep -R -E 'Minecraft.*(texture|panorama)|assets/minecraft' "$root/qml" "$root/packaging"; then
   echo "protected game asset reference found" >&2
