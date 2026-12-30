@@ -484,3 +484,10 @@ Append chronological entries. Record exact commands, environment, exit status, r
 - Desktop CI run #274 passed with the Mine Settings asynchronous state changes included. The logs show all current desktop checks passed, including service bridge, recovery, Welcome, SVG assets, configurable ISO path safety, offscreen startup, package build/install and SDDM greeter smoke test.
 - MLR package workflow run #34 passed. Package: `minelinux-shell-0.7.0-13-x86_64.pkg.tar.zst`; SHA-256 verification and package manifest checks for both SVG assets passed. Artifact `minde-arch-package` (ID `18252240637`) has one-day retention and digest `sha256:2d976e4715b56ebb6b53c4a28b914551302cffcab068a180b1c29a07ed61a9b1`.
 - ISO run #267 remains in the build job. Run #271 is queued on the newer package-release-13 source commit and includes the corrected sysusers fixture and final settings changes. Full BIOS/UEFI boot validation remains pending.
+
+
+## 2026-12-30 — Final desktop CI checkpoint
+
+- Desktop CI run #275 passed on the package-release-13 source commit, including the latest asynchronous Mine Settings state changes. Logs confirm service bridge integration, recovery, Welcome allowlist, SVG validation, configurable ISO path safety, offscreen shell startup, MineDE `0.7.0-13` package build/install and SDDM greeter smoke test.
+- MLR package workflow #34 passed for `minelinux-shell 0.7.0-13`; package SHA-256 and both SVG package paths were verified. Artifact `minde-arch-package` (ID `18252240637`) has one-day retention.
+- ISO run #267 remains in the Archiso build stage; full BIOS/UEFI QEMU validation is still pending. Run #271 is queued on the package-release-13 source revision.
