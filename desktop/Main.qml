@@ -87,11 +87,11 @@ ApplicationWindow {
         id: hotbarTexture
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom
-        anchors.bottomMargin: 18
+        anchors.bottomMargin: 22
         source: "file:///usr/share/minelinux/assets/mine-hotbar.svg"
         fillMode: Image.PreserveAspectFit
         width: Math.min(parent.width * 0.72, 720)
-        height: width / 9.0
+        height: width * 22.0 / 182.0
         asynchronous: true
     }
 
