@@ -120,7 +120,7 @@ jobs:
           # validate the drop-in directly (the sudo package supplies the base file).
           visudo -cf "$profile/airootfs/etc/sudoers.d/10-liveuser"
           test -f "$profile/packages.x86_64"
-          grep -qx 'minelinux-desktop' "$profile/packages.x86_64"
+          grep -qx 'mlde' "$profile/packages.x86_64"
           mkdir -p "$profile/airootfs/etc/systemd/system/multi-user.target.wants"
           mkdir -p "$profile/airootfs/etc/systemd/system/graphical.target.wants"
           ln -s /usr/lib/systemd/system/NetworkManager.service "$profile/airootfs/etc/systemd/system/multi-user.target.wants/NetworkManager.service"
@@ -151,7 +151,7 @@ jobs:
           set -euo pipefail
           test -d "$MINEDE_PROFILE/airootfs"
           test -f "$MINEDE_PROFILE/profiledef.sh"
-          grep -qx 'minelinux-desktop' "$MINEDE_PROFILE/packages.x86_64"
+          grep -qx 'mlde' "$MINEDE_PROFILE/packages.x86_64"
 
       - name: Build bootable Arch Linux ISO containing MineDE
         run: |
