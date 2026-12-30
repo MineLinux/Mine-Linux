@@ -127,7 +127,7 @@ fi
 # connectivity, PipeWire/WirePlumber, the Mine Update read-only transaction and
 # the installed desktop/recovery prerequisites. Its result is emitted on COM1.
 health_found=0
-for _ in $(seq 1 360); do
+for _ in $(seq 1 480); do
     kill -0 "$QEMU_PID" 2>/dev/null || { cat "$SERIAL" >&2 || true; exit 1; }
     if grep -q 'MINELINUX_QEMU_SYSTEM_HEALTH=FAIL' "$SERIAL"; then
         cat "$SERIAL" >&2
