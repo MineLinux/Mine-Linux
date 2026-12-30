@@ -20,7 +20,20 @@ PROFILE="$BUILD_ROOT/profile"
 REPO_DIR="$BUILD_ROOT/repo"
 OUT_DIR="$BUILD_ROOT/out"
 WORK_DIR="$BUILD_ROOT/work"
-[[ "$BUILD_ROOT" != "$SOURCE_ROOT" && "$BUILD_ROOT" != "$SOURCE_ROOT/desktop" && "$BUILD_ROOT" != "$SOURCE_ROOT/iso" ]] || { echo "Build directory overlaps source files." >&2; exit 1; }
+if [[ "$ROOT" != "$SOURCE_ROOT" ]]; then
+    case "$ROOT/" in
+        "$SOURCE_ROOT/"*)
+            echo "A custom ROOT inside the source tree is unsafe; use the default ROOT or a separate directory." >&2
+            exit 1
+            ;;
+    esac
+fi
+case "$BUILD_ROOT/" in
+    "$SOURCE_ROOT/desktop/"*|"$SOURCE_ROOT/iso/"*)
+        echo "Build directory overlaps protected source subdirectories." >&2
+        exit 1
+        ;;
+esac
 rm -rf -- "$BUILD_ROOT"
 mkdir -p -- "$UPSTREAM_DIR" "$REPO_DIR" "$OUT_DIR" "$WORK_DIR"
 curl --retry 4 --retry-delay 3 --fail --location --silent --show-error \
