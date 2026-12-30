@@ -51,7 +51,7 @@ install(TARGETS minede-shell RUNTIME DESTINATION bin)
 install(PROGRAMS packaging/arch/minede-session DESTINATION bin)
 install(FILES packaging/arch/minede-wayland.desktop DESTINATION share/wayland-sessions RENAME minede.desktop)
 install(FILES packaging/arch/labwc/rc.xml DESTINATION share/xdg/labwc/minede)
-install(PROGRAMS packaging/arch/labwc/autostart DESTINATION share/xdg/labwc/minelinux)
+install(PROGRAMS packaging/arch/labwc/minede-autostart DESTINATION share/xdg/labwc/minede RENAME autostart)
 
 include(CTest)
 if(BUILD_TESTING)
