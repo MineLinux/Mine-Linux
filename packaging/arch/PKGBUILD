@@ -26,18 +26,19 @@ makedepends=('cmake' 'ninja' 'pkgconf' 'wlr-protocols')
 source=("mlde-$pkgver.tar.gz::https://github.com/MineLinux/Mine-Linux/archive/3defd1c20587815334ebbfe392979d1e49802d74.tar.gz")
 sha256sums=('4ed7ebc6417f96b92f5b38219a492a611b76b5f183669285ebc3b26111f48f9c')
 
-_builddir="$srcdir/Mine-Linux-3defd1c20587815334ebbfe392979d1e49802d74"
-
 build() {
+  local _builddir="$srcdir/Mine-Linux-3defd1c20587815334ebbfe392979d1e49802d74"
   cmake -S "$_builddir" -B "$_builddir/build" \
     -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr
   cmake --build "$_builddir/build"
 }
 
 check() {
+  local _builddir="$srcdir/Mine-Linux-3defd1c20587815334ebbfe392979d1e49802d74"
   ctest --test-dir "$_builddir/build" --output-on-failure
 }
 
 package() {
+  local _builddir="$srcdir/Mine-Linux-3defd1c20587815334ebbfe392979d1e49802d74"
   DESTDIR="$pkgdir" cmake --install "$_builddir/build"
 }
