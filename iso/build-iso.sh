@@ -115,8 +115,11 @@ sed -i "s|^Include = /etc/pacman.d/mirrorlist$|Server = https://archive.archlinu
 # low-speed cutoff and limit parallel transfers for this pinned build only.
 sed -i '/^\[options\]/a ParallelDownloads = 2' "$PROFILE/pacman.conf"
 sed -i '/^\[options\]/a DisableDownloadTimeout' "$PROFILE/pacman.conf"
-sed -i '/^\[core\]/i [minelinux-local]\nSigLevel = Optional TrustAll\nServer = file://$REPO_DIR\n' \
-    "$PROFILE/pacman.conf"
+awk -v server="file://$REPO_DIR" '
+    $0 == "[core]" { print "[minelinux-local]"; print "SigLevel = Optional TrustAll"; print "Server = " server; print "" }
+    { print }
+' "$PROFILE/pacman.conf" > "$PROFILE/pacman.conf.tmp"
+mv "$PROFILE/pacman.conf.tmp" "$PROFILE/pacman.conf"
 
 # Keep core, extra and multilib enabled in the live system. All three use the
 # same immutable Arch Linux Archive snapshot as the build toolchain.
@@ -272,6 +275,9 @@ grep -RIl 'Arch Linux install medium\|Arch Linux' "$PROFILE/syslinux" "$PROFILE/
     printf 'SOURCE_DATE_EPOCH: %s\n' "$SOURCE_DATE_EPOCH"
     printf 'Build UTC: %s\n' "$(date -u -d "@$SOURCE_DATE_EPOCH" +%FT%TZ)"
     printf 'Arch Linux Archive snapshot: %s\n' "$ARCH_REPO_SNAPSHOT"
+    printf 'MineLinux package: %s\n' "$PACKAGE_NAME"
+    printf 'MineLinux package SHA256: %s\n' "$PACKAGE_SHA256"
+    printf 'Arch container image digest: %s\n' "${ARCH_CONTAINER_IMAGE_DIGEST:-not-recorded}"
 } > "$OUT_DIR/BUILD-MANIFEST.txt"
 
 mkarchiso -v -w "$WORK_DIR" -o "$OUT_DIR" "$PROFILE"
@@ -312,7 +318,7 @@ if ! grep -Eq "^Server[[:space:]]*=[[:space:]]*https://[^[:space:]]+/\\$repo/os/
     echo "The live mirrorlist has no valid Arch repository Server template." >&2
     exit 1
 fi
-if grep -q "archive.archlinux.org/repos" "$AIROOTFS/etc/pacman.conf" || grep -q "^Server = file:///workspace/repo$" "$AIROOTFS/etc/pacman.conf"; then
+if grep -q "archive.archlinux.org/repos" "$AIROOTFS/etc/pacman.conf" || grep -Fq "file://$REPO_DIR" "$AIROOTFS/etc/pacman.conf"; then
     echo "A build-only repository URL leaked into the live rootfs." >&2
     exit 1
 fi
