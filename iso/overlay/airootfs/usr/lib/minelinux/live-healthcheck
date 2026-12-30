@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+failures=()
+for unit in NetworkManager.service bluetooth.service sddm.service; do
+    if ! systemctl is-active --quiet "$unit"; then
+        failures+=("$unit")
+    fi
+done
+for executable in /usr/bin/minelinux-shell /usr/bin/foot /usr/bin/mine-update; do
+    [[ -x "$executable" ]] || failures+=("$executable")
+done
+if [[ -x /usr/bin/mine-update ]] && ! /usr/bin/mine-update --help >/dev/null 2>&1; then
+    failures+=("mine-update --help")
+fi
+
+if (("${#failures[@]}" == 0)); then
+    message="MINELINUX_QEMU_SYSTEM_HEALTH=PASS"
+else
+    message="MINELINUX_QEMU_SYSTEM_HEALTH=FAIL: ${failures[*]}"
+fi
+logger -t minelinux-live-healthcheck "$message" || true
+if [[ -w /dev/ttyS0 ]]; then
+    printf '%s\n' "$message" > /dev/ttyS0
+fi
+(("${#failures[@]}" == 0))
