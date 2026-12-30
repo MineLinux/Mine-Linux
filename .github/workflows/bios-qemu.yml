@@ -1,0 +1,71 @@
+name: MineLinux BIOS Boot Validation
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_run_id:
+        description: "Successful ISO build workflow run ID"
+        required: true
+        type: string
+      source_sha:
+        description: "Exact source commit SHA used for the ISO"
+        required: true
+        type: string
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: minelinux-bios-validation-${{ inputs.source_sha }}
+  cancel-in-progress: false
+
+jobs:
+  validate-bios:
+    name: BIOS boot and Mine Welcome
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Download ISO checkpoint from selected build
+        uses: actions/download-artifact@v4
+        with:
+          name: minelinux-iso-checkpoint-${{ inputs.source_sha }}
+          run-id: ${{ inputs.source_run_id }}
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          path: out
+      - name: Download exact QEMU smoke-test script
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_SHA: ${{ inputs.source_sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$SOURCE_SHA" =~ ^[0-9a-f]{40,64}$ ]]
+          curl --retry 4 --retry-delay 3 -fsSL \\
+            -H "Authorization: Bearer $GH_TOKEN" \\
+            -H "Accept: application/vnd.github+json" \\
+            "https://api.github.com/repos/$GITHUB_REPOSITORY/tarball/$SOURCE_SHA" \\
+            -o "$RUNNER_TEMP/source.tar.gz"
+          mkdir -p source iso
+          tar -xzf "$RUNNER_TEMP/source.tar.gz" --strip-components=1 -C source
+          install -m 0755 source/iso/qemu-smoke.sh iso/qemu-smoke.sh
+      - name: Install BIOS QEMU test dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y qemu-system-x86 socat tesseract-ocr
+      - name: Verify SHA-256 and test BIOS boot plus Mine Welcome
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$(find out -maxdepth 1 -type f -name '*.iso' -print -quit)"
+          (cd out && sha256sum -c *.sha256)
+          bash iso/qemu-smoke.sh "$(find out -maxdepth 1 -type f -name '*.iso' -print -quit)" bios
+      - name: Upload BIOS diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: minelinux-bios-diagnostics-${{ inputs.source_sha }}-${{ github.run_id }}
+          path: out/qemu-bios-*
+          if-no-files-found: ignore
+          retention-days: 1
