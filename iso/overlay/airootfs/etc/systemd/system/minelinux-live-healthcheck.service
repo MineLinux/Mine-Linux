@@ -1,0 +1,13 @@
+[Unit]
+Description=MineLinux live boot health checks for automated VM validation
+After=NetworkManager.service bluetooth.service sddm.service
+Wants=NetworkManager.service bluetooth.service sddm.service
+ConditionPathExists=/usr/bin/minelinux-shell
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/minelinux/live-healthcheck
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target
