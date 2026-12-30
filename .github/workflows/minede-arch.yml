@@ -33,12 +33,15 @@ jobs:
 
       # GitHub's SHA-256 object-format repository is not yet compatible with
       # actions/checkout's SHA-1 git init. Fetch the public source archive instead.
-      - name: Download source archive
+      - name: Download and audit pinned MineDE source archive
         run: |
           set -euo pipefail
+          source_commit=37c831f0383c57c06e4d5183d6403a15c7c7d133150a94b5bcf491ab4433e2a7
           curl --fail --location --retry 3 --retry-delay 2 \
-            "https://github.com/MineLinux/Mine-Linux/archive/refs/heads/feat/minede-arch-compatible.tar.gz" \
+            "https://github.com/MineLinux/Mine-Linux/archive/$source_commit.tar.gz" \
             --output "$RUNNER_TEMP/minede-source.tar.gz"
+          echo "Pinned MineDE source archive SHA-256:"
+          sha256sum "$RUNNER_TEMP/minede-source.tar.gz" | tee "$RUNNER_TEMP/minede-source.sha256"
           tar -xzf "$RUNNER_TEMP/minede-source.tar.gz" --strip-components=1 -C "$GITHUB_WORKSPACE"
 
       - name: Configure MineDE
