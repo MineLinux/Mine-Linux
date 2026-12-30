@@ -64,7 +64,28 @@ check 'model: root.renderedHotbarSlots' qml/Main.qml
 check 'windowTracker.activateWindow' qml/Main.qml
 check 'setWifiEnabled' qml/Main.qml
 check 'labwc' packaging/arch/minede-session
-check '^minelinux-desktop$' packaging/archiso/minede/packages.extra
+check '^mlde
+check 'liveuser' packaging/archiso/minede/airootfs/etc/sysusers.d/minede-live.conf
+check 'AutomaticLogin=liveuser' packaging/archiso/minede/airootfs/etc/gdm/custom.conf
+check 'enable gdm.service' packaging/archiso/minede/airootfs/usr/lib/systemd/system-preset/90-minede.preset
+check 'gnome-shell' packaging/archiso/minede/packages.extra
+check 'gdm' packaging/archiso/minede/packages.extra
+check 'mkarchiso' .github/workflows/minede-arch.yml
+check 'minede-arch-vm-iso' .github/workflows/minede-arch.yml
+check 'pacman -Syu --noconfirm --needed' packaging/update/mine-update.service
+check 'mine-update.service' packaging/update/50-mine-update.rules
+check 'subject.active' packaging/update/50-mine-update.rules
+check 'OnCalendar=daily' packaging/update/mine-update.timer
+check 'mine-update.timer' .github/workflows/minede-arch.yml
+check 'sha256sum' .github/workflows/minede-arch.yml
+
+if grep -R -E 'Minecraft.*(texture|panorama)|assets/minecraft' "$root/qml" "$root/packaging"; then
+  echo "protected game asset reference found" >&2
+  exit 1
+fi
+
+echo "MineDE source contract checks passed."
+ packaging/archiso/minede/packages.extra
 check 'liveuser' packaging/archiso/minede/airootfs/etc/sysusers.d/minede-live.conf
 check 'AutomaticLogin=liveuser' packaging/archiso/minede/airootfs/etc/gdm/custom.conf
 check 'enable gdm.service' packaging/archiso/minede/airootfs/usr/lib/systemd/system-preset/90-minede.preset
