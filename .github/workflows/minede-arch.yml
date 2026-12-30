@@ -1,9 +1,6 @@
 name: MineDE Arch Linux build and VM test ISO
 
 on:
-  push:
-    branches:
-      - feat/minede-arch-compatible
   pull_request:
     paths:
       - 'CMakeLists.txt'
@@ -16,7 +13,7 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: minede-arch-${{ github.ref }}-${{ github.event_name }}
+  group: minede-arch-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 permissions:
@@ -55,7 +52,7 @@ jobs:
         run: |
           useradd --create-home --shell /bin/bash builder
           chown -R builder:builder "$GITHUB_WORKSPACE"
-          su builder -s /bin/bash -c "cd '$GITHUB_WORKSPACE/packaging/arch' && makepkg --syncdeps --noconfirm --cleanbuild"
+          su builder -s /bin/bash -c "cd '$GITHUB_WORKSPACE/packaging/arch' && makepkg --nodeps --noconfirm --cleanbuild"
 
       - name: Verify Arch package contents
         run: |
@@ -105,7 +102,7 @@ jobs:
           iso_version="0.2.${GITHUB_RUN_NUMBER}"
           install_dir="arch"
           EOF
-          echo "MINede_PROFILE=$profile" >> "$GITHUB_ENV"
+          echo "MINEDE_PROFILE=$profile" >> "$GITHUB_ENV"
 
       - name: Build bootable Arch Linux ISO containing MineDE
         run: |
