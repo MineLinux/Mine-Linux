@@ -166,8 +166,7 @@ ApplicationWindow {
                     anchors.fill: parent; anchors.leftMargin: 9; anchors.rightMargin: 9
                     verticalAlignment: TextInput.AlignVCenter
                     color: "#edf3e8"; font.pixelSize: 12; clip: true; selectByMouse: true
-                    onTextChanged: appList.model = ["Mine Settings", "Mine Monitor", "Mine Explorer", "Mine Terminal"].filter(
-                        function(name) { return name.toLowerCase().indexOf(text.toLowerCase()) >= 0 })
+                    onTextChanged: appList.model = applicationCatalog.search(text)
                 }
                 Text {
                     anchors.left: parent.left; anchors.leftMargin: 9; anchors.verticalCenter: parent.verticalCenter
@@ -177,18 +176,35 @@ ApplicationWindow {
             ListView {
                 id: appList
                 Layout.fillWidth: true; Layout.fillHeight: true; clip: true
-                model: ["Mine Settings", "Mine Monitor", "Mine Explorer", "Mine Terminal"]
-                delegate: Button {
-                    width: appList.width; height: 42; text: modelData
-                    onClicked: {
-                        const id = modelData === "Mine Settings" ? "settings"
-                            : modelData === "Mine Monitor" ? "monitor"
-                            : modelData === "Mine Explorer" ? "files" : "terminal"
-                        root.openApp(id)
+                model: applicationCatalog.applications
+                delegate: RowLayout {
+                    width: appList.width; height: 42; spacing: 4
+                    Button {
+                        Layout.fillWidth: true; Layout.fillHeight: true
+                        text: (modelData.favorite ? "★  " : "") + modelData.name
+                        onClicked: {
+                            if (modelData.builtin) root.openApp(modelData.appId)
+                            else {
+                                applicationCatalog.launch(modelData.appId)
+                                root.launcherOpen = false
+                            }
+                        }
+                    }
+                    ToolButton {
+                        Layout.preferredWidth: 38; Layout.fillHeight: true
+                        text: modelData.favorite ? "★" : "☆"
+                        Accessible.name: modelData.favorite ? "Remove from favorites" : "Add to favorites"
+                        onClicked: applicationCatalog.toggleFavorite(modelData.appId)
                     }
                 }
+                Connections {
+                    target: applicationCatalog
+                    function onCatalogChanged() { appList.model = applicationCatalog.search(appSearch.text) }
+                    function onLaunchFailed(appId, reason) { root.notify(reason) }
+                }
+                Component.onCompleted: appList.model = applicationCatalog.search("")
             }
-            Text { text: "Local apps remain available offline."; color: "#84958a"; font.pixelSize: 10 }
+            Text { text: "Favorites appear first · recent apps follow · installed apps are discovered automatically."; color: "#84958a"; font.pixelSize: 10; wrapMode: Text.WordWrap; Layout.fillWidth: true }
         }
     }
 
