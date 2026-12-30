@@ -451,3 +451,13 @@ Append chronological entries. Record exact commands, environment, exit status, r
 - Removed `sddm.service` from the health-check unit's `After=`/`Wants=` dependencies. Evidence from BIOS run #220 showed SDDM failed repeatedly while the health-check service remained in a start-job wait; the dependency ordering could suppress the diagnostic code intended to capture SDDM's journal. The health check can now run independently and report the failure.
 - Removed a duplicated stale tail (405 lines) after the first `publish-preview` job in `.github/workflows/archiso.yml`. Desktop CI run #240 had caught the YAML parse error at line 345; this was the direct reason recent Archiso workflow runs had zero jobs.
 - Tests: prior desktop CI run #239 passed before the latest regression-test additions. The new desktop CI run and a fresh complete ISO/BIOS/UEFI run are pending. No local build was run in this session and no ISO is declared validated.
+
+
+## 2026-12-30 — Original artwork packaging and QEMU recovery coverage
+
+- Added original vector artwork files `desktop/assets/mine-panorama.svg` and `desktop/assets/mine-hotbar.svg`; the desktop now references these project-owned assets rather than absent PNG/JPG placeholders.
+- Added `qt6-svg` to the MineDE runtime dependencies, installed both assets in the source and MLR package recipes, and bumped package release to 0.7.0-12 in both repositories.
+- Added `desktop/tests/check-assets.sh` for XML/SVG validity and source/package path checks; wired it into desktop and ISO CI. Both CI build containers explicitly install Python for this validation.
+- Added installed-asset checks to the ISO package stage and QEMU live health check. The QEMU health check now tests the installed recovery autostart path without disrupting the live shell.
+- Workflow YAML defect correction: after removing the later stale tail, inspection found a second stale embedded Arch build fragment beginning at line 345. That remaining fragment was removed, leaving a 344-line workflow with one build job and one each of BIOS/UEFI/publish jobs. Desktop CI's YAML parse check passed on the earlier commit; the latest complete desktop and ISO jobs are pending.
+- Verification pending: desktop CI #262, ISO pipeline #259, and MLR package build #31. No release ISO or BIOS/UEFI pass is claimed.
