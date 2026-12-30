@@ -1,6 +1,6 @@
 SOURCE_ROOT="${SOURCE_ROOT:-$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)}"
 SOURCE_ROOT="$(realpath -e -- "$SOURCE_ROOT")"
-ROOT="${ROOT:-/workspace}"
+ROOT="${ROOT:-$SOURCE_ROOT}"
 mkdir -p -- "$ROOT"
 ROOT="$(realpath -e -- "$ROOT")"
 if [[ "$ROOT" == "/" || "$ROOT" == "$HOME" ]]; then echo "ROOT must not be / or the home directory." >&2; exit 1; fi
