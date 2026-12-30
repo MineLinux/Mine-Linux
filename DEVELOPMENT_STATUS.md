@@ -20,6 +20,15 @@ MineDE is being developed and packaged for standard Arch Linux first. No MineLin
 - Arch Linux PKGBUILD and Arch-container CI workflow.
 - Source-contract tests and Arch build documentation.
 
+## Arch VM test ISO workflow added
+
+- Added an Archiso-based live ISO build to the same GitHub Actions workflow as the MineDE Arch package build.
+- The workflow layers the MineDE package into an upstream Archiso releng profile using a temporary local pacman repository.
+- The live ISO is configured for an unprivileged `liveuser` auto-login on tty1 and starts the MineDE Wayland session.
+- NetworkManager and Bluetooth services are enabled for the live environment; PipeWire/WirePlumber, XWayland, Mesa, foot and Thunar are included.
+- ISO and SHA-256 checksum are uploaded as `minede-arch-vm-iso` with one-day artifact retention.
+- The first workflow run for this addition is queued; ISO creation and boot behavior are not yet verified.
+
 ## Pending verification
 
 - Clean Arch Linux CMake configure and compilation for the latest branch head.
@@ -29,6 +38,8 @@ MineDE is being developed and packaged for standard Arch Linux first. No MineLin
 - Window tracking and focus/close/minimize/maximize behavior with multiple native and XWayland applications.
 - System control behavior with and without NetworkManager, PipeWire/WirePlumber and BlueZ.
 - Package installation/removal and session discovery.
+- Complete Archiso profile generation and ISO checksum verification.
+- Boot the generated ISO in both UEFI and BIOS VM configurations where runner capabilities permit; user VM testing remains required.
 
 ## Not yet implemented
 
