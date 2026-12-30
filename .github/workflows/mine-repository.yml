@@ -59,9 +59,122 @@ jobs:
           bash "$RUNNER_TEMP/source/tests/check-repository-config.sh" "$RUNNER_TEMP/pacman.conf"
           useradd --create-home builder
           chown -R builder:builder "$RUNNER_TEMP/source"
-          su builder -s /bin/bash -c "cd '$RUNNER_TEMP/source/packaging/arch' && makepkg --printsrcinfo > '$RUNNER_TEMP/mlde.SRCINFO'"
-          grep -Fx 'pkgname = mlde' "$RUNNER_TEMP/mlde.SRCINFO"
-          if grep -Eq '^pkgname = (minelinux-desktop|minede)$' "$RUNNER_TEMP/mlde.SRCINFO"; then
+          su builder -s /bin/bash -c "cd '$RUNNER_TEMP/source/packaging/arch' && makepkg --printsrcinfo > .SRCINFO"
+          grep -Fx 'pkgname = mlde' "$RUNNER_TEMP/source/packaging/arch/.SRCINFO"
+          if grep -Eq '^pkgname = (minelinux-desktop|minede)
+          su builder -s /bin/bash -c "cd '$RUNNER_TEMP/source/packaging/update' && makepkg --printsrcinfo >/dev/null"
+
+  build-sign-publish:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    container:
+      image: archlinux:latest
+    environment: ${{ github.event.inputs.channel == 'stable' && 'mine-repository-stable' || 'mine-repository-development' }}
+    steps:
+      - name: Install build and repository tools
+        run: |
+          pacman -Syu --noconfirm
+          pacman -S --noconfirm --needed base-devel cmake ninja pkgconf qt6-base qt6-declarative qt6-wayland wayland wlr-protocols labwc git pacman-contrib gnupg
+
+      - name: Download source
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 "https://github.com/MineLinux/Mine-Linux/archive/refs/heads/feat/minede-arch-compatible.tar.gz" --output "$RUNNER_TEMP/source.tar.gz"
+          mkdir "$RUNNER_TEMP/source"
+          tar -xzf "$RUNNER_TEMP/source.tar.gz" --strip-components=1 -C "$RUNNER_TEMP/source"
+          echo "SOURCE_DIR=$RUNNER_TEMP/source" >> "$GITHUB_ENV"
+
+      - name: Require publishing credentials
+        env:
+          MINE_REPO_PRIVATE_KEY: ${{ secrets.MINE_REPO_PRIVATE_KEY }}
+          MINE_REPO_KEY_ID: ${{ vars.MINE_REPO_KEY_ID }}
+          MINE_REPOSITORY_TOKEN: ${{ secrets.MINE_REPOSITORY_TOKEN }}
+        run: |
+          set -euo pipefail
+          test -n "$MINE_REPO_PRIVATE_KEY" || { echo "::error::Configure MINE_REPO_PRIVATE_KEY."; exit 1; }
+          test -n "$MINE_REPO_KEY_ID" || { echo "::error::Configure MINE_REPO_KEY_ID with the full fingerprint."; exit 1; }
+          test -n "$MINE_REPOSITORY_TOKEN" || { echo "::error::Configure MINE_REPOSITORY_TOKEN with Contents write access to MineLinux/MineLinux-Repository."; exit 1; }
+
+      - name: Import signing key
+        env:
+          MINE_REPO_PRIVATE_KEY: ${{ secrets.MINE_REPO_PRIVATE_KEY }}
+          MINE_REPO_KEY_ID: ${{ vars.MINE_REPO_KEY_ID }}
+        run: |
+          set -euo pipefail
+          export GNUPGHOME="$RUNNER_TEMP/mine-repo-gnupg"
+          install -d -m700 "$GNUPGHOME"
+          printf '%s' "$MINE_REPO_PRIVATE_KEY" | gpg --batch --import
+          gpg --batch --list-secret-keys "$MINE_REPO_KEY_ID"
+          {
+            echo "GNUPGHOME=$GNUPGHOME"
+            echo "MINE_REPO_KEY_ID=$MINE_REPO_KEY_ID"
+          } >> "$GITHUB_ENV"
+
+      - name: Build MineDE and updater packages
+        run: |
+          set -euo pipefail
+          useradd --create-home builder
+          chown -R builder:builder "$SOURCE_DIR"
+          su builder -s /bin/bash -c "cd '$SOURCE_DIR/packaging/arch' && makepkg --cleanbuild --noconfirm"
+          su builder -s /bin/bash -c "cd '$SOURCE_DIR/packaging/update' && makepkg --cleanbuild --noconfirm"
+          mkdir -p "$RUNNER_TEMP/repository"
+          cp "$SOURCE_DIR"/packaging/arch/*.pkg.tar.zst "$RUNNER_TEMP/repository/"
+          cp "$SOURCE_DIR"/packaging/update/*.pkg.tar.zst "$RUNNER_TEMP/repository/"
+
+      - name: Sign packages and create signed repository database
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/repository"
+          for package in *.pkg.tar.zst; do
+            gpg --batch --yes --local-user "$MINE_REPO_KEY_ID" --detach-sign "$package"
+          done
+          repo-add --sign --key "$MINE_REPO_KEY_ID" mine-linux.db.tar.zst *.pkg.tar.zst
+          ln -s mine-linux.db.tar.zst mine-linux.db
+          ln -s mine-linux.db.tar.zst.sig mine-linux.db.sig
+          sha256sum *.pkg.tar.zst *.pkg.tar.zst.sig mine-linux.db.tar.zst mine-linux.db.tar.zst.sig > SHA256SUMS
+
+      - name: Verify signatures and SHA-256 checksums
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/repository"
+          for package in *.pkg.tar.zst; do gpg --batch --verify "$package.sig" "$package"; done
+          gpg --batch --verify mine-linux.db.tar.zst.sig mine-linux.db.tar.zst
+          sha256sum --check --strict SHA256SUMS
+          test -L mine-linux.db
+          test -L mine-linux.db.sig
+
+      - name: Publish only the selected channel, preserving the other
+        env:
+          MINE_REPOSITORY_TOKEN: ${{ secrets.MINE_REPOSITORY_TOKEN }}
+          MINE_REPO_KEY_ID: ${{ vars.MINE_REPO_KEY_ID }}
+        run: |
+          set -euo pipefail
+          channel="${{ github.event.inputs.channel || 'development' }}"
+          case "$channel" in stable|development) ;; *) echo "Invalid channel: $channel" >&2; exit 1 ;; esac
+          git config --global user.name "MineLinux Repository Bot"
+          git config --global user.email "actions@users.noreply.github.com"
+          git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$MINE_REPOSITORY_TOKEN" | base64 -w0)" clone --depth=1 https://github.com/MineLinux/MineLinux-Repository.git "$RUNNER_TEMP/publish"
+          cd "$RUNNER_TEMP/publish"
+          mkdir -p "$channel"
+          find "$channel" -mindepth 1 -maxdepth 1 -exec rm -rf -- {} +
+          mkdir -p "$channel/x86_64"
+          cp -a "$RUNNER_TEMP/repository/." "$channel/x86_64/"
+          gpg --batch --export "$MINE_REPO_KEY_ID" > mine-linux-repository.gpg
+          gpg --batch --fingerprint "$MINE_REPO_KEY_ID" > mine-linux-repository-fingerprint.txt
+          cat > index.html <<'EOF'
+          <!doctype html><html><head><meta charset="utf-8"><title>MineLinux Repository (MLR)</title></head>
+          <body><h1>MineLinux Repository</h1><p>Signed packages. SHA-256 manifests.</p>
+          <ul><li><a href="stable/">Stable</a></li><li><a href="development/">Development</a></li></ul></body></html>
+          EOF
+          touch .nojekyll
+          git add "$channel" mine-linux-repository.gpg mine-linux-repository-fingerprint.txt index.html .nojekyll
+          if git diff --cached --quiet; then
+            echo "No repository changes to publish."
+          else
+            git commit -m "Publish MineLinux $channel packages"
+            git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$MINE_REPOSITORY_TOKEN" | base64 -w0)" push origin HEAD:main
+          fi
+ "$RUNNER_TEMP/source/packaging/arch/.SRCINFO"; then
             echo "Legacy MineDE package name remains in PKGBUILD." >&2
             exit 1
           fi
