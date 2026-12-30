@@ -216,7 +216,7 @@ jobs:
           retention-days: 1
 
   qemu-uefi:
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.build_mode == 'full' }}
+    if: ${{ github.event_name != 'workflow_dispatch' || inputs.build_mode == 'full' }}
     name: 04 · UEFI boot and Mine Welcome
     needs: build-iso
     runs-on: ubuntu-latest
