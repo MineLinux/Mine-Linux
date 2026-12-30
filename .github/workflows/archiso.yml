@@ -133,6 +133,7 @@ jobs:
               bash desktop/tests/check-autostart.sh
               bash desktop/tests/check-welcome-settings.sh
               bash desktop/tests/check-assets.sh
+              bash desktop/tests/check-iso-build-paths.sh
               for script in iso/build-iso.sh iso/qemu-smoke.sh iso/overlay/airootfs/usr/lib/minelinux/live-healthcheck desktop/scripts/mine-update desktop/scripts/apply-welcome-settings desktop/tests/sddm-greeter-smoke.sh; do bash -n "$script"; done
               systemd-analyze verify iso/overlay/airootfs/etc/systemd/system/minelinux-live-healthcheck.service
               sysusers_root="$(mktemp -d)"
