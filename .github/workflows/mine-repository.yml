@@ -50,7 +50,7 @@ jobs:
       - name: Calculate pinned source archive SHA-256
         run: |
           set -euo pipefail
-          curl --fail --location --retry 3 "https://github.com/MineLinux/Mine-Linux/archive/84d836505018fc7a9470fa133177bc430143f39b2f1ec5d016e88c67fe289a26.tar.gz" --output "$RUNNER_TEMP/mlde-source.tar.gz"
+          curl --fail --location --retry 3 "https://github.com/MineLinux/Mine-Linux/archive/3defd1c20587815334ebbfe392979d1e49802d74.tar.gz" --output "$RUNNER_TEMP/mlde-source.tar.gz"
           echo '4ed7ebc6417f96b92f5b38219a492a611b76b5f183669285ebc3b26111f48f9c  '"$RUNNER_TEMP/mlde-source.tar.gz" | sha256sum --check --strict
 
       - name: Validate package metadata and repository policy
