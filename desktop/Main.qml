@@ -98,9 +98,9 @@ ApplicationWindow {
     Row {
         id: hotbarItems
         anchors.centerIn: hotbarTexture
-        width: hotbarTexture.width * 0.91
-        height: hotbarTexture.height * 0.78
-        spacing: 2
+        width: hotbarTexture.width
+        height: hotbarTexture.height
+        spacing: 0
 
         Repeater {
             model: [
