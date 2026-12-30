@@ -1,0 +1,11 @@
+[Unit]
+Description=Daily automatic MineLinux routine updates
+
+[Timer]
+OnCalendar=daily
+RandomizedDelaySec=30m
+Persistent=true
+Unit=mine-update.service
+
+[Install]
+WantedBy=timers.target
