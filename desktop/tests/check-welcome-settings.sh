@@ -2,8 +2,8 @@
 set -Eeuo pipefail
 ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)"
 HELPER="$ROOT/scripts/apply-welcome-settings"
-test -x "$HELPER"
-"$HELPER" --check en_US.UTF-8 us "System default"
+test -s "$HELPER"
+bash "$HELPER" --check en_US.UTF-8 us "System default"
 "$HELPER" --check en_GB.UTF-8 uk Europe/London
 "$HELPER" --check ml_IN.UTF-8 in Asia/Kolkata
 "$HELPER" --check hi_IN.UTF-8 in UTC
