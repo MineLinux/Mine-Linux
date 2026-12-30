@@ -10,8 +10,36 @@ done
 for executable in /usr/bin/minelinux-shell /usr/bin/foot /usr/bin/mine-update; do
     [[ -x "$executable" ]] || failures+=("$executable")
 done
-if [[ -x /usr/bin/mine-update ]] && ! /usr/bin/mine-update --help >/dev/null 2>&1; then
-    failures+=("mine-update --help")
+
+network_ready=0
+for _ in $(seq 1 60); do
+    if nmcli -t -f STATE general 2>/dev/null | grep -q '^connected'; then
+        network_ready=1
+        break
+    fi
+    sleep 2
+done
+if [[ "$network_ready" -ne 1 ]]; then
+    failures+=("NetworkManager DHCP connectivity")
+else
+    if ! timeout 180s /usr/bin/mine-update --root-action check >/var/log/minelinux-qemu-update-check.log 2>&1; then
+        failures+=("mine-update read-only repository check")
+    fi
+fi
+
+live_audio_ready=0
+live_uid="$(id -u mine-live)"
+for _ in $(seq 1 120); do
+    if loginctl list-sessions --no-legend 2>/dev/null | awk '$3 == "mine-live" { found=1 } END { exit !found }'; then
+        if runuser -u mine-live -- env XDG_RUNTIME_DIR="/run/user/$live_uid" DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$live_uid/bus" systemctl --user is-active --quiet pipewire.socket pipewire-pulse.socket wireplumber.service; then
+            live_audio_ready=1
+            break
+        fi
+    fi
+    sleep 1
+done
+if [[ "$live_audio_ready" -ne 1 ]]; then
+    failures+=("PipeWire/WirePlumber live user services")
 fi
 
 if (("${#failures[@]}" == 0)); then
