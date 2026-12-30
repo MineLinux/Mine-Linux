@@ -132,6 +132,7 @@ jobs:
               bash desktop/tests/smoke-offscreen.sh build/desktop/minelinux-shell
               bash desktop/tests/check-autostart.sh
               bash desktop/tests/check-welcome-settings.sh
+              bash desktop/tests/check-assets.sh
               for script in iso/build-iso.sh iso/qemu-smoke.sh iso/overlay/airootfs/usr/lib/minelinux/live-healthcheck desktop/scripts/mine-update desktop/scripts/apply-welcome-settings desktop/tests/sddm-greeter-smoke.sh; do bash -n "$script"; done
               systemd-analyze verify iso/overlay/airootfs/etc/systemd/system/minelinux-live-healthcheck.service
               sysusers_root="$(mktemp -d)"
@@ -157,6 +158,8 @@ jobs:
               grep -qx "Current=minelinux" /etc/sddm.conf.d/10-minelinux-theme.conf
               test -f /usr/share/wayland-sessions/minelinux.desktop
               test -x /usr/bin/mine-update
+              test -s /usr/share/minelinux/assets/mine-hotbar.svg
+              test -s /usr/share/backgrounds/minelinux/mine-panorama.svg
               /usr/bin/mine-update --help | grep -q "safe Arch package maintenance"
               bash /workspace/desktop/tests/sddm-greeter-smoke.sh /usr/share/sddm/themes/minelinux
               grep -q "ExecStartPre=/usr/bin/install -m 0644 /etc/minelinux/sddm-live.pam /etc/pam.d/sddm" /workspace/iso/overlay/airootfs/etc/systemd/system/sddm.service.d/10-minelinux-live.conf
