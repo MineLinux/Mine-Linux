@@ -465,3 +465,10 @@ All requirements in `PROJECT_BLUEPRINT.md` remain approved. Documentation and pa
 - MLR package build run [#31](https://github.com/MineLinux/MineLinux-Repository/actions/runs/52774887720): **success** for `minelinux-shell 0.7.0-12`; SHA-256 verification and package content validation passed; artifact promotion succeeded. Artifact ID `18250459971`, digest `sha256:2cfe8270a83dcc81e3a04f2fe9546fdfb5b8008c2f719e44e99fe3a2421a35ae`, one-day retention.
 - Desktop CI run [#262](https://github.com/MineLinux/Mine-Linux/actions/runs/52774976726): **success**, including workflow YAML parsing, complete desktop regression tests, asset validation, package build/install and SDDM greeter smoke.
 - ISO run [#262](https://github.com/MineLinux/Mine-Linux/actions/runs/52775213582): source validation passed; Arch ISO build is running. The previous BIOS run found SDDM startup failure; the latest image includes the independent health-check/journal diagnostic path, regular live-session account configuration and both BIOS/UEFI jobs. No boot pass is claimed until the current run completes.
+
+
+## 2026-12-30 — CI verification update
+
+- Desktop CI run #269 passed, including workflow YAML validation, service bridge and command-safety tests, headless labwc, recovery behavior, Mine Welcome allowlist, SVG asset parsing, configurable ISO path safety, offscreen shell startup, package build/install and SDDM greeter smoke test.
+- MLR package workflow run #33 passed. It built `minelinux-shell 0.7.0-12`, verified the package SHA-256, and confirmed both original SVG assets are included in the package manifest. Promoted build artifact `minde-arch-package` is retained for one day.
+- ISO run #265 passed source checks and desktop compilation but failed at the isolated sysusers test because the explicit config path was resolved against the host root. Fixed by invoking `systemd-sysusers --root="$sysusers_root"` so it discovers the copied configuration within the test root. Latest ISO run #267 is now running; BIOS/UEFI validation is still pending.
