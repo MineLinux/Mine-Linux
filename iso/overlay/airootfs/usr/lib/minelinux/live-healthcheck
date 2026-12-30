@@ -17,6 +17,39 @@ for executable in /usr/bin/minelinux-shell /usr/bin/foot /usr/bin/mine-update /u
     [[ -x "$executable" ]] || failures+=("$executable")
 done
 
+# Exercise the installed labwc recovery path without touching the active
+# desktop session. A temporary PATH substitutes harmless test commands.
+recovery_tmp="$(mktemp -d)"
+trap 'rm -rf -- "$recovery_tmp"' EXIT
+mkdir -p "$recovery_tmp/bin"
+cat > "$recovery_tmp/bin/minelinux-shell" <<'RECOVERY_SHELL'
+#!/usr/bin/env sh
+exit 23
+RECOVERY_SHELL
+cat > "$recovery_tmp/bin/foot" <<'RECOVERY_FOOT'
+#!/usr/bin/env sh
+printf '%s\n' "${MINELINUX_SHELL_EXIT:-missing}" > "$MINELINUX_RECOVERY_TEST_RESULT"
+printf '%s\n' "$*" >> "$MINELINUX_RECOVERY_TEST_RESULT"
+RECOVERY_FOOT
+chmod 0755 "$recovery_tmp/bin/minelinux-shell" "$recovery_tmp/bin/foot"
+recovery_result="$recovery_tmp/result"
+MINELINUX_RECOVERY_TEST_RESULT="$recovery_result" PATH="$recovery_tmp/bin:/usr/bin:/bin" \
+    /usr/bin/sh /etc/xdg/labwc/autostart
+recovery_ok=0
+for _ in $(seq 1 50); do
+    if [[ -s "$recovery_result" ]]; then
+        recovery_ok=1
+        break
+    fi
+    sleep 0.1
+done
+if [[ "$recovery_ok" -ne 1 ]] || ! grep -qx '23' "$recovery_result" || \
+   ! grep -q -- '--title=MineLinux-Recovery' "$recovery_result"; then
+    failures+=("labwc recovery terminal behavior")
+fi
+rm -rf -- "$recovery_tmp"
+trap - EXIT
+
 network_ready=0
 for _ in $(seq 1 60); do
     if nmcli -t -f STATE general 2>/dev/null | grep -q '^connected'; then
