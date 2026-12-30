@@ -129,7 +129,7 @@ jobs:
               bash desktop/tests/smoke-offscreen.sh build/desktop/minelinux-shell
               bash desktop/tests/check-autostart.sh
               bash desktop/tests/check-welcome-settings.sh
-              for script in iso/build-iso.sh iso/qemu-smoke.sh desktop/scripts/mine-update desktop/tests/sddm-greeter-smoke.sh; do bash -n "$script"; done
+              for script in iso/build-iso.sh iso/qemu-smoke.sh iso/overlay/airootfs/usr/lib/minelinux/live-healthcheck desktop/scripts/mine-update desktop/scripts/apply-welcome-settings desktop/tests/sddm-greeter-smoke.sh; do bash -n "$script"; done
               bash desktop/scripts/mine-update --help
               /usr/lib/qt6/bin/qmllint desktop/sddm-theme/Main.qml
               useradd --create-home builder
