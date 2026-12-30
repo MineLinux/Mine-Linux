@@ -29,7 +29,7 @@ Build and test:
 
 Run MineDE as a normal user in a Wayland session:
 
-    minelinux-session
+    minede-session
 
 A display manager is not required for development; start the session from a TTY or an existing graphical test environment. Do not run the desktop shell as root.
 
@@ -39,13 +39,14 @@ A display manager is not required for development; start the session from a TTY 
 - Native Linux metrics and best-effort NetworkManager, PipeWire and BlueZ controls.
 - Native Wayland foreign-toplevel client for real external-window enumeration and state tracking.
 - Hotbar integration that displays running external windows and requests activation through the Wayland protocol.
+- Desktop-file application discovery, safe direct process launching, persistent favorites and recent-app ordering.
 - Arch PKGBUILD and clean Arch Linux CI workflow.
 
 ## Known limitations — not yet complete
 
 The foreign-toplevel client is a first implementation and still requires a successful Arch build and interactive labwc validation. Its actions are protocol requests; the compositor and target application ultimately decide whether a request can be fulfilled.
 
-The existing in-shell app panels are still shell surfaces, not separate native Wayland application windows. Application catalog discovery, persistent favorites/recent history, drag-reordering, independent layer-shell panel placement, multi-monitor policy, lock/login, panorama studio and the full Mine Settings application suite remain staged work. Do not present these as complete.
+The existing in-shell app panels are still shell surfaces, not separate native Wayland application windows. Drag-reordering, independent layer-shell panel placement, multi-monitor policy, lock/login, panorama studio and the full Mine Settings application suite remain staged work. Do not present these as complete.
 
 ## Validation policy
 
