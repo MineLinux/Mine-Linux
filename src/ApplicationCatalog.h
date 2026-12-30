@@ -21,6 +21,7 @@ public:
     Q_INVOKABLE QVariantList search(const QString &query = QString()) const;
     Q_INVOKABLE bool launch(const QString &appId);
     Q_INVOKABLE void toggleFavorite(const QString &appId);
+    Q_INVOKABLE void recordRecent(const QString &appId);
     Q_INVOKABLE void refresh();
 
 signals:
