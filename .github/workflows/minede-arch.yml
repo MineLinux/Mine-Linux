@@ -1,9 +1,6 @@
 name: MineDE Arch Linux build and VM test ISO
 
 on:
-  push:
-    branches:
-      - feat/minede-arch-compatible
   pull_request:
     paths:
       - 'CMakeLists.txt'
