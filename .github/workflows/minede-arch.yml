@@ -51,7 +51,7 @@ jobs:
         run: ctest --test-dir build --output-on-failure
 
       - name: Validate QML source syntax
-        run: qmllint qml/*.qml
+        run: /usr/lib/qt6/bin/qmllint qml/*.qml
 
       - name: Smoke-test MineDE QML engine
         run: |
