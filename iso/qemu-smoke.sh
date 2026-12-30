@@ -77,7 +77,7 @@ done
 # Poll for the greeter so slower software-emulated boots are not mistaken
 # for a failure. Every capture is retained as a diagnostic artifact.
 greeter_found=0
-for _ in $(seq 1 36); do
+for _ in $(seq 1 60); do
     kill -0 "$QEMU_PID" 2>/dev/null || { cat "$SERIAL" 2>/dev/null || true; exit 1; }
     printf 'screendump %s\n' "$GREETER_IMAGE" | timeout 5s socat -u - "UNIX-CONNECT:$MONITOR" >/dev/null
     if [[ -s "$GREETER_IMAGE" ]]; then
