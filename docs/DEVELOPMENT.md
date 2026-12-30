@@ -27,6 +27,11 @@ Build and test:
     ctest --test-dir build --output-on-failure
     sudo cmake --install build
 
+Or build the Arch package from the repository:
+
+    cd packaging/arch
+    makepkg -si
+
 Run MineDE as a normal user in a Wayland session:
 
     minede-session
