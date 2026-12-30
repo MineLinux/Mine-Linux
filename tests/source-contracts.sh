@@ -1,50 +1,73 @@
 #!/usr/bin/env bash
 set -euo pipefail
 root="$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"
-for file in CMakeLists.txt src/main.cpp src/SystemBridge.cpp src/SystemBridge.h \
-  src/LabwcWindowTracker.cpp src/LabwcWindowTracker.h \
-  src/ApplicationCatalog.cpp src/ApplicationCatalog.h \
-  qml/Main.qml qml/WindowFrame.qml qml/SettingsPanel.qml qml/MonitorPanel.qml \
-  qml/WelcomePanel.qml qml/ExternalAppPanel.qml packaging/arch/PKGBUILD \
-  packaging/arch/minede-session packaging/arch/minede-wayland.desktop packaging/arch/labwc/rc.xml packaging/arch/labwc/minede-autostart \
-  packaging/archiso/minede/README.md packaging/archiso/minede/packages.extra \
-  packaging/archiso/minede/airootfs/etc/sysusers.d/minede-live.conf \
-  packaging/archiso/minede/airootfs/etc/tmpfiles.d/minede-live.conf \
-  packaging/archiso/minede/airootfs/etc/systemd/system/getty@tty1.service.d/autologin.conf \
-  packaging/archiso/minede/airootfs/etc/profile.d/minede-session.sh; do
+
+required_files=(
+  CMakeLists.txt
+  src/main.cpp
+  src/SystemBridge.cpp
+  src/SystemBridge.h
+  src/LabwcWindowTracker.cpp
+  src/LabwcWindowTracker.h
+  src/ApplicationCatalog.cpp
+  src/ApplicationCatalog.h
+  qml/Main.qml
+  qml/WindowFrame.qml
+  qml/SettingsPanel.qml
+  qml/MonitorPanel.qml
+  qml/WelcomePanel.qml
+  qml/ExternalAppPanel.qml
+  packaging/arch/PKGBUILD
+  packaging/arch/minede-session
+  packaging/arch/minede-wayland.desktop
+  packaging/arch/labwc/rc.xml
+  packaging/arch/labwc/minede-autostart
+  packaging/archiso/minede/README.md
+  packaging/archiso/minede/packages.extra
+  packaging/archiso/minede/airootfs/etc/sysusers.d/minede-live.conf
+  packaging/archiso/minede/airootfs/etc/tmpfiles.d/minede-live.conf
+  packaging/archiso/minede/airootfs/etc/systemd/system/getty@tty1.service.d/autologin.conf
+  packaging/archiso/minede/airootfs/etc/profile.d/minede-session.sh
+)
+for file in "${required_files[@]}"; do
   test -s "$root/$file" || { echo "missing or empty: $file" >&2; exit 1; }
 done
-grep -q 'qt_add_qml_module' "$root/CMakeLists.txt"
-grep -q 'wlr-foreign-toplevel-management-unstable-v1.xml' "$root/CMakeLists.txt"
-grep -q 'LabwcWindowTracker' "$root/src/main.cpp"
-grep -q 'ApplicationCatalog' "$root/src/main.cpp"
-grep -q 'applicationCatalog.search' "$root/qml/Main.qml"
-grep -q 'toggleFavorite' "$root/qml/Main.qml"
-grep -q 'Q_PROPERTY(QVariantList windows' "$root/src/LabwcWindowTracker.h"
-grep -q 'zwlr_foreign_toplevel_handle_v1_activate' "$root/src/LabwcWindowTracker.cpp"
-grep -q 'Q_PROPERTY(double cpuUsage' "$root/src/SystemBridge.h"
-grep -q 'nmcli' "$root/src/SystemBridge.cpp"
-grep -q 'wpctl' "$root/src/SystemBridge.cpp"
-grep -q 'bluetoothctl' "$root/src/SystemBridge.cpp"
-grep -q 'firstRunComplete' "$root/qml/Main.qml"
-grep -q 'model: root.renderedHotbarSlots' "$root/qml/Main.qml"
-grep -q 'windowTracker.activateWindow' "$root/qml/Main.qml"
-grep -q 'setWifiEnabled' "$root/qml/Main.qml"
-grep -q 'labwc' "$root/packaging/arch/minede-session"
-grep -q '^minelinux-desktop
+
+check() {
+  local pattern="$1" file="$2"
+  grep -q -- "$pattern" "$root/$file" || {
+    echo "contract failed: '$pattern' not found in $file" >&2
+    exit 1
+  }
+}
+
+check 'qt_add_qml_module' CMakeLists.txt
+check 'wlr-foreign-toplevel-management-unstable-v1.xml' CMakeLists.txt
+check 'LabwcWindowTracker' src/main.cpp
+check 'ApplicationCatalog' src/main.cpp
+check 'applicationCatalog.search' qml/Main.qml
+check 'toggleFavorite' qml/Main.qml
+check 'Q_PROPERTY(QVariantList windows' src/LabwcWindowTracker.h
+check 'zwlr_foreign_toplevel_handle_v1_activate' src/LabwcWindowTracker.cpp
+check 'Q_PROPERTY(double cpuUsage' src/SystemBridge.h
+check 'nmcli' src/SystemBridge.cpp
+check 'wpctl' src/SystemBridge.cpp
+check 'bluetoothctl' src/SystemBridge.cpp
+check 'firstRunComplete' qml/Main.qml
+check 'model: root.renderedHotbarSlots' qml/Main.qml
+check 'windowTracker.activateWindow' qml/Main.qml
+check 'setWifiEnabled' qml/Main.qml
+check 'labwc' packaging/arch/minede-session
+check '^minelinux-desktop$' packaging/archiso/minede/packages.extra
+check 'liveuser' packaging/archiso/minede/airootfs/etc/sysusers.d/minede-live.conf
+check '--autologin liveuser' packaging/archiso/minede/airootfs/etc/systemd/system/getty@tty1.service.d/autologin.conf
+check '/usr/bin/minede-session' packaging/archiso/minede/airootfs/etc/profile.d/minede-session.sh
+check 'mkarchiso' .github/workflows/minede-arch.yml
+check 'minede-arch-vm-iso' .github/workflows/minede-arch.yml
+
 if grep -R -E 'Minecraft.*(texture|panorama)|assets/minecraft' "$root/qml" "$root/packaging"; then
   echo "protected game asset reference found" >&2
   exit 1
 fi
-echo "MineDE source contract checks passed."
- "$root/packaging/archiso/minede/packages.extra"
-grep -q 'liveuser' "$root/packaging/archiso/minede/airootfs/etc/sysusers.d/minede-live.conf"
-grep -q -- '--autologin liveuser' "$root/packaging/archiso/minede/airootfs/etc/systemd/system/getty@tty1.service.d/autologin.conf"
-grep -q '/usr/bin/minede-session' "$root/packaging/archiso/minede/airootfs/etc/profile.d/minede-session.sh"
-grep -q 'mkarchiso' "$root/.github/workflows/minede-arch.yml"
-grep -q 'minede-arch-vm-iso' "$root/.github/workflows/minede-arch.yml"
-if grep -R -E 'Minecraft.*(texture|panorama)|assets/minecraft' "$root/qml" "$root/packaging"; then
-  echo "protected game asset reference found" >&2
-  exit 1
-fi
+
 echo "MineDE source contract checks passed."
