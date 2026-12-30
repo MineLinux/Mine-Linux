@@ -3,6 +3,7 @@ set -euo pipefail
 root="$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"
 for file in CMakeLists.txt src/main.cpp src/SystemBridge.cpp src/SystemBridge.h \
   src/LabwcWindowTracker.cpp src/LabwcWindowTracker.h \
+  src/ApplicationCatalog.cpp src/ApplicationCatalog.h \
   qml/Main.qml qml/WindowFrame.qml qml/SettingsPanel.qml qml/MonitorPanel.qml \
   qml/WelcomePanel.qml qml/ExternalAppPanel.qml packaging/arch/PKGBUILD \
   packaging/arch/minede-session packaging/arch/minede-wayland.desktop packaging/arch/labwc/rc.xml packaging/arch/labwc/minede-autostart; do
