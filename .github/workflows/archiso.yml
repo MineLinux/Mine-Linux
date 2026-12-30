@@ -70,9 +70,9 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ${{ runner.temp }}/minelinux-pacman-cache
-          key: arch-pacman-2026-12-27-${{ hashFiles('iso/packages.x86_64', 'desktop/PKGBUILD') }}
+          key: arch-pacman-${{ hashFiles('iso/build-inputs.env', 'desktop/PKGBUILD') }}
           restore-keys: |
-            arch-pacman-2026-12-27-
+            arch-pacman-
       - name: Build ISO in Arch Linux
         shell: bash
         env:
@@ -82,15 +82,20 @@ jobs:
           [[ "$COMMIT_TIMESTAMP" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}T ]] || { echo "Could not resolve exact source commit timestamp" >&2; exit 1; }
           SOURCE_DATE_EPOCH="$(date -u -d "$COMMIT_TIMESTAMP" +%s)"
           export SOURCE_DATE_EPOCH
+          docker pull archlinux:base-devel
+          ARCH_CONTAINER_IMAGE_DIGEST="$(docker image inspect --format '{{index .RepoDigests 0}}' archlinux:base-devel)"
+          [[ "$ARCH_CONTAINER_IMAGE_DIGEST" == archlinux@sha256:* ]] || { echo "Could not resolve immutable Arch container digest" >&2; exit 1; }
           docker run --rm --privileged \
             -e GITHUB_SHA="$GITHUB_SHA" \
             -e SOURCE_DATE_EPOCH="$SOURCE_DATE_EPOCH" \
+            -e ARCH_CONTAINER_IMAGE_DIGEST="$ARCH_CONTAINER_IMAGE_DIGEST" \
             -v "$RUNNER_TEMP/minelinux-pacman-cache:/var/cache/pacman/pkg" \
             -v "$GITHUB_WORKSPACE:/workspace" \
             -w /workspace \
-            archlinux:base-devel \
+            "$ARCH_CONTAINER_IMAGE_DIGEST" \
             bash -euc '
-              SNAPSHOT_DATE="2026/12/27"
+              source /workspace/iso/build-inputs.env
+              SNAPSHOT_DATE="$ARCH_REPO_SNAPSHOT"
               printf "Server = https://archive.archlinux.org/repos/%s/\$repo/os/\$arch\n" "$SNAPSHOT_DATE" > /etc/pacman.d/mirrorlist
               sed -i "/^\[options\]/a DisableDownloadTimeout" /etc/pacman.conf
               sed -i "/^\[options\]/a ParallelDownloads = 8" /etc/pacman.conf
@@ -119,8 +124,11 @@ jobs:
               chown -R builder:builder /tmp/minelinux-desktop-package
               cd /tmp/minelinux-desktop-package
               runuser -u builder -- makepkg --noconfirm --clean
-              pkg="$(find . -maxdepth 1 -type f -name "minelinux-shell-0.7.0-6-*.pkg.tar.*" ! -name "*debug*" -print -quit)"
-              test -n "$pkg"
+              shopt -s nullglob
+              packages=(minelinux-shell-*.pkg.tar.*)
+              packages=("${packages[@]/#debug/}")
+              [[ "${#packages[@]}" -eq 1 ]] || { echo "Expected one MineLinux shell package, found ${#packages[@]}" >&2; exit 1; }
+              pkg="${packages[0]}"
               pacman -U --noconfirm "$pkg"
               test -f /etc/sddm.conf.d/10-minelinux-theme.conf
               grep -qx "Current=minelinux" /etc/sddm.conf.d/10-minelinux-theme.conf
@@ -137,7 +145,7 @@ jobs:
               cp minelinux-shell-*.pkg.tar.* /workspace/desktop/
               cd /workspace
               bash iso/build-iso.sh
-              iso="$(find /workspace/out -maxdepth 1 -type f -name "*.iso" -print -quit)"
+              iso="$(find /workspace/.minelinux-build/out -maxdepth 1 -type f -name "*.iso" -print -quit)"
               test -n "$iso"
             '
       - name: Upload ISO checkpoint
@@ -145,11 +153,11 @@ jobs:
         with:
           name: minelinux-iso-checkpoint-${{ github.sha }}
           path: |
-            out/*.iso
-            out/*.sha256
-            out/BUILD-MANIFEST.txt
-            out/PACKAGE-MANIFEST.txt
-            out/ELTORITO-REPORT.txt
+            .minelinux-build/out/*.iso
+            .minelinux-build/out/*.sha256
+            .minelinux-build/out/BUILD-MANIFEST.txt
+            .minelinux-build/out/PACKAGE-MANIFEST.txt
+            .minelinux-build/out/ELTORITO-REPORT.txt
           if-no-files-found: error
           retention-days: 1
 
