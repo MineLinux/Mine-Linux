@@ -456,3 +456,12 @@ All requirements in `PROJECT_BLUEPRINT.md` remain approved. Documentation and pa
 - Bumped the MineDE package to `0.7.0-12` in the source and MLR recipes.
 - Expanded QEMU guest checks to exercise the actual labwc recovery script using temporary fake commands, in addition to services, NetworkManager, PipeWire/WirePlumber, Mine Welcome authorization and the read-only Mine Update check.
 - Latest ISO workflow #259 and desktop CI #262 are pending. MLR package build #31 is in progress. No final test pass or BIOS/UEFI validation is claimed yet.
+
+
+### Original visual assets and package release — 2026-12-30
+
+- Added original, project-owned SVG artwork: `desktop/assets/mine-hotbar.svg` and `desktop/assets/mine-panorama.svg`. Both are packaged under the expected system paths; no Minecraft game files, textures, fonts, sounds or screenshots are bundled.
+- Asset XML validation, no-external-reference checks, source/package path checks and installed-file checks passed in desktop CI run #262.
+- MLR package build run [#31](https://github.com/MineLinux/MineLinux-Repository/actions/runs/52774887720): **success** for `minelinux-shell 0.7.0-12`; SHA-256 verification and package content validation passed; artifact promotion succeeded. Artifact ID `18250459971`, digest `sha256:2cfe8270a83dcc81e3a04f2fe9546fdfb5b8008c2f719e44e99fe3a2421a35ae`, one-day retention.
+- Desktop CI run [#262](https://github.com/MineLinux/Mine-Linux/actions/runs/52774976726): **success**, including workflow YAML parsing, complete desktop regression tests, asset validation, package build/install and SDDM greeter smoke.
+- ISO run [#262](https://github.com/MineLinux/Mine-Linux/actions/runs/52775213582): source validation passed; Arch ISO build is running. The previous BIOS run found SDDM startup failure; the latest image includes the independent health-check/journal diagnostic path, regular live-session account configuration and both BIOS/UEFI jobs. No boot pass is claimed until the current run completes.
