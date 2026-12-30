@@ -2,12 +2,14 @@
 set -Eeuo pipefail
 ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 
-for source in CMakeLists.txt src/main.cpp src/ShellBridge.cpp src/ShellBridge.h Main.qml MineWelcome.qml MineSettings.qml MineMonitor.qml MineNotes.qml session/autostart session/minelinux.desktop tests/check-autostart.sh tests/service-bridge-test.cpp tests/service-integration-smoke.sh tests/live-labwc-smoke.sh; do
+for source in CMakeLists.txt src/main.cpp src/ShellBridge.cpp src/ShellBridge.h Main.qml MineWelcome.qml MineSettings.qml MineMonitor.qml MineNotes.qml session/autostart session/minelinux.desktop tests/check-autostart.sh tests/service-bridge-test.cpp tests/service-integration-smoke.sh tests/live-labwc-smoke.sh tests/check-welcome-settings.sh scripts/apply-welcome-settings polkit/org.minelinux.apply-welcome-settings.policy; do
     test -s "$ROOT/$source"
 done
 
 sh -n "$ROOT/session/autostart"
 bash "$ROOT/tests/check-autostart.sh"
+bash "$ROOT/tests/check-welcome-settings.sh"
+bash -n "$ROOT/scripts/apply-welcome-settings"
 
 grep -q 'visibility: Window.FullScreen' "$ROOT/Main.qml"
 grep -q 'ToolTip.text: modelData.label' "$ROOT/Main.qml"
@@ -34,6 +36,10 @@ grep -q 'QProcess::startDetached' "$ROOT/src/ShellBridge.cpp"
 grep -q 'MineLinux-Recovery' "$ROOT/session/autostart"
 grep -q 'MINELINUX_SHELL_EXIT' "$ROOT/session/autostart"
 grep -q 'qt_policy(SET QTP0001 NEW)' "$ROOT/CMakeLists.txt"
+grep -q 'applyWelcomeSettings' "$ROOT/src/ShellBridge.cpp"
+grep -q 'welcomeSettingsStatusChanged' "$ROOT/src/ShellBridge.h"
+grep -q 'applyWelcomeSettings' "$ROOT/MineWelcome.qml"
+grep -q 'bridge: shellBridge' "$ROOT/Main.qml"
 
 if grep -R -n -E 'PlasmaShell|plasmashell' \
     "$ROOT/src" "$ROOT/Main.qml" "$ROOT/MineWelcome.qml" \
