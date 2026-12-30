@@ -16,6 +16,9 @@ done
 for executable in /usr/bin/minelinux-shell /usr/bin/foot /usr/bin/mine-update /usr/lib/minelinux/apply-welcome-settings; do
     [[ -x "$executable" ]] || failures+=("$executable")
 done
+for asset in /usr/share/minelinux/assets/mine-hotbar.svg /usr/share/backgrounds/minelinux/mine-panorama.svg; do
+    [[ -s "$asset" ]] || failures+=("$asset")
+done
 
 # Exercise the installed labwc recovery path without touching the active
 # desktop session. A temporary PATH substitutes harmless test commands.
