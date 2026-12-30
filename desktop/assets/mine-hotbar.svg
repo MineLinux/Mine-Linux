@@ -1,21 +1,18 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="182" height="22" viewBox="0 0 182 22">
   <title>MineLinux nine-slot desktop hotbar</title>
-  <desc>Original dark metal nine-slot hotbar with a subtly heavier first slot border.</desc>
+  <desc>Original dark metal hotbar with nine contiguous twenty-pixel slots and a subtly heavier first-slot outline.</desc>
   <defs>
-    <linearGradient id="frame" x2="0" y2="1"><stop stop-color="#aab4bd"/><stop offset=".22" stop-color="#566574"/><stop offset=".8" stop-color="#273440"/><stop offset="1" stop-color="#111a22"/></linearGradient>
     <linearGradient id="slot" x2="0" y2="1"><stop stop-color="#18242e"/><stop offset=".18" stop-color="#0d151d"/><stop offset="1" stop-color="#263541"/></linearGradient>
   </defs>
-  <rect x=".5" y=".5" width="181" height="21" rx="1.5" fill="#101820" fill-opacity=".86" stroke="#b6c2ca" stroke-width="1"/>
-  <g>
-    <rect x="2" y="2" width="18" height="18" fill="url(#slot)" stroke="#f1f4f6" stroke-width="2"/>
-    <rect x="22" y="2" width="18" height="18" fill="url(#slot)" stroke="#647482" stroke-width="1"/>
-    <rect x="42" y="2" width="18" height="18" fill="url(#slot)" stroke="#647482" stroke-width="1"/>
-    <rect x="62" y="2" width="18" height="18" fill="url(#slot)" stroke="#647482" stroke-width="1"/>
-    <rect x="82" y="2" width="18" height="18" fill="url(#slot)" stroke="#647482" stroke-width="1"/>
-    <rect x="102" y="2" width="18" height="18" fill="url(#slot)" stroke="#647482" stroke-width="1"/>
-    <rect x="122" y="2" width="18" height="18" fill="url(#slot)" stroke="#647482" stroke-width="1"/>
-    <rect x="142" y="2" width="18" height="18" fill="url(#slot)" stroke="#647482" stroke-width="1"/>
-    <rect x="162" y="2" width="18" height="18" fill="url(#slot)" stroke="#647482" stroke-width="1"/>
-  </g>
-  <path d="M3 3h16M23 3h16M43 3h16M63 3h16M83 3h16M103 3h16M123 3h16M143 3h16M163 3h16" stroke="#d5e0e7" stroke-opacity=".14"/>
+  <rect x=".5" y=".5" width="181" height="21" rx="1.5" fill="#101820" fill-opacity=".88" stroke="#b6c2ca" stroke-width="1"/>
+  <rect x="1" y="1" width="20" height="20" fill="url(#slot)" stroke="#f1f4f6" stroke-width="2"/>
+  <rect x="21" y="1" width="20" height="20" fill="url(#slot)" stroke="#647482" stroke-width="1"/>
+  <rect x="41" y="1" width="20" height="20" fill="url(#slot)" stroke="#647482" stroke-width="1"/>
+  <rect x="61" y="1" width="20" height="20" fill="url(#slot)" stroke="#647482" stroke-width="1"/>
+  <rect x="81" y="1" width="20" height="20" fill="url(#slot)" stroke="#647482" stroke-width="1"/>
+  <rect x="101" y="1" width="20" height="20" fill="url(#slot)" stroke="#647482" stroke-width="1"/>
+  <rect x="121" y="1" width="20" height="20" fill="url(#slot)" stroke="#647482" stroke-width="1"/>
+  <rect x="141" y="1" width="20" height="20" fill="url(#slot)" stroke="#647482" stroke-width="1"/>
+  <rect x="161" y="1" width="20" height="20" fill="url(#slot)" stroke="#647482" stroke-width="1"/>
+  <path d="M2 2h18M22 2h18M42 2h18M62 2h18M82 2h18M102 2h18M122 2h18M142 2h18M162 2h18" stroke="#d5e0e7" stroke-opacity=".14"/>
 </svg>
