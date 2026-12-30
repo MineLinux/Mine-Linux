@@ -38,3 +38,29 @@
 4. Verify the MineDE session starts for an unprivileged user and remains usable when optional system services are absent.
 5. Test window tracking with Wayland and XWayland applications.
 6. Only then hand the Arch-compatible build to the user for interactive testing.
+
+
+## 2026-12-30 — Add bootable Arch Linux VM test ISO
+
+### Changes
+
+- Extended the Arch CI workflow to install Archiso and pacman-contrib.
+- The workflow builds the MineDE Arch package, creates a temporary local pacman repository, and adds the package to an upstream Archiso releng profile.
+- Added an Archiso overlay with an unprivileged live user, tty1 auto-login, automatic MineDE session startup, and NetworkManager/Bluetooth service enablement.
+- Added desktop runtime packages (PipeWire/WirePlumber, BlueZ, XWayland, Mesa, foot and Thunar).
+- Added ISO structure/El Torito inspection, SHA-256 generation and verification, and a one-day ISO artifact upload.
+
+### Validation state
+
+- GitHub Actions runs for the new workflow revision are queued.
+- No ISO artifact has been produced or verified yet.
+- The ISO is a disposable Arch Linux live test image, not a MineLinux release or installer.
+- The VM boot and interactive desktop test are intentionally left for the user's VM after the artifact is available.
+
+### Known risks to investigate from CI output
+
+- Archiso container mount/user-namespace permissions.
+- Temporary local pacman repository visibility to mkarchiso.
+- Archiso releng profile path/package list changes.
+- Live user creation and tty1 auto-login ordering.
+- Qt Wayland runtime and labwc session startup in QEMU.
