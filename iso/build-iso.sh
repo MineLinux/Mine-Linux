@@ -1,25 +1,26 @@
-#!/usr/bin/env bash
-set -Eeuo pipefail
-
-if [[ ! "${SOURCE_DATE_EPOCH:-}" =~ ^[0-9]+$ ]]; then
-    SOURCE_DATE_EPOCH="$(date -u +%s)"
-    export SOURCE_DATE_EPOCH
-fi
-
+SOURCE_ROOT="${SOURCE_ROOT:-$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)}"
+SOURCE_ROOT="$(realpath -e -- "$SOURCE_ROOT")"
 ROOT="${ROOT:-/workspace}"
-ARCHISO_COMMIT="8e3ead17e1e5cfde503534d23be918b8787d3dd3"
-ARCHISO_PACKAGE_VERSION="92-1"
-ARCH_REPO_SNAPSHOT="2026/12/27"
-UPSTREAM_ARCHIVE="$ROOT/archiso-upstream.tar.gz"
-UPSTREAM_DIR="$ROOT/archiso-upstream"
-PROFILE="$ROOT/profile"
-REPO_DIR="$ROOT/repo"
-OUT_DIR="$ROOT/out"
-WORK_DIR="$ROOT/work"
-
-rm -rf "$UPSTREAM_DIR" "$PROFILE" "$REPO_DIR" "$OUT_DIR" "$WORK_DIR"
-mkdir -p "$UPSTREAM_DIR" "$REPO_DIR" "$OUT_DIR" "$WORK_DIR"
-
+mkdir -p -- "$ROOT"
+ROOT="$(realpath -e -- "$ROOT")"
+if [[ "$ROOT" == "/" || "$ROOT" == "$HOME" ]]; then echo "ROOT must not be / or the home directory." >&2; exit 1; fi
+INPUTS="$SOURCE_ROOT/iso/build-inputs.env"
+test -s "$INPUTS" || { echo "Missing ISO build inputs: $INPUTS" >&2; exit 1; }
+source "$INPUTS"
+[[ "${ARCH_REPO_SNAPSHOT:-}" =~ ^[0-9]{4}/[0-9]{2}/[0-9]{2}$ ]] || { echo "Invalid ARCH_REPO_SNAPSHOT" >&2; exit 1; }
+[[ "${ARCHISO_COMMIT:-}" =~ ^[0-9a-f]{40}$ ]] || { echo "Invalid ARCHISO_COMMIT" >&2; exit 1; }
+[[ -n "${ARCHISO_PACKAGE_VERSION:-}" ]] || { echo "Missing ARCHISO_PACKAGE_VERSION" >&2; exit 1; }
+[[ "${SOURCE_DATE_EPOCH:-}" =~ ^[0-9]+$ ]] || { echo "SOURCE_DATE_EPOCH must come from the exact source commit." >&2; exit 1; }
+BUILD_ROOT="$ROOT/.minelinux-build"
+UPSTREAM_ARCHIVE="$BUILD_ROOT/archiso-upstream.tar.gz"
+UPSTREAM_DIR="$BUILD_ROOT/archiso-upstream"
+PROFILE="$BUILD_ROOT/profile"
+REPO_DIR="$BUILD_ROOT/repo"
+OUT_DIR="$BUILD_ROOT/out"
+WORK_DIR="$BUILD_ROOT/work"
+[[ "$BUILD_ROOT" != "$SOURCE_ROOT" && "$BUILD_ROOT" != "$SOURCE_ROOT/desktop" && "$BUILD_ROOT" != "$SOURCE_ROOT/iso" ]] || { echo "Build directory overlaps source files." >&2; exit 1; }
+rm -rf -- "$BUILD_ROOT"
+mkdir -p -- "$UPSTREAM_DIR" "$REPO_DIR" "$OUT_DIR" "$WORK_DIR"
 curl --retry 4 --retry-delay 3 --fail --location --silent --show-error \
     "https://codeload.github.com/archlinux/archiso/tar.gz/$ARCHISO_COMMIT" \
     --output "$UPSTREAM_ARCHIVE"
@@ -94,16 +95,27 @@ PACKAGES
 
 # Build the project's local package repository. Trust applies only to this
 # ephemeral CI-local repository; official Arch repositories remain signed.
-cp "$ROOT"/desktop/minelinux-shell-*.pkg.tar.* "$REPO_DIR/"
-repo-add "$REPO_DIR/minelinux-local.db.tar.gz" "$REPO_DIR"/*.pkg.tar.*
-
+shopt -s nullglob
+PACKAGE_INPUTS=("$SOURCE_ROOT"/desktop/minelinux-shell-*.pkg.tar.*)
+if [[ "${#PACKAGE_INPUTS[@]}" -ne 1 || "${PACKAGE_INPUTS[0]}" == *debug* ]]; then
+    printf "Expected exactly one non-debug MineLinux shell package; found %s.\n" "${#PACKAGE_INPUTS[@]}" >&2
+    printf "%s\n" "${PACKAGE_INPUTS[@]}" >&2
+    exit 1
+fi
+PACKAGE_SOURCE="${PACKAGE_INPUTS[0]}"
+PACKAGE_NAME="$(basename -- "$PACKAGE_SOURCE")"
+cp -- "$PACKAGE_SOURCE" "$REPO_DIR/$PACKAGE_NAME"
+PACKAGE_SHA256="$(sha256sum "$REPO_DIR/$PACKAGE_NAME" | cut -c1-64)"
+PACKAGE_INFO="$(pacman -Qp --info "$REPO_DIR/$PACKAGE_NAME")"
+grep -q "^Name *: minelinux-shell$" <<< "$PACKAGE_INFO" || { echo "Unexpected package name in $PACKAGE_NAME" >&2; exit 1; }
+repo-add "$REPO_DIR/minelinux-local.db.tar.gz" "$REPO_DIR/$PACKAGE_NAME"
 sed -i "s|^Include = /etc/pacman.d/mirrorlist$|Server = https://archive.archlinux.org/repos/$ARCH_REPO_SNAPSHOT/\$repo/os/\$arch|" \
     "$PROFILE/pacman.conf"
 # The archive host can throttle large package batches. Disable pacman's
 # low-speed cutoff and limit parallel transfers for this pinned build only.
 sed -i '/^\[options\]/a ParallelDownloads = 2' "$PROFILE/pacman.conf"
 sed -i '/^\[options\]/a DisableDownloadTimeout' "$PROFILE/pacman.conf"
-sed -i '/^\[core\]/i [minelinux-local]\nSigLevel = Optional TrustAll\nServer = file:///workspace/repo\n' \
+sed -i '/^\[core\]/i [minelinux-local]\nSigLevel = Optional TrustAll\nServer = file://$REPO_DIR\n' \
     "$PROFILE/pacman.conf"
 
 # Keep core, extra and multilib enabled in the live system. All three use the
@@ -128,7 +140,7 @@ for repo in core extra multilib; do
     }
 done
 
-cp -a "$ROOT/iso/overlay/airootfs/." "$PROFILE/airootfs/"
+cp -a "$SOURCE_ROOT/iso/overlay/airootfs/." "$PROFILE/airootfs/"
 
 # Install the runtime pacman configuration into the live-root overlay BEFORE
 # mkarchiso snapshots the root filesystem into the ISO.
@@ -292,6 +304,14 @@ test -s "$AIROOTFS/etc/pacman.d/mirrorlist" || {
     echo "The live system mirrorlist is missing or empty." >&2
     exit 1
 }
+if ! awk "/^[[:space:]]*Server[[:space:]]*=[[:space:]]*https:\/\// { found=1 } END { exit !found }" "$AIROOTFS/etc/pacman.d/mirrorlist"; then
+    echo "The live system mirrorlist has no active HTTPS Server entry." >&2
+    exit 1
+fi
+if ! grep -Eq "^Server[[:space:]]*=[[:space:]]*https://[^[:space:]]+/\\$repo/os/\\$arch/?$" "$AIROOTFS/etc/pacman.d/mirrorlist"; then
+    echo "The live mirrorlist has no valid Arch repository Server template." >&2
+    exit 1
+fi
 if grep -q "archive.archlinux.org/repos" "$AIROOTFS/etc/pacman.conf" || grep -q "^Server = file:///workspace/repo$" "$AIROOTFS/etc/pacman.conf"; then
     echo "A build-only repository URL leaked into the live rootfs." >&2
     exit 1
