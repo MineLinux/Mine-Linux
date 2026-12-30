@@ -396,7 +396,7 @@ void ShellBridge::applyWelcomeSettings(const QString &locale, const QString &key
         return;
     }
     const QString helper = QStringLiteral("/usr/lib/minelinux/apply-welcome-settings");
-    if (!QFileInfo::isExecutable(helper)) {
+    if (!QFileInfo(helper).isExecutable()) {
         m_welcomeSettingsStatus = QStringLiteral("The system settings helper is not installed.");
         emit welcomeSettingsStatusChanged();
         return;
