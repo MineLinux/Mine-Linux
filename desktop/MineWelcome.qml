@@ -22,7 +22,41 @@ Rectangle {
     property string selectedLanguage: welcomeProgress.savedLanguage
     property string selectedKeyboard: welcomeProgress.savedKeyboard
     property string selectedTimezone: welcomeProgress.savedTimezone
+    property var bridge
+    property string applyStatus: ""
     signal finished()
+
+    function systemLocale() {
+        switch (selectedLanguage) {
+        case "English (United Kingdom)": return "en_GB.UTF-8"
+        case "हिन्दी": return "hi_IN.UTF-8"
+        case "മലയാളം": return "ml_IN.UTF-8"
+        case "தமிழ்": return "ta_IN.UTF-8"
+        case "বাংলা": return "bn_IN.UTF-8"
+        default: return "en_US.UTF-8"
+        }
+    }
+
+    function systemKeymap() {
+        switch (selectedKeyboard) {
+        case "English (UK)": return "uk"
+        case "Malayalam":
+        case "Hindi":
+        case "Tamil": return "in"
+        default: return "us"
+        }
+    }
+
+    Connections {
+        target: root.bridge
+        function onWelcomeSettingsStatusChanged() {
+            root.applyStatus = root.bridge.welcomeSettingsStatus
+            if (root.applyStatus === "System settings applied.") {
+                welcomeProgress.savedStep = 0
+                root.finished()
+            }
+        }
+    }
 
     onStepChanged: welcomeProgress.savedStep = step
     onSelectedLanguageChanged: welcomeProgress.savedLanguage = selectedLanguage
@@ -33,7 +67,7 @@ Rectangle {
         { title: "Welcome to MineLinux", detail: "Let's prepare your desktop. You can change these choices later in Mine Settings." },
         { title: "Language and input", detail: "Choose the language and keyboard layout for this desktop profile." },
         { title: "Region and time", detail: "Choose the region settings you want MineLinux applications to use." },
-        { title: "You're ready", detail: "Your desktop preferences will be saved locally. Network, accounts and hardware controls remain available in system settings as their integrations are completed." }
+        { title: "You're ready", detail: "Apply your language, keyboard and timezone to the system. MineLinux will request authorization for these limited settings." }
     ]
 
     Rectangle {
@@ -127,8 +161,8 @@ Rectangle {
                     Layout.fillWidth: true
                     text: root.step === 0
                           ? "A familiar world, with the freedom of Linux. This guided setup is short, can be revisited, and works offline."
-                          : "Mine Welcome is complete. Optional Mine Account and cloud services are not required. Your local desktop remains usable offline."
-                    color: "#dce8ef"
+                          : (root.applyStatus.length > 0 ? root.applyStatus : (root.selectedLanguage === "Pirate Speak (community pack)" ? "Pirate Speak needs its optional community language pack. The system locale will use English until that pack is installed." : "Your selected language, keyboard and timezone will be applied with system authorization."))
+                    color: root.applyStatus.startsWith("Settings were not applied") || root.applyStatus.startsWith("System integration") ? "#e5c98e" : "#dce8ef"
                     font.pixelSize: 16
                     wrapMode: Text.WordWrap
                 }
@@ -145,11 +179,16 @@ Rectangle {
                 }
                 Button {
                     highlighted: true
-                    text: root.step === root.steps.length - 1 ? "Finish setup" : "Continue"
+                    text: root.step === root.steps.length - 1 ? "Apply settings & finish" : "Continue"
+                    enabled: root.step !== root.steps.length - 1 || root.applyStatus !== "Applying system settings; approve the system prompt if requested."
                     onClicked: {
                         if (root.step === root.steps.length - 1) {
-                            welcomeProgress.savedStep = 0
-                            root.finished()
+                            if (!root.bridge) {
+                                root.applyStatus = "System integration is unavailable. Your choices have not been applied."
+                                return
+                            }
+                            root.applyStatus = "Applying system settings; approve the system prompt if requested."
+                            root.bridge.applyWelcomeSettings(root.systemLocale(), root.systemKeymap(), root.selectedTimezone)
                         } else {
                             root.step++
                         }
