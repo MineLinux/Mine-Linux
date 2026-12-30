@@ -32,38 +32,43 @@ LabwcWindowTracker::LabwcWindowTracker(QObject *parent) : QObject(parent)
     if (!m_display) return;
 
     m_registry = wl_display_get_registry(m_display);
-    static const wl_registry_listener listener = {
-        registryGlobal, registryGlobalRemove
-    };
+    static const wl_registry_listener listener = { registryGlobal, registryGlobalRemove };
     wl_registry_add_listener(m_registry, &listener, this);
     if (wl_display_roundtrip(m_display) < 0 || !m_manager) {
+        if (m_manager) zwlr_foreign_toplevel_manager_v1_destroy(m_manager);
+        if (m_seat) wl_seat_destroy(m_seat);
         if (m_registry) wl_registry_destroy(m_registry);
         wl_display_disconnect(m_display);
         m_registry = nullptr;
         m_display = nullptr;
+        m_seat = nullptr;
         m_manager = nullptr;
         return;
     }
 
-    m_notifier = new QSocketNotifier(wl_display_get_fd(m_display),
-                                     QSocketNotifier::Read, this);
+    m_notifier = new QSocketNotifier(wl_display_get_fd(m_display), QSocketNotifier::Read, this);
     connect(m_notifier, &QSocketNotifier::activated, this,
             [this](QSocketDescriptor, QSocketNotifier::Type) { dispatchWayland(); });
     dispatchWayland();
+    emit availabilityChanged();
 }
 
 LabwcWindowTracker::~LabwcWindowTracker()
 {
+    if (m_notifier) m_notifier->setEnabled(false);
+    for (auto *handle : m_windows.keys())
+        zwlr_foreign_toplevel_handle_v1_destroy(handle);
+    m_windows.clear();
     if (m_manager) zwlr_foreign_toplevel_manager_v1_destroy(m_manager);
     if (m_seat) wl_seat_destroy(m_seat);
     if (m_registry) wl_registry_destroy(m_registry);
-    if (m_display) wl_display_disconnect(m_display);
+    if (m_display) {
+        wl_display_flush(m_display);
+        wl_display_disconnect(m_display);
+    }
 }
 
-bool LabwcWindowTracker::available() const
-{
-    return m_display && m_manager;
-}
+bool LabwcWindowTracker::available() const { return m_display && m_manager; }
 
 QVariantList LabwcWindowTracker::windows() const
 {
@@ -88,10 +93,8 @@ void LabwcWindowTracker::registryGlobal(void *data, wl_registry *registry,
     if (qstrcmp(interface, zwlr_foreign_toplevel_manager_v1_interface.name) == 0) {
         const uint32_t bindVersion = std::min(version, kProtocolVersion);
         self->m_manager = static_cast<zwlr_foreign_toplevel_manager_v1 *>(
-            wl_registry_bind(registry, name, &zwlr_foreign_toplevel_manager_v1_interface,
-                             bindVersion));
-        zwlr_foreign_toplevel_manager_v1_add_listener(self->m_manager,
-                                                       &managerListener, self);
+            wl_registry_bind(registry, name, &zwlr_foreign_toplevel_manager_v1_interface, bindVersion));
+        zwlr_foreign_toplevel_manager_v1_add_listener(self->m_manager, &managerListener, self);
     } else if (qstrcmp(interface, wl_seat_interface.name) == 0 && !self->m_seat) {
         self->m_seat = static_cast<wl_seat *>(
             wl_registry_bind(registry, name, &wl_seat_interface, std::min(version, 7u)));
@@ -109,11 +112,12 @@ void LabwcWindowTracker::managerToplevel(void *data,
     self->publishChange();
 }
 
-void LabwcWindowTracker::managerFinished(void *data,
-    zwlr_foreign_toplevel_manager_v1 *)
+void LabwcWindowTracker::managerFinished(void *data, zwlr_foreign_toplevel_manager_v1 *)
 {
     auto *self = static_cast<LabwcWindowTracker *>(data);
     self->m_windows.clear();
+    self->m_manager = nullptr;
+    emit self->availabilityChanged();
     self->publishChange();
 }
 
@@ -137,9 +141,7 @@ void LabwcWindowTracker::handleState(void *data,
     auto *self = static_cast<LabwcWindowTracker *>(data);
     if (!self->m_windows.contains(handle)) return;
     auto &window = self->m_windows[handle];
-    window.maximized = false;
-    window.minimized = false;
-    window.activated = false;
+    window.maximized = window.minimized = window.activated = false;
     uint32_t *state;
     wl_array_for_each(state, states) {
         if (*state == ZWLR_FOREIGN_TOPLEVEL_HANDLE_V1_STATE_MAXIMIZED) window.maximized = true;
@@ -153,8 +155,7 @@ void LabwcWindowTracker::handleDone(void *data, zwlr_foreign_toplevel_handle_v1 
     static_cast<LabwcWindowTracker *>(data)->publishChange();
 }
 
-void LabwcWindowTracker::handleClosed(void *data,
-    zwlr_foreign_toplevel_handle_v1 *handle)
+void LabwcWindowTracker::handleClosed(void *data, zwlr_foreign_toplevel_handle_v1 *handle)
 {
     auto *self = static_cast<LabwcWindowTracker *>(data);
     self->m_windows.remove(handle);
@@ -162,7 +163,7 @@ void LabwcWindowTracker::handleClosed(void *data,
     self->publishChange();
 }
 
-void LabwcWindowTracker::handleOutput(void *, zwlr_foreign_toplevel_handle_v1 *, void *) {}
+void LabwcWindowTracker::handleOutput(void *, zwlr_foreign_toplevel_handle_v1 *, wl_output *) {}
 void LabwcWindowTracker::handleParent(void *, zwlr_foreign_toplevel_handle_v1 *,
                                       zwlr_foreign_toplevel_handle_v1 *) {}
 
@@ -172,6 +173,7 @@ void LabwcWindowTracker::dispatchWayland()
     if (wl_display_dispatch(m_display) < 0) {
         if (m_notifier) m_notifier->setEnabled(false);
         m_windows.clear();
+        m_manager = nullptr;
         emit availabilityChanged();
         publishChange();
         return;
@@ -179,10 +181,7 @@ void LabwcWindowTracker::dispatchWayland()
     wl_display_flush(m_display);
 }
 
-void LabwcWindowTracker::publishChange()
-{
-    emit windowsChanged();
-}
+void LabwcWindowTracker::publishChange() { emit windowsChanged(); }
 
 void LabwcWindowTracker::requestForApp(const QString &appId, int operation)
 {
