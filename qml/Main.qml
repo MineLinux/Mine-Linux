@@ -9,7 +9,7 @@ ApplicationWindow {
     visibility: Window.Maximized
     width: 1366; height: 768
     minimumWidth: 980; minimumHeight: 640
-    title: "MineLinux Desktop"
+    title: "MineDE"
     flags: Qt.FramelessWindowHint
     color: "#111a19"
 
