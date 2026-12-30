@@ -139,7 +139,7 @@ jobs:
               sysusers_root="$(mktemp -d)"
               mkdir -p "$sysusers_root/etc/sysusers.d"
               cp iso/overlay/airootfs/etc/sysusers.d/minelinux-live.conf "$sysusers_root/etc/sysusers.d/"
-              systemd-sysusers --root="$sysusers_root" /etc/sysusers.d/minelinux-live.conf
+              systemd-sysusers --root="$sysusers_root"
               grep -Eq "^mine-live:[^:]*:1000:1000:" "$sysusers_root/etc/passwd"
               grep -Eq "^mine-live:[^:]*:1000:" "$sysusers_root/etc/group"
               grep -Fq "/home/mine-live:/usr/bin/bash" "$sysusers_root/etc/passwd"
