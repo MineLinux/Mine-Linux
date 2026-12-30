@@ -40,7 +40,13 @@ jobs:
   validate:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
+    container:
+      image: archlinux:latest
     steps:
+      - name: Install validation dependencies
+        run: |
+          pacman -Syu --noconfirm
+          pacman -S --noconfirm --needed base-devel curl
       - name: Download source archive
         run: |
           set -euo pipefail
@@ -64,8 +70,6 @@ jobs:
           bash "$RUNNER_TEMP/source/tests/check-repository-config.sh" "$RUNNER_TEMP/pacman.conf"
       - name: Validate Arch package metadata
         run: |
-          pacman -Syu --noconfirm
-          pacman -S --noconfirm --needed base-devel
           useradd --create-home builder
           chown -R builder:builder "$RUNNER_TEMP/source"
           su builder -s /bin/bash -c "cd '$RUNNER_TEMP/source/packaging/arch' && makepkg --printsrcinfo >/dev/null"
