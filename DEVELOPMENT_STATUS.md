@@ -29,6 +29,16 @@ MineDE is being developed and packaged for standard Arch Linux first. No MineLin
 - ISO and SHA-256 checksum are uploaded as `minede-arch-vm-iso` with one-day artifact retention.
 - The first workflow run for this addition is queued; ISO creation and boot behavior are not yet verified.
 
+## Rolling update service added
+
+- Added a separate `minelinux-update` Arch package with the `mine-update` command.
+- Added a root-owned systemd oneshot service running the normal signed-repository `pacman -Syu --noconfirm --needed` operation.
+- Added a daily persistent systemd timer with randomized delay.
+- Added a narrowly scoped polkit rule allowing an active local user to start only `mine-update.service`; it does not grant passwordless sudo or arbitrary root commands.
+- Added the updater package to the MineDE Arch VM ISO build and enabled its timer in the live test image.
+- Added source-contract coverage and usage/security documentation.
+- Package build, polkit behaviour, timer operation and real update execution remain pending CI/VM verification.
+
 ## Pending verification
 
 - Clean Arch Linux CMake configure and compilation for the latest branch head.
