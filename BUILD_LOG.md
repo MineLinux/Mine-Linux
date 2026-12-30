@@ -17,6 +17,12 @@
 - No successful CMake compile, QML runtime test, labwc session test or Arch package installation is claimed yet.
 - The latest branch head must be validated by the pull-request CI job before it is considered build-tested.
 
+### CI failure diagnosed and corrected
+
+- The first full Arch compile failed in `LabwcWindowTracker.cpp`: the output-enter/leave callbacks had a `void *` signature instead of `wl_output *`, and `wl_array_for_each` produced a C++ `void *` conversion error.
+- Corrected the callback declaration and replaced the C macro iteration with an explicit, bounds-based `uint32_t` state-array traversal.
+- A new branch push has been created to rerun the Arch build. The correction is not considered verified until that run completes successfully.
+
 ### Known risks to resolve from actual CI/runtime results
 
 - C++ Wayland protocol binding/API compile errors, if any.
