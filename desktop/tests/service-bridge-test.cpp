@@ -51,6 +51,8 @@ int main(int argc, char **argv)
     ok &= require(bridge.displayChangePending(), "display change awaits user confirmation");
     bridge.rollbackDisplayConfiguration();
     ok &= require(!bridge.displayChangePending(), "display rollback clears pending state");
+    bridge.applyWelcomeSettings("en_US.UTF-8", "../../unsafe", "UTC");
+    ok &= require(bridge.welcomeSettingsStatus().contains("not supported"), "welcome settings reject unapproved values");
     waitMs(150);
     if (!ok) return 1;
     std::cout << "MineLinux service bridge integration tests passed.\n";
