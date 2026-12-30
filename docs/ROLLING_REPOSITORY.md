@@ -90,4 +90,4 @@ Do not test against the host's real package database. Never disable signature ch
 - The minepkg frontend is a planned interface, not yet shipped.
 - The Arch VM installation/update acceptance test remains pending until executed and its logs reviewed.
 - Mine Update's unattended transaction behavior requires separate review before production use.
-- The PKGBUILD source currently uses a moving development branch and `sha256sums=('SKIP')`; pinning an immutable source revision and checksum is required before stable releases.
+- The `mlde` PKGBUILD now pins its Git VCS source to immutable commit `3defd1c20587815334ebbfe392979d1e49802d74`. `sha256sums=('SKIP')` remains because makepkg's Git VCS source protocol does not validate a tarball checksum; the immutable commit is the source identity. Before stable releases, convert this to a commit-addressed source archive and replace `SKIP` with its independently computed SHA-256 checksum.
