@@ -13,8 +13,7 @@ changed.
 
 The workflow derives `SOURCE_DATE_EPOCH` from the exact MineLinux commit timestamp
 and reads the Arch Linux Archive snapshot, Archiso source commit and expected
-Archiso package version from `build-inputs.env`. The resolved Arch container
-image digest is recorded and can be pinned there. Package provenance includes
+Archiso package version from `build-inputs.env`. The Arch container image is pinned by immutable digest there. Package provenance includes
 the exact MineLinux package filename and SHA-256 plus the installed package
 manifest. Bit-for-bit reproducibility is not claimed until two independent
 builds of the same commit are compared.
