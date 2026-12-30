@@ -68,6 +68,7 @@ jobs:
               bash desktop/tests/check-source.sh
               bash desktop/tests/check-autostart.sh
               bash desktop/tests/check-welcome-settings.sh
+              bash desktop/tests/check-assets.sh
               /usr/lib/qt6/bin/qmllint desktop/sddm-theme/Main.qml
               bash desktop/tests/smoke-offscreen.sh build/desktop/minelinux-shell
               useradd --create-home builder
@@ -86,6 +87,8 @@ jobs:
               grep -qx "Current=minelinux" /etc/sddm.conf.d/10-minelinux-theme.conf
               test -f /usr/share/wayland-sessions/minelinux.desktop
               test -x /usr/bin/mine-update
+              test -s /usr/share/minelinux/assets/mine-hotbar.svg
+              test -s /usr/share/backgrounds/minelinux/mine-panorama.svg
               /usr/bin/mine-update --help | grep -q "safe Arch package maintenance"
               bash /workspace/desktop/tests/sddm-greeter-smoke.sh /usr/share/sddm/themes/minelinux
             '
