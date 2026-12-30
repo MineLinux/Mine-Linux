@@ -112,7 +112,7 @@ jobs:
           Server = file://$repo_dir
           EOF
           cat packaging/archiso/minede/packages.extra >> "$profile/packages.x86_64"
-          printf '%s\\n' minelinux-update >> "$profile/packages.x86_64"
+          printf '%s\n' minelinux-update >> "$profile/packages.x86_64"
           cp -a packaging/archiso/minede/airootfs/. "$profile/airootfs/"
           # Apply and validate the live-only sudo policy before building the ISO.
           chmod 0440 "$profile/airootfs/etc/sudoers.d/10-liveuser"
