@@ -112,7 +112,7 @@ jobs:
                 xorriso curl git qemu-desktop edk2-ovmf \
                 foot networkmanager pipewire wireplumber bluez-utils wlr-randr polkit \
                 tesseract tesseract-data-eng tesseract-data-osd socat
-              pacman -Q archiso | grep -qx "archiso 92-1"
+              pacman -Q archiso | grep -qx "archiso $ARCHISO_PACKAGE_VERSION"
               cmake -S desktop -B build/desktop -G Ninja -DCMAKE_BUILD_TYPE=Release
               cmake --build build/desktop --parallel 2
               bash desktop/tests/check-source.sh
@@ -160,7 +160,7 @@ jobs:
           retention-days: 1
 
   qemu-bios:
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.build_mode == 'full' }}
+    if: ${{ github.event_name != 'workflow_dispatch' || inputs.build_mode == 'full' }}
     name: 03 · BIOS boot and Mine Welcome
     needs: build-iso
     runs-on: ubuntu-latest
@@ -243,7 +243,7 @@ jobs:
     name: 05 · Publish validated ISO artifact
     needs: [build-iso, qemu-bios, qemu-uefi]
     runs-on: ubuntu-latest
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.build_mode == 'full' && success() }}
+    if: ${{ (github.event_name != 'workflow_dispatch' || inputs.build_mode == 'full') && success() }}
     steps:
       - name: Download ISO checkpoint
         uses: actions/download-artifact@v4
@@ -286,7 +286,7 @@ jobs:
   publish-preview:
     name: 06 · Publish quick development preview (not boot-validated)
     needs: build-iso
-    if: ${{ success() && (github.event_name != 'workflow_dispatch' || inputs.build_mode == 'quick') }}
+    if: ${{ success() && github.event_name == 'workflow_dispatch' && inputs.build_mode == 'quick' }}
     runs-on: ubuntu-latest
     steps:
       - name: Download ISO checkpoint
