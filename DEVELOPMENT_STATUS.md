@@ -446,3 +446,13 @@ All requirements in `PROJECT_BLUEPRINT.md` remain approved. Documentation and pa
 - Removed a duplicated stale 405-line tail from `.github/workflows/archiso.yml` that made the workflow invalid YAML. A new CI run is required to verify the repaired workflow and rerun BIOS/UEFI tests.
 - Pending: inspect the new SDDM journal diagnostics; fix the actual SDDM startup cause; rerun full ISO build, BIOS and UEFI tests. No ISO validation is claimed yet.
 - Visual assets remain blocked on original/appropriately licensed artwork; no Minecraft assets were added.
+
+
+## 2026-12-30 — Original artwork and full regression coverage
+
+- Added original MineLinux vector artwork: `desktop/assets/mine-panorama.svg` and `desktop/assets/mine-hotbar.svg`. These are project-created assets and do not contain Mojang/Microsoft game artwork.
+- Updated the shell to load the SVG assets and the package to install them. Added `qt6-svg` as a runtime dependency and updated both CI build environments to install it.
+- Added `desktop/tests/check-assets.sh` to parse the SVG files and verify the QML/package references. Desktop and ISO CI now verify the installed asset paths; QEMU guest health checks verify the assets exist in the live image.
+- Bumped the MineDE package to `0.7.0-12` in the source and MLR recipes.
+- Expanded QEMU guest checks to exercise the actual labwc recovery script using temporary fake commands, in addition to services, NetworkManager, PipeWire/WirePlumber, Mine Welcome authorization and the read-only Mine Update check.
+- Latest ISO workflow #259 and desktop CI #262 are pending. MLR package build #31 is in progress. No final test pass or BIOS/UEFI validation is claimed yet.
