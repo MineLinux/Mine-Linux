@@ -472,3 +472,11 @@ All requirements in `PROJECT_BLUEPRINT.md` remain approved. Documentation and pa
 - Desktop CI run #269 passed, including workflow YAML validation, service bridge and command-safety tests, headless labwc, recovery behavior, Mine Welcome allowlist, SVG asset parsing, configurable ISO path safety, offscreen shell startup, package build/install and SDDM greeter smoke test.
 - MLR package workflow run #33 passed. It built `minelinux-shell 0.7.0-12`, verified the package SHA-256, and confirmed both original SVG assets are included in the package manifest. Promoted build artifact `minde-arch-package` is retained for one day.
 - ISO run #265 passed source checks and desktop compilation but failed at the isolated sysusers test because the explicit config path was resolved against the host root. Fixed by invoking `systemd-sysusers --root="$sysusers_root"` so it discovers the copied configuration within the test root. Latest ISO run #267 is now running; BIOS/UEFI validation is still pending.
+
+
+## 2026-12-30 — Asynchronous settings state follow-up
+
+- Updated Mine Settings so deferred ComboBox/index synchronization reads the latest bridge models at callback execution time, rather than using captured lists that may have become stale after asynchronous service replies.
+- Added optimistic audio-volume state: the slider retains the user's requested value until the backend reports the matching value or an unavailable/error state, avoiding the stale-binding reset after release.
+- Bumped MineDE package release to `0.7.0-13` in the source and MLR recipes so the latest settings synchronization changes are included in the next package build.
+- Desktop CI run #274 and MLR package build run #34 are in progress. Latest ISO run #267 is still in the Archiso build stage; full BIOS/UEFI QEMU results remain pending.
