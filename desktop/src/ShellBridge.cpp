@@ -412,7 +412,7 @@ void ShellBridge::applyWelcomeSettings(const QString &locale, const QString &key
             [this, process](int code, QProcess::ExitStatus status) {
         const QString error = QString::fromLocal8Bit(process->readAllStandardError()).trimmed();
         if (status == QProcess::NormalExit && code == 0) {
-            m_welcomeSettingsStatus = QStringLiteral("System settings applied.");
+            m_welcomeSettingsStatus = QStringLiteral("System settings applied. Locale and keyboard changes take effect next login.");
         } else {
             m_welcomeSettingsStatus = error.isEmpty()
                 ? QStringLiteral("Settings were not applied. Authentication may have been cancelled.")
