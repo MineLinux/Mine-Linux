@@ -1,0 +1,27 @@
+#!/usr/bin/bash
+set -euo pipefail
+
+unit="mine-update.service"
+
+case "${1:-}" in
+  "")
+    if ! command -v systemctl >/dev/null 2>&1; then
+      echo "mine-update: systemd is required." >&2
+      exit 1
+    fi
+    echo "Starting the MineLinux routine update service..."
+    exec systemctl start "$unit"
+    ;;
+  --status)
+    exec systemctl --no-pager status "$unit"
+    ;;
+  --help|-h)
+    printf '%s\n' 'Usage: mine-update [--status|--help]' \
+      'Starts the trusted system update service. No administrator password is required for an active local user.'
+    ;;
+  *)
+    echo "mine-update: unsupported option: $1" >&2
+    echo "Run 'mine-update --help' for usage." >&2
+    exit 2
+    ;;
+esac
