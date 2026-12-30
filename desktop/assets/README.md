@@ -1,19 +1,17 @@
 # MineLinux visual assets
 
-The desktop reserves these optional paths for **original MineLinux artwork**:
+MineLinux ships original, project-created SVG artwork:
 
-- `/usr/share/minelinux/assets/mine-hotbar.png`: original MineLinux hotbar artwork.
-- `/usr/share/backgrounds/minelinux/mine-panorama.jpg`: original MineLinux panorama wallpaper.
+- `mine-hotbar.svg` — nine-slot desktop hotbar texture, installed at
+  `/usr/share/minelinux/assets/mine-hotbar.svg`.
+- `mine-panorama.svg` — original voxel-inspired sunset landscape, installed at
+  `/usr/share/backgrounds/minelinux/mine-panorama.svg`.
 
-Do not place Minecraft game textures, screenshots, panorama captures, fonts, sounds,
-logos or other Mojang/Microsoft assets at these paths unless MineLinux receives
-explicit written permission covering redistribution inside an operating-system
-image and package repository. The public Minecraft Usage Guidelines describe
-game images, textures and screenshots as Minecraft assets and reserve all rights;
-they do not provide a general license to bundle those assets in a Linux
-distribution.
+These assets were created for MineLinux and do not contain Minecraft game
+textures, screenshots, panorama captures, fonts, sounds, logos or other
+Mojang/Microsoft assets. MineLinux is an independent project and does not imply
+endorsement or affiliation with Mojang or Microsoft.
 
-Only use original artwork made for MineLinux or third-party assets with an
-explicit license permitting redistribution in the ISO and packages. The current
-desktop remains usable without these files; it uses its built-in background and
-transparent hotbar controls until original artwork is supplied.
+The artwork is distributed under the MineLinux project's
+GPL-3.0-or-later license. The desktop uses Qt SVG support to render these
+assets; the package declares `qt6-svg` as a runtime dependency.
