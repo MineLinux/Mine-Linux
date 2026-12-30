@@ -31,7 +31,14 @@ live_audio_ready=0
 live_uid="$(id -u mine-live)"
 for _ in $(seq 1 120); do
     if loginctl list-sessions --no-legend 2>/dev/null | awk '$3 == "mine-live" { found=1 } END { exit !found }'; then
-        if runuser -u mine-live -- env XDG_RUNTIME_DIR="/run/user/$live_uid" DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$live_uid/bus" systemctl --user is-active --quiet pipewire.socket pipewire-pulse.socket wireplumber.service; then
+        user_audio_ok=1
+        for unit in pipewire.socket pipewire-pulse.socket wireplumber.service; do
+            if ! runuser -u mine-live -- env XDG_RUNTIME_DIR="/run/user/$live_uid" DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$live_uid/bus" systemctl --user is-active --quiet "$unit"; then
+                user_audio_ok=0
+                break
+            fi
+        done
+        if [[ "$user_audio_ok" -eq 1 ]]; then
             live_audio_ready=1
             break
         fi
