@@ -82,9 +82,15 @@ jobs:
           [[ "$COMMIT_TIMESTAMP" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}T ]] || { echo "Could not resolve exact source commit timestamp" >&2; exit 1; }
           SOURCE_DATE_EPOCH="$(date -u -d "$COMMIT_TIMESTAMP" +%s)"
           export SOURCE_DATE_EPOCH
-          docker pull archlinux:base-devel
-          ARCH_CONTAINER_IMAGE_DIGEST="$(docker image inspect --format '{{index .RepoDigests 0}}' archlinux:base-devel)"
+          source iso/build-inputs.env
+          if [[ -n "$ARCH_CONTAINER_IMAGE_DIGEST" ]]; then
+            docker pull "$ARCH_CONTAINER_IMAGE_DIGEST"
+          else
+            docker pull archlinux:base-devel
+            ARCH_CONTAINER_IMAGE_DIGEST="$(docker image inspect --format '{{index .RepoDigests 0}}' archlinux:base-devel)"
+          fi
           [[ "$ARCH_CONTAINER_IMAGE_DIGEST" == archlinux@sha256:* ]] || { echo "Could not resolve immutable Arch container digest" >&2; exit 1; }
+          echo "Arch build image: $ARCH_CONTAINER_IMAGE_DIGEST"
           docker run --rm --privileged \
             -e GITHUB_SHA="$GITHUB_SHA" \
             -e SOURCE_DATE_EPOCH="$SOURCE_DATE_EPOCH" \
