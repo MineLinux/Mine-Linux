@@ -30,7 +30,7 @@ jobs:
       - name: Install Arch build dependencies
         run: |
           pacman -Syu --noconfirm
-          pacman -S --noconfirm --needed base-devel cmake ninja pkgconf git qt6-base qt6-declarative qt6-wayland wayland wlr-protocols labwc
+          pacman -S --noconfirm --needed base-devel cmake ninja pkgconf qt6-base qt6-declarative qt6-wayland wayland wlr-protocols labwc
       - name: Check out source
         uses: actions/checkout@v4
       - name: Configure
@@ -41,6 +41,8 @@ jobs:
         run: ctest --test-dir build --output-on-failure
       - name: Verify install manifest
         run: DESTDIR="$PWD/stage" cmake --install build
+      - name: Install Git for the VCS package source
+        run: pacman -S --noconfirm --needed git
       - name: Build Arch package as an unprivileged user
         run: |
           useradd --create-home --shell /bin/bash builder
