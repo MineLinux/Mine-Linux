@@ -145,7 +145,7 @@ Rectangle {
                 }
                 Label {
                     Layout.fillWidth: true
-                    text: "These are saved as MineLinux desktop preferences. They do not change the system clock, locale or keyboard at this stage."
+                    text: "These choices are applied to the system when you finish setup: locale, console and Wayland keyboard layout, and timezone."
                     color: "#e5c98e"
                     wrapMode: Text.WordWrap
                 }
