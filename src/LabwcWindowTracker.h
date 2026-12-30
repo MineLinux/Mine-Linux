@@ -8,6 +8,7 @@
 struct wl_display;
 struct wl_registry;
 struct wl_seat;
+struct wl_array;
 struct zwlr_foreign_toplevel_manager_v1;
 struct zwlr_foreign_toplevel_handle_v1;
 
@@ -28,19 +29,7 @@ public:
     Q_INVOKABLE void minimizeWindow(const QString &appId);
     Q_INVOKABLE void maximizeWindow(const QString &appId);
 
-signals:
-    void windowsChanged();
-    void availabilityChanged();
-
-private:
-    struct WindowState {
-        QString title;
-        QString appId;
-        bool maximized = false;
-        bool minimized = false;
-        bool activated = false;
-    };
-
+    // Public only because Wayland's C listener tables require plain function pointers.
     static void registryGlobal(void *, wl_registry *, uint32_t, const char *, uint32_t);
     static void registryGlobalRemove(void *, wl_registry *, uint32_t);
     static void managerToplevel(void *, zwlr_foreign_toplevel_manager_v1 *,
@@ -54,6 +43,19 @@ private:
     static void handleOutput(void *, zwlr_foreign_toplevel_handle_v1 *, void *);
     static void handleParent(void *, zwlr_foreign_toplevel_handle_v1 *,
                              zwlr_foreign_toplevel_handle_v1 *);
+
+signals:
+    void windowsChanged();
+    void availabilityChanged();
+
+private:
+    struct WindowState {
+        QString title;
+        QString appId;
+        bool maximized = false;
+        bool minimized = false;
+        bool activated = false;
+    };
 
     void dispatchWayland();
     void publishChange();
