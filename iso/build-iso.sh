@@ -89,6 +89,7 @@ bluez-utils
 wlr-randr
 foot
 polkit
+kbd
 ttf-dejavu
 noto-fonts
 PACKAGES
