@@ -342,9 +342,6 @@ jobs:
             out/VALIDATION-STATUS.txt
           if-no-files-found: error
           retention-days: 1
- "$sysusers_root/etc/passwd"
-              rm -rf -- "$sysusers_root"
-              bash desktop/scripts/mine-update --help
               /usr/lib/qt6/bin/qmllint desktop/sddm-theme/Main.qml
               useradd --create-home builder
               cp -a desktop /tmp/minelinux-desktop-package
