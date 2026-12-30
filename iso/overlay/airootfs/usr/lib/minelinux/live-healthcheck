@@ -2,6 +2,12 @@
 set -Eeuo pipefail
 
 failures=()
+if ! systemctl is-active --quiet sddm.service; then
+    printf 'MINELINUX_QEMU_SDDM_DIAGNOSTICS_BEGIN\n' > /dev/ttyS0
+    timeout 10s journalctl -b -u sddm.service --no-pager -n 100 > /dev/ttyS0 2>&1 || true
+    printf 'MINELINUX_QEMU_SDDM_DIAGNOSTICS_END\n' > /dev/ttyS0
+    failures+=("SDDM service did not start")
+fi
 for unit in NetworkManager.service bluetooth.service polkit.service sddm.service; do
     if ! systemctl is-active --quiet "$unit"; then
         failures+=("$unit")
