@@ -1,59 +1,59 @@
-# MineLinux Desktop — Development Notes
+# MineDE — Arch Linux development
 
-## Scope of this milestone
+MineDE is the independent desktop environment being built for MineLinux. This branch is designed to install on a normal Arch Linux system before any MineLinux Archiso backend work begins.
 
-This branch establishes the first source-controlled Qt 6/QML desktop foundation:
+## Architecture
 
-- A native Qt Quick shell window with an original nine-slot application bar and launcher.
-- Resizable, movable in-shell application surfaces for Settings, Monitor, Explorer hand-off and Terminal hand-off.
-- Persistent first-run completion and desktop preferences through Qt Settings.
-- Linux metrics from procfs and the root filesystem.
-- User-session controls through NetworkManager, PipeWire/WirePlumber and BlueZ command-line interfaces when installed.
-- A labwc session wrapper and autostart configuration.
-- An Arch PKGBUILD and source-contract test.
+- Qt 6 / QML shell and native C++ system bridge.
+- Wayland session managed by labwc.
+- XWayland remains available through the compositor/session environment for legacy applications.
+- NetworkManager, PipeWire/WirePlumber and BlueZ are optional integrations; absent services are reported as unavailable.
+- The hotbar obtains real external-window metadata from labwc through the standard `wlr-foreign-toplevel-management-unstable-v1` Wayland protocol. MineDE does not depend on a fictional labwc IPC socket or Sway IPC.
+- The protocol XML is supplied by Arch's `wlr-protocols` package and bindings are generated at build time with `wayland-scanner`.
 
-This is not yet a complete desktop environment or a release-ready MineLinux ISO. The shell's internal application surfaces are not independent Wayland toplevels; compositor-level window management, layer-shell desktop placement, notifications, multi-monitor policy and full system settings integration remain future work.
+labwc intentionally uses Wayland protocols rather than compositor-specific IPC. Its [integration guide](https://labwc.github.io/integration.html) identifies foreign-toplevel management as the mechanism used by taskbars and docks.
 
-## Build
+## Build on Arch Linux
 
-Dependencies: CMake 3.21+, Ninja, a C++20 compiler, Qt 6.5+ modules Core, Gui, Qml, Quick and QuickControls2, labwc.
+Install the development stack:
 
-    cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+    sudo pacman -Syu
+    sudo pacman -S --needed base-devel cmake ninja pkgconf qt6-base qt6-declarative qt6-wayland wayland wlr-protocols labwc
+
+Build and test:
+
+    cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
     cmake --build build
     ctest --test-dir build --output-on-failure
     sudo cmake --install build
 
-Run as an ordinary user inside a Wayland session:
+Run MineDE as a normal user in a Wayland session:
 
-    minelinux-shell
+    minelinux-session
 
-The shell is not intended to run as root.
+A display manager is not required for development; start the session from a TTY or an existing graphical test environment. Do not run the desktop shell as root.
 
-## Hardware integration
+## Current implementation
 
-The bridge invokes programs directly with argument arrays; it does not build shell command strings. Missing executables and unsupported devices are represented as unavailable. The first pass supports:
+- Qt Quick desktop shell with a nine-slot hotbar, launcher, quick settings and first-run welcome surface.
+- Native Linux metrics and best-effort NetworkManager, PipeWire and BlueZ controls.
+- Native Wayland foreign-toplevel client for real external-window enumeration and state tracking.
+- Hotbar integration that displays running external windows and requests activation through the Wayland protocol.
+- Arch PKGBUILD and clean Arch Linux CI workflow.
 
-- Wi-Fi radio through nmcli radio wifi.
-- Default audio sink mute/volume through wpctl.
-- Bluetooth adapter power through bluetoothctl.
-- CPU and memory through /proc/stat and /proc/meminfo.
-- Root filesystem capacity through QStorageInfo.
+## Known limitations — not yet complete
 
-These commands are best-effort user-session controls. Bluetooth authorization, PipeWire session availability, NetworkManager state and hardware presence vary by machine. No root helper or polkit action is added in this milestone.
+The foreign-toplevel client is a first implementation and still requires a successful Arch build and interactive labwc validation. Its actions are protocol requests; the compositor and target application ultimately decide whether a request can be fulfilled.
 
-## Asset and branding policy
+The existing in-shell app panels are still shell surfaces, not separate native Wayland application windows. Application catalog discovery, persistent favorites/recent history, drag-reordering, independent layer-shell panel placement, multi-monitor policy, lock/login, panorama studio and the full Mine Settings application suite remain staged work. Do not present these as complete.
 
-All artwork in this source is original UI geometry and text. No Minecraft game files, textures, panorama, fonts, sounds or logos are bundled. The project planning branch identifies authentic game assets as blocked for redistribution unless exact permission is documented. MineLinux must remain independently branded and must not imply Mojang/Microsoft affiliation.
+## Validation policy
 
-## Known gaps
+The Arch Linux CI job performs a clean dependency installation, CMake configure/build, source-contract tests and staged install-manifest check. A successful CI build does not replace interactive testing on Arch Linux hardware or a VM. Test window enumeration, activation, closure, minimize/maximize, multi-monitor behavior, suspend/resume and graceful operation when the foreign-toplevel protocol is unavailable.
 
-- No full native terminal emulator or file manager is embedded; the shell launches installed native applications.
-- No package manager, installer, update, backup, recovery or account workflow is represented as complete.
-- No actual SDDM theme or display-manager dependency is included.
-- No ISO profile is added until the separate Archiso baseline and source provenance are reviewed.
-- No screenshot or runtime test is claimed by this change.
-- Qt compilation, Wayland/labwc session startup and hardware integration still require validation on an Arch environment.
+## Safety and compatibility
 
-## Safety
-
-Do not run the desktop as root. Do not add shell-evaluated user input to privileged commands. Do not bundle credentials or protected game assets. Keep pacman signature verification enabled. Test any installer or disk-writing workflow only against disposable virtual disks.
+- No disk-writing or installer functionality is included.
+- No privileged helper is installed and no system service is enabled automatically.
+- Third-party application icons and assets are not modified or redistributed.
+- Missing system services and optional utilities must remain non-fatal.
