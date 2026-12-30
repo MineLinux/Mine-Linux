@@ -14,6 +14,7 @@ GREETER_IMAGE="$OUT_DIR/qemu-$MODE-greeter.ppm"
 DESKTOP_IMAGE="$OUT_DIR/qemu-$MODE-desktop.ppm"
 GREETER_TEXT="$OUT_DIR/qemu-$MODE-greeter.txt"
 DESKTOP_TEXT="$OUT_DIR/qemu-$MODE-desktop.txt"
+HEALTH_TEXT="$OUT_DIR/qemu-$MODE-health.txt"
 QEMU="$(command -v qemu-system-x86_64)"
 ARGS=(
     -cpu max
@@ -24,6 +25,8 @@ ARGS=(
     -device qemu-xhci
     -device usb-kbd
     -device usb-mouse
+    -netdev user,id=net0
+    -device virtio-net-pci,netdev=net0
     -device virtio-scsi-pci,id=scsi0
     -drive "if=none,id=cd0,media=cdrom,readonly=on,file=$ISO"
     -device scsi-cd,drive=cd0,bus=scsi0.0
@@ -120,4 +123,28 @@ if [[ "$desktop_found" -ne 1 ]]; then
     exit 1
 fi
 
-echo "MineLinux $MODE QEMU boot, SDDM greeter and explicit live-session login passed."
+# The guest health unit waits for the live user session, then checks NetworkManager
+# connectivity, PipeWire/WirePlumber, the Mine Update read-only transaction and
+# the installed desktop/recovery prerequisites. Its result is emitted on COM1.
+health_found=0
+for _ in $(seq 1 360); do
+    kill -0 "$QEMU_PID" 2>/dev/null || { cat "$SERIAL" >&2 || true; exit 1; }
+    if grep -q 'MINELINUX_QEMU_SYSTEM_HEALTH=FAIL' "$SERIAL"; then
+        cat "$SERIAL" >&2
+        echo "MineLinux live guest health checks failed in $MODE mode." >&2
+        exit 1
+    fi
+    if grep -q 'MINELINUX_QEMU_SYSTEM_HEALTH=PASS' "$SERIAL"; then
+        grep 'MINELINUX_QEMU_SYSTEM_HEALTH=PASS' "$SERIAL" > "$HEALTH_TEXT"
+        health_found=1
+        break
+    fi
+    sleep 1
+done
+if [[ "$health_found" -ne 1 ]]; then
+    cat "$SERIAL" >&2 || true
+    echo "Timed out waiting for live guest service/update health checks in $MODE mode." >&2
+    exit 1
+fi
+
+echo "MineLinux $MODE QEMU boot, SDDM login, live services, recovery prerequisites and update check passed."
