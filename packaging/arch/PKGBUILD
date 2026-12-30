@@ -23,19 +23,21 @@ optdepends=(
   'xorg-xwayland: XWayland support for legacy X11 applications'
 )
 makedepends=('cmake' 'ninja' 'pkgconf' 'wlr-protocols')
-source=("mlde::git+https://github.com/MineLinux/Mine-Linux.git#branch=feat/minede-arch-compatible")
-sha256sums=('SKIP')
+source=("mlde-$pkgver.tar.gz::https://github.com/MineLinux/Mine-Linux/archive/$commit.tar.gz")
+sha256sums=('4ed7ebc6417f96b92f5b38219a492a611b76b5f183669285ebc3b26111f48f9c')
+
+_builddir="$srcdir/Mine-Linux-$commit"
 
 build() {
-  cmake -S "$srcdir/mlde" -B "$srcdir/mlde/build" \
+  cmake -S "$_builddir" -B "$_builddir/build" \
     -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr
-  cmake --build "$srcdir/mlde/build"
+  cmake --build "$_builddir/build"
 }
 
 check() {
-  ctest --test-dir "$srcdir/mlde/build" --output-on-failure
+  ctest --test-dir "$_builddir/build" --output-on-failure
 }
 
 package() {
-  DESTDIR="$pkgdir" cmake --install "$srcdir/mlde/build"
+  DESTDIR="$pkgdir" cmake --install "$_builddir/build"
 }
