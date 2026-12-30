@@ -136,7 +136,7 @@ Rectangle {
                 }
                 Label {
                     Layout.fillWidth: true
-                    text: "These choices are applied to the system when you finish setup: locale, console and Wayland keyboard layout, and timezone."
+                    text: "These choices are applied to the system when you finish setup. The timezone changes immediately; locale and keyboard changes take effect at your next login."
                     color: "#e5c98e"
                     wrapMode: Text.WordWrap
                 }
