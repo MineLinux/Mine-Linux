@@ -54,7 +54,7 @@ ApplicationWindow {
 
     Image {
         anchors.fill: parent
-        source: "file:///usr/share/backgrounds/minelinux/panorama.jpg"
+        source: "file:///usr/share/backgrounds/minelinux/mine-panorama.jpg"
         visible: desktopPreferences.wallpaperMode === "Panorama (when installed)"
         fillMode: Image.PreserveAspectCrop
         asynchronous: true
@@ -88,7 +88,7 @@ ApplicationWindow {
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom
         anchors.bottomMargin: 18
-        source: "file:///usr/share/minelinux/assets/java-hotbar.png"
+        source: "file:///usr/share/minelinux/assets/mine-hotbar.png"
         fillMode: Image.PreserveAspectFit
         width: Math.min(parent.width * 0.72, 720)
         height: width / 9.0
