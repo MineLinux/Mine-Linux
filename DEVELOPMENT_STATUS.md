@@ -487,3 +487,10 @@ All requirements in `PROJECT_BLUEPRINT.md` remain approved. Documentation and pa
 - Desktop CI run #274 passed after the Mine Settings asynchronous-state repair. Logs confirm the service bridge, recovery, Welcome settings, original SVG assets, configurable ISO path safety, offscreen shell and SDDM greeter tests passed.
 - MLR package workflow run #34 passed for `minelinux-shell 0.7.0-13`. Package SHA-256 and both visual asset paths passed validation; artifact `minde-arch-package` has one-day retention.
 - ISO run #267 is still in its build stage. The next full ISO workflow run (#271) is queued with package release 13 and includes the corrected sysusers test. BIOS/UEFI QEMU results remain pending.
+
+
+## 2026-12-30 — Final desktop package CI checkpoint
+
+- Desktop CI run #275 passed on the package-release-13 source commit. It includes the asynchronous settings repair and confirms the shell/package build, service bridge, recovery, Welcome, SVG assets, ISO path-safety test, offscreen startup and SDDM greeter smoke test.
+- MLR package build #34 also passed for `0.7.0-13`; both original SVG assets are present in the package manifest and SHA-256 verification passed.
+- Full ISO run #267 is still in the Archiso build stage. The newer full ISO run #271 is queued with package release 13. BIOS/UEFI QEMU validation remains the only major verification gate outstanding.
