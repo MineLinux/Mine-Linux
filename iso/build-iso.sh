@@ -249,6 +249,8 @@ ln -sfn /usr/lib/systemd/system/NetworkManager.service \
     "$PROFILE/airootfs/etc/systemd/system/multi-user.target.wants/NetworkManager.service"
 ln -sfn /usr/lib/systemd/system/bluetooth.service \
     "$PROFILE/airootfs/etc/systemd/system/multi-user.target.wants/bluetooth.service"
+ln -sfn /usr/lib/systemd/system/polkit.service \
+    "$PROFILE/airootfs/etc/systemd/system/multi-user.target.wants/polkit.service"
 ln -sfn /etc/systemd/system/minelinux-live-healthcheck.service \
     "$PROFILE/airootfs/etc/systemd/system/graphical.target.wants/minelinux-live-healthcheck.service"
 ln -sfn /dev/null \
