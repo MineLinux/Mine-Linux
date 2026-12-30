@@ -480,3 +480,10 @@ All requirements in `PROJECT_BLUEPRINT.md` remain approved. Documentation and pa
 - Added optimistic audio-volume state: the slider retains the user's requested value until the backend reports the matching value or an unavailable/error state, avoiding the stale-binding reset after release.
 - Bumped MineDE package release to `0.7.0-13` in the source and MLR recipes so the latest settings synchronization changes are included in the next package build.
 - Desktop CI run #274 and MLR package build run #34 are in progress. Latest ISO run #267 is still in the Archiso build stage; full BIOS/UEFI QEMU results remain pending.
+
+
+## 2026-12-30 — Latest desktop and package verification
+
+- Desktop CI run #274 passed after the Mine Settings asynchronous-state repair. Logs confirm the service bridge, recovery, Welcome settings, original SVG assets, configurable ISO path safety, offscreen shell and SDDM greeter tests passed.
+- MLR package workflow run #34 passed for `minelinux-shell 0.7.0-13`. Package SHA-256 and both visual asset paths passed validation; artifact `minde-arch-package` has one-day retention.
+- ISO run #267 is still in its build stage. The next full ISO workflow run (#271) is queued with package release 13 and includes the corrected sysusers test. BIOS/UEFI QEMU results remain pending.
