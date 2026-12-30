@@ -60,7 +60,7 @@ jobs:
             -w /workspace \
             archlinux:base-devel \
             bash -euc '
-              pacman -Syu --noconfirm --needed base-devel cmake ninja qt6-base qt6-declarative qt6-wayland gtk3 labwc foot networkmanager pipewire wireplumber bluez-utils wlr-randr sddm polkit kbd xorg-server-xvfb
+              pacman -Syu --noconfirm --needed base-devel cmake ninja qt6-base qt6-declarative qt6-wayland qt6-svg gtk3 labwc foot networkmanager pipewire wireplumber bluez-utils wlr-randr sddm polkit kbd xorg-server-xvfb
               cmake -S desktop -B build/desktop -G Ninja -DCMAKE_BUILD_TYPE=Release
               cmake --build build/desktop --parallel 2
               bash desktop/tests/service-integration-smoke.sh build/desktop/minelinux-service-bridge-test
