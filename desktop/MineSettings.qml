@@ -82,14 +82,14 @@ Rectangle {
         })
     }
 
-    onBridgeChanged: Qt.callLater(syncSelections)
-    Component.onCompleted: Qt.callLater(syncSelections)
+    onBridgeChanged: Qt.callLater(function() { root.syncSelections() })
+    Component.onCompleted: Qt.callLater(function() { root.syncSelections() })
 
     Connections {
         target: root.bridge
-        function onNetworkConnectionsChanged() { Qt.callLater(root.syncSelections) }
-        function onBluetoothDevicesChanged() { Qt.callLater(root.syncSelections) }
-        function onDisplayOutputsChanged() { Qt.callLater(root.syncSelections) }
+        function onNetworkConnectionsChanged() { Qt.callLater(function() { root.syncSelections() }) }
+        function onBluetoothDevicesChanged() { Qt.callLater(function() { root.syncSelections() }) }
+        function onDisplayOutputsChanged() { Qt.callLater(function() { root.syncSelections() }) }
     }
 
     RowLayout {
@@ -242,7 +242,7 @@ Rectangle {
                         onActivated: {
                             root.selectedOutputName = currentText
                             const out = root.selectedOutput()
-                            if (out) { modePicker.model = out.modes; root.selectedDisplayMode = out.currentMode; modePicker.currentIndex = Math.max(0,out.modes.indexOf(out.currentMode)); root.selectedDisplayScale = out.scale; scalePicker.value = out.scale }
+                            if (out) { root.selectedDisplayMode = out.currentMode; root.selectedDisplayScale = out.scale; Qt.callLater(function() { modePicker.currentIndex = Math.max(0, out.modes.indexOf(out.currentMode)); scalePicker.value = out.scale }) }
                         }
                         Component.onCompleted: if (count > 0) { root.selectedOutputName = textAt(0); const out = root.selectedOutput(); if (out) { root.selectedDisplayMode = out.currentMode; root.selectedDisplayScale = out.scale } }
                     }
