@@ -205,12 +205,12 @@ jobs:
         run: |
           set -euo pipefail
           for workflow in bios-qemu.yml uefi-qemu.yml; do
-            curl --retry 3 --retry-delay 2 --fail-with-body --silent --show-error \\
-              -X POST \\
-              -H "Authorization: Bearer $GH_TOKEN" \\
-              -H "Accept: application/vnd.github+json" \\
-              -H "X-GitHub-Api-Version: 2022-11-28" \\
-              "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/workflows/$workflow/dispatches" \\
+            curl --retry 3 --retry-delay 2 --fail-with-body --silent --show-error \
+              -X POST \
+              -H "Authorization: Bearer $GH_TOKEN" \
+              -H "Accept: application/vnd.github+json" \
+              -H "X-GitHub-Api-Version: 2022-11-28" \
+              "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/workflows/$workflow/dispatches" \
               -d "$(jq -n --arg ref "$SOURCE_REF" --arg run "$SOURCE_RUN_ID" --arg sha "$SOURCE_SHA" '{ref:$ref,inputs:{source_run_id:$run,source_sha:$sha}}')"
             echo "Dispatched $workflow for ISO run $SOURCE_RUN_ID ($SOURCE_SHA)"
           done
