@@ -48,8 +48,9 @@ jobs:
           import yaml
           for path in (".github/workflows/archiso.yml", ".github/workflows/desktop-ci.yml"):
               with open(path, encoding="utf-8") as stream:
-                  yaml.safe_load(stream)
-              print(f"Valid YAML: {path}")
+                  document = yaml.safe_load(stream)
+              assert isinstance(document, dict) and isinstance(document.get("jobs"), dict), path
+              print(f"Valid workflow YAML and jobs: {path}")
           PY
       - name: Compile and run source checks in Arch Linux
         shell: bash
