@@ -180,7 +180,7 @@ must still pass before any item is marked tested.
 | ISO-02 runtime mirror | Fixed in source: an active HTTPS Arch geo-mirror is staged, checked for a valid template and probed for repository reachability during the build. |
 | ISO-03 configurable ROOT | Fixed: `SOURCE_ROOT` is independent from `ROOT`; local repository URLs are derived from the actual repository directory. |
 | ISO-04 cleanup safety | Fixed: cleanup is confined to the dedicated `.minelinux-build/` directory; source directories are not cleanup targets, and root/home paths are rejected. |
-| ISO-05 toolchain inputs | Partially fixed: snapshot, Archiso commit and package version are centralized in `build-inputs.env`; the resolved container digest is recorded and supports an explicit pin. The digest must be populated after the current build resolves it. |
+| ISO-05 toolchain inputs | Fixed in source: snapshot, Archiso commit, package version and the verified immutable Arch container digest are pinned in `build-inputs.env`. Independent reproducibility comparison remains open. |
 | ISO-06 source epoch | Fixed: the workflow obtains the timestamp for the exact GitHub commit SHA, including manual dispatch. |
 | ISO-07 guest coverage | Expanded: a QEMU-only health unit checks NetworkManager connectivity, PipeWire/WirePlumber user units and Mine Update's read-only repository transaction. Desktop recovery is covered by the autostart regression test. |
 | ISO-08 OCR reliance | Improved: OCR remains a visual boot check, while the QEMU guest emits a machine-readable COM1 health marker required by the smoke test. |
@@ -210,6 +210,5 @@ must still pass before any item is marked tested.
 1. Confirm the latest desktop CI run passes all compile, test, QML and packaging steps.
 2. Confirm the ISO build completes with package and mirror provenance checks.
 3. Confirm BIOS and UEFI QEMU boots both emit the required live-health marker.
-4. Pin the resolved Arch container image digest in `build-inputs.env`.
-5. Compare two independent builds before claiming bit-for-bit reproducibility.
-6. Keep installer, physical GPU and hardware-specific release qualification open.
+4. Compare two independent builds before claiming bit-for-bit reproducibility.
+5. Keep installer, physical GPU and hardware-specific release qualification open.
