@@ -1,0 +1,78 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+usage() {
+    echo "Usage: apply-welcome-settings LOCALE KEYMAP TIMEZONE" >&2
+    exit 2
+}
+
+validate() {
+    local locale="$1" keymap="$2" timezone="$3"
+    case "$locale" in
+        en_US.UTF-8|en_GB.UTF-8|hi_IN.UTF-8|ml_IN.UTF-8|ta_IN.UTF-8|bn_IN.UTF-8) ;;
+        *) echo "Unsupported locale." >&2; return 1 ;;
+    esac
+    case "$keymap" in
+        us|uk|in) ;;
+        *) echo "Unsupported keyboard layout." >&2; return 1 ;;
+    esac
+    case "$timezone" in
+        "System default"|Asia/Kolkata|UTC|Europe/London|America/New_York|Asia/Tokyo) ;;
+        *) echo "Unsupported timezone." >&2; return 1 ;;
+    esac
+}
+
+if [[ "${1:-}" == "--check" ]]; then
+    [[ "$#" -eq 4 ]] || usage
+    validate "$2" "$3" "$4"
+    exit
+fi
+
+[[ "$#" -eq 3 ]] || usage
+[[ "$EUID" -eq 0 ]] || { echo "This helper must be run through the system authorization service." >&2; exit 1; }
+locale="$1"
+keymap="$2"
+timezone="$3"
+validate "$locale" "$keymap" "$timezone"
+
+command -v locale-gen >/dev/null
+command -v localectl >/dev/null
+command -v timedatectl >/dev/null
+grep -Eq "^[#[:space:]]*${locale}[[:space:]]+UTF-8([[:space:]]|$)" /etc/locale.gen || {
+    echo "Requested locale is not available in /etc/locale.gen." >&2
+    exit 1
+}
+sed -i -E "s/^[#[:space:]]*(${locale}[[:space:]]+UTF-8)/\\1/" /etc/locale.gen
+locale-gen
+localectl set-locale "LANG=$locale"
+if ! localectl list-keymaps | grep -Fxq "$keymap"; then
+    echo "Requested console keymap is not installed: $keymap" >&2
+    exit 1
+fi
+localectl set-keymap "$keymap"
+if [[ "$timezone" != "System default" ]]; then
+    timedatectl list-timezones | grep -Fxq "$timezone" || {
+        echo "Requested timezone is not installed: $timezone" >&2
+        exit 1
+    }
+    timedatectl set-timezone "$timezone"
+fi
+
+# Apply the selected XKB layout to this user's future labwc sessions as well.
+[[ "${PKEXEC_UID:-}" =~ ^[0-9]+$ ]] || { echo "Authorization service did not identify the requesting user." >&2; exit 1; }
+passwd_entry="$(getent passwd "$PKEXEC_UID")"
+[[ -n "$passwd_entry" ]] || { echo "Could not resolve the requesting user." >&2; exit 1; }
+IFS=: read -r account _ uid gid _ home _ <<< "$passwd_entry"
+[[ -d "$home" && "$uid" == "$PKEXEC_UID" ]] || { echo "Invalid requesting user home directory." >&2; exit 1; }
+config_dir="$home/.config/labwc"
+config_file="$config_dir/environment"
+install -d -m 0700 -o "$uid" -g "$gid" "$config_dir"
+tmp="$(mktemp "$config_dir/.environment.XXXXXX")"
+if [[ -f "$config_file" ]]; then
+    awk -F= '$1 != "XKB_DEFAULT_LAYOUT" { print }' "$config_file" > "$tmp"
+fi
+printf 'XKB_DEFAULT_LAYOUT=%s\n' "$keymap" >> "$tmp"
+chown "$uid:$gid" "$tmp"
+chmod 0600 "$tmp"
+mv -f -- "$tmp" "$config_file"
+printf 'MineLinux first-run system settings applied for %s.\n' "$account"
