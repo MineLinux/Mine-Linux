@@ -40,6 +40,7 @@ A display manager is not required for development; start the session from a TTY 
 - Native Wayland foreign-toplevel client for real external-window enumeration and state tracking.
 - Hotbar integration that displays running external windows and requests activation through the Wayland protocol.
 - Desktop-file application discovery, safe direct process launching, persistent favorites and recent-app ordering.
+- Desktop-file application discovery, safe direct process launching, persistent favorites and recent-app ordering.
 - Arch PKGBUILD and clean Arch Linux CI workflow.
 
 ## Known limitations — not yet complete
