@@ -442,3 +442,12 @@ Append chronological entries. Record exact commands, environment, exit status, r
 - The same run revealed that the UEFI QEMU job was incorrectly restricted to manual full-build dispatches. Its condition was corrected so push and pull-request builds run UEFI as well as BIOS.
 - The QEMU health service was changed to `Type=simple` so long-running diagnostics do not hold the graphical target open. The guest health check now emits the SDDM journal to the serial diagnostics when SDDM is inactive.
 - The latest diagnostic ISO run is #226; its Arch build is in progress. A later full pipeline run #227 includes the UEFI trigger fix and serialized build concurrency. Root cause of the SDDM startup failure is not yet verified; do not approve the ISO until the next serial journal identifies and resolves it.
+
+
+## 2026-12-30 — Follow-up fixes after source audit
+
+- Fixed configurable ISO cleanup path validation in `iso/build-iso.sh`; a custom build root nested inside the source tree is now rejected, while the default `.minelinux-build` path remains supported.
+- Added `check-autostart.sh` and `check-welcome-settings.sh` to the desktop CI test sequence.
+- Removed `sddm.service` from the health-check unit's `After=`/`Wants=` dependencies. Evidence from BIOS run #220 showed SDDM failed repeatedly while the health-check service remained in a start-job wait; the dependency ordering could suppress the diagnostic code intended to capture SDDM's journal. The health check can now run independently and report the failure.
+- Removed a duplicated stale tail (405 lines) after the first `publish-preview` job in `.github/workflows/archiso.yml`. Desktop CI run #240 had caught the YAML parse error at line 345; this was the direct reason recent Archiso workflow runs had zero jobs.
+- Tests: prior desktop CI run #239 passed before the latest regression-test additions. The new desktop CI run and a fresh complete ISO/BIOS/UEFI run are pending. No local build was run in this session and no ISO is declared validated.
