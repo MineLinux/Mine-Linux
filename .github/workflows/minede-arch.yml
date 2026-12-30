@@ -86,14 +86,13 @@ jobs:
           test -n "$package"
           pacman -Qip "$package"
           bsdtar -tf "$package" | grep -E 'usr/bin/mine-update|mine-update.service|mine-update.timer|50-mine-update.rules'
-          cp "$package" /tmp/minede-repo/
 
       - name: Create temporary local pacman repository for Archiso
         run: |
           set -euo pipefail
           repo_dir=/tmp/minede-repo
           mkdir -p "$repo_dir"
-          cp packaging/arch/*.pkg.tar.zst "$repo_dir/"
+          cp packaging/arch/*.pkg.tar.zst packaging/update/*.pkg.tar.zst "$repo_dir/"
           repo-add "$repo_dir/minede-local.db.tar.gz" "$repo_dir"/*.pkg.tar.zst
           profile="$RUNNER_TEMP/minede-archiso-profile"
           mkdir -p "$profile"
