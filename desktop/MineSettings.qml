@@ -43,6 +43,8 @@ Rectangle {
     property string selectedOutputName: ""
     property string selectedDisplayMode: ""
     property real selectedDisplayScale: 1.0
+    property int pendingAudioVolume: 0
+    property bool audioVolumePending: false
     function selectedOutput() {
         if (!bridge) return null
         for (let i = 0; i < bridge.displayOutputs.length; ++i)
@@ -72,13 +74,23 @@ Rectangle {
             selectedDisplayMode = output ? output.currentMode : ""
             selectedDisplayScale = output ? output.scale : 1.0
         }
+        const output = selectedOutput()
+        if (output && output.modes.indexOf(selectedDisplayMode) < 0)
+            selectedDisplayMode = output.currentMode || (output.modes.length ? output.modes[0] : "")
+
+        // Read the latest bridge models when the deferred UI update executes.
+        // A captured QVariantList can already be stale after another async reply.
         Qt.callLater(function() {
-            networkPicker.currentIndex = modelIndex(networks, "uuid", selectedNetworkUuid)
-            bluetoothPicker.currentIndex = modelIndex(devices, "address", selectedBluetoothAddress)
-            outputPicker.currentIndex = modelIndex(outputs, "name", selectedOutputName)
-            const output = selectedOutput()
-            modePicker.currentIndex = output ? output.modes.indexOf(selectedDisplayMode) : -1
-            scalePicker.value = selectedDisplayScale
+            if (!root.bridge) return
+            const latestNetworks = root.bridge.networkConnections || []
+            const latestDevices = root.bridge.bluetoothDevices || []
+            const latestOutputs = root.bridge.displayOutputs || []
+            networkPicker.currentIndex = root.modelIndex(latestNetworks, "uuid", root.selectedNetworkUuid)
+            bluetoothPicker.currentIndex = root.modelIndex(latestDevices, "address", root.selectedBluetoothAddress)
+            outputPicker.currentIndex = root.modelIndex(latestOutputs, "name", root.selectedOutputName)
+            const latestOutput = root.selectedOutput()
+            modePicker.currentIndex = latestOutput ? latestOutput.modes.indexOf(root.selectedDisplayMode) : -1
+            scalePicker.value = root.selectedDisplayScale
         })
     }
 
@@ -90,6 +102,12 @@ Rectangle {
         function onNetworkConnectionsChanged() { Qt.callLater(function() { root.syncSelections() }) }
         function onBluetoothDevicesChanged() { Qt.callLater(function() { root.syncSelections() }) }
         function onDisplayOutputsChanged() { Qt.callLater(function() { root.syncSelections() }) }
+        function onAudioStatusChanged() {
+            if (!root.audioVolumePending || audioVolumeSlider.pressed || !root.bridge) return
+            const status = root.bridge.audioStatus || {}
+            if (!status.available || Math.abs(status.volume - root.pendingAudioVolume) <= 1)
+                root.audioVolumePending = false
+        }
     }
 
     RowLayout {
@@ -203,12 +221,28 @@ Rectangle {
                         id: audioVolumeSlider
                         visible: root.activeCategory === "Audio"; Layout.fillWidth: true; from: 0; to: 100
                         enabled: root.bridge && root.bridge.audioStatus.available
-                        onPressedChanged: if (!pressed && root.bridge) root.bridge.setAudioVolume(Math.round(value))
+                        onPressedChanged: {
+                            if (pressed) {
+                                root.pendingAudioVolume = Math.round(value)
+                                root.audioVolumePending = false
+                            } else if (root.audioVolumePending && root.bridge) {
+                                const requestedVolume = root.pendingAudioVolume
+                                root.bridge.setAudioVolume(requestedVolume)
+                                const status = root.bridge.audioStatus || {}
+                                if (status.available && Math.abs(status.volume - requestedVolume) <= 1)
+                                    root.audioVolumePending = false
+                            }
+                        }
+                        onMoved: {
+                            root.pendingAudioVolume = Math.round(value)
+                            root.audioVolumePending = true
+                        }
                     }
                     Binding {
                         target: audioVolumeSlider
                         property: "value"
-                        value: root.bridge && root.bridge.audioStatus.available ? root.bridge.audioStatus.volume : 0
+                        value: root.audioVolumePending ? root.pendingAudioVolume
+                                                       : (root.bridge && root.bridge.audioStatus.available ? root.bridge.audioStatus.volume : 0)
                         when: !audioVolumeSlider.pressed
                     }
                     Label { visible: root.activeCategory === "Audio"; text: root.bridge && root.bridge.audioStatus.muted ? "Output is muted" : "Output is unmuted"; color: "#b9cbd7" }
