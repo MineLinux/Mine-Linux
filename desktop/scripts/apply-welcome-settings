@@ -80,9 +80,35 @@ if [[ "$timezone" != "System default" ]]; then
 fi
 
 # Apply the selected XKB layout to this user's future labwc sessions as well.
-config_dir="$home/.config/labwc"
+[[ ! -L "$home" && "$(realpath -e -- "$home")" == "$home" && "$(stat -c %u -- "$home")" == "$uid" ]] || {
+    echo "Requesting user's home directory is not a safe user-owned directory." >&2
+    exit 1
+}
+config_root="$home/.config"
+if [[ -e "$config_root" || -L "$config_root" ]]; then
+    [[ -d "$config_root" && ! -L "$config_root" && "$(stat -c %u -- "$config_root")" == "$uid" ]] || {
+        echo "Refusing an unsafe or non-user-owned .config directory." >&2
+        exit 1
+    }
+else
+    install -d -m 0700 -o "$uid" -g "$gid" "$config_root"
+fi
+config_dir="$config_root/labwc"
+if [[ -e "$config_dir" || -L "$config_dir" ]]; then
+    [[ -d "$config_dir" && ! -L "$config_dir" && "$(stat -c %u -- "$config_dir")" == "$uid" ]] || {
+        echo "Refusing an unsafe or non-user-owned labwc configuration directory." >&2
+        exit 1
+    }
+else
+    install -d -m 0700 -o "$uid" -g "$gid" "$config_dir"
+fi
 config_file="$config_dir/environment"
-install -d -m 0700 -o "$uid" -g "$gid" "$config_dir"
+if [[ -e "$config_file" || -L "$config_file" ]]; then
+    [[ -f "$config_file" && ! -L "$config_file" && "$(stat -c %u -- "$config_file")" == "$uid" ]] || {
+        echo "Refusing an unsafe or non-user-owned labwc environment file." >&2
+        exit 1
+    }
+fi
 tmp="$(mktemp "$config_dir/.environment.XXXXXX")"
 if [[ -f "$config_file" ]]; then
     awk -F= '$1 != "XKB_DEFAULT_LAYOUT" && $1 != "XKB_DEFAULT_VARIANT" { print }' "$config_file" > "$tmp"
