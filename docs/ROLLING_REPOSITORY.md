@@ -27,7 +27,7 @@ The dedicated publication repository is `MineLinux/MineLinux-Repository`. The in
 - Stable: `https://minelinux.github.io/MineLinux-Repository/stable/$arch`
 - Development: `https://minelinux.github.io/MineLinux-Repository/development/$arch`
 
-The URL must be verified after Pages is configured. The publication workflow pushes repository content to the target repository's `main` branch; it does not enable Pages automatically.
+The URL must be verified after Pages is configured. The publication workflow pushes repository content to the target repository's `main` branch; it does not enable Pages automatically. The current build targets `x86_64`; do not advertise other architectures until their packages are built and tested.
 
 ## Required GitHub configuration
 
