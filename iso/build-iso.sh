@@ -314,10 +314,12 @@ if ! awk "/^[[:space:]]*Server[[:space:]]*=[[:space:]]*https:\/\// { found=1 } E
     echo "The live system mirrorlist has no active HTTPS Server entry." >&2
     exit 1
 fi
-if ! grep -Eq "^Server[[:space:]]*=[[:space:]]*https://[^[:space:]]+/\\$repo/os/\\$arch/?$" "$AIROOTFS/etc/pacman.d/mirrorlist"; then
+if ! grep -Eq '^Server[[:space:]]*=[[:space:]]*https://[^[:space:]]+/\$repo/os/\$arch/?$' "$AIROOTFS/etc/pacman.d/mirrorlist"; then
     echo "The live mirrorlist has no valid Arch repository Server template." >&2
     exit 1
 fi
+MIRROR_PROBE_URL="https://geo.mirror.pkgbuild.com/core/os/x86_64/core.db"
+curl --retry 3 --retry-delay 2 --connect-timeout 10 --max-time 30 --fail --silent --show-error --head "$MIRROR_PROBE_URL" >/dev/null
 if grep -q "archive.archlinux.org/repos" "$AIROOTFS/etc/pacman.conf" || grep -Fq "file://$REPO_DIR" "$AIROOTFS/etc/pacman.conf"; then
     echo "A build-only repository URL leaked into the live rootfs." >&2
     exit 1
