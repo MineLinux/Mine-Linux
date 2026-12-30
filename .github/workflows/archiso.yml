@@ -1,7 +1,7 @@
-name: MineLinux Modular ISO Pipeline
+name: MineLinux ISO Build
 concurrency:
   group: minelinux-archiso-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 on:
   push:
@@ -29,6 +29,7 @@ on:
 
 permissions:
   contents: read
+  actions: write
 
 jobs:
   source-check:
@@ -190,131 +191,29 @@ jobs:
           if-no-files-found: error
           retention-days: 1
 
-  qemu-bios:
-    if: ${{ github.event_name != 'workflow_dispatch' || inputs.build_mode == 'full' }}
-    name: 03 · BIOS boot and Mine Welcome
-    needs: build-iso
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    steps:
-      - name: Download ISO checkpoint
-        uses: actions/download-artifact@v4
-        with:
-          name: minelinux-iso-checkpoint-${{ github.sha }}
-          path: out
-      - name: Download exact smoke-test script
+      # Run BIOS and UEFI checks as independent workflows. This means either
+      # architecture can be rerun without rebuilding the ISO or rerunning the
+      # other architecture. Quick previews intentionally skip both tests.
+      - name: Dispatch independent boot validation workflows
+        if: ${{ github.event_name != 'pull_request' && (github.event_name != 'workflow_dispatch' || inputs.build_mode == 'full') }}
         env:
           GH_TOKEN: ${{ github.token }}
           SOURCE_SHA: ${{ github.sha }}
-        run: |
-          curl --retry 4 --retry-delay 3 -fsSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/$GITHUB_REPOSITORY/tarball/$SOURCE_SHA" -o "$RUNNER_TEMP/source.tar.gz"
-          mkdir -p source
-          tar -xzf "$RUNNER_TEMP/source.tar.gz" --strip-components=1 -C source
-          mkdir -p iso
-          cp source/iso/qemu-smoke.sh iso/qemu-smoke.sh
-      - name: Install QEMU test tools
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y qemu-system-x86 socat tesseract-ocr
-      - name: Verify checksum and test BIOS boot
+          SOURCE_RUN_ID: ${{ github.run_id }}
+          SOURCE_REF: ${{ github.ref_name }}
+        shell: bash
         run: |
           set -euo pipefail
-          (cd out && sha256sum -c *.sha256)
-          bash iso/qemu-smoke.sh "$(find out -maxdepth 1 -name '*.iso' -print -quit)" bios
-      - name: Upload BIOS diagnostics
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: minelinux-bios-diagnostics-${{ github.sha }}
-          path: out/qemu-bios-*
-          if-no-files-found: ignore
-          retention-days: 1
-
-  qemu-uefi:
-    if: ${{ github.event_name != 'workflow_dispatch' || inputs.build_mode == 'full' }}
-    name: 04 · UEFI boot and Mine Welcome
-    needs: build-iso
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    steps:
-      - name: Download ISO checkpoint
-        uses: actions/download-artifact@v4
-        with:
-          name: minelinux-iso-checkpoint-${{ github.sha }}
-          path: out
-      - name: Download exact smoke-test script
-        env:
-          GH_TOKEN: ${{ github.token }}
-          SOURCE_SHA: ${{ github.sha }}
-        run: |
-          curl --retry 4 --retry-delay 3 -fsSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/$GITHUB_REPOSITORY/tarball/$SOURCE_SHA" -o "$RUNNER_TEMP/source.tar.gz"
-          mkdir -p source
-          tar -xzf "$RUNNER_TEMP/source.tar.gz" --strip-components=1 -C source
-          mkdir -p iso
-          cp source/iso/qemu-smoke.sh iso/qemu-smoke.sh
-      - name: Install QEMU and UEFI firmware
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y qemu-system-x86 socat tesseract-ocr ovmf
-      - name: Verify checksum and test UEFI boot
-        run: |
-          set -euo pipefail
-          (cd out && sha256sum -c *.sha256)
-          bash iso/qemu-smoke.sh "$(find out -maxdepth 1 -name '*.iso' -print -quit)" uefi
-      - name: Upload UEFI diagnostics
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: minelinux-uefi-diagnostics-${{ github.sha }}
-          path: out/qemu-uefi-*
-          if-no-files-found: ignore
-          retention-days: 1
-
-  publish-validated:
-    name: 05 · Publish validated ISO artifact
-    needs: [build-iso, qemu-bios, qemu-uefi]
-    runs-on: ubuntu-latest
-    if: ${{ (github.event_name != 'workflow_dispatch' || inputs.build_mode == 'full') && success() }}
-    steps:
-      - name: Download ISO checkpoint
-        uses: actions/download-artifact@v4
-        with:
-          name: minelinux-iso-checkpoint-${{ github.sha }}
-          path: out
-      - name: Download BIOS diagnostics
-        uses: actions/download-artifact@v4
-        with:
-          name: minelinux-bios-diagnostics-${{ github.sha }}
-          path: out
-      - name: Download UEFI diagnostics
-        uses: actions/download-artifact@v4
-        with:
-          name: minelinux-uefi-diagnostics-${{ github.sha }}
-          path: out
-      - name: Verify release payload
-        run: |
-          set -euo pipefail
-          test -n "$(find out -maxdepth 1 -name '*.iso' -print -quit)"
-          (cd out && sha256sum -c *.sha256)
-          test -s out/qemu-bios-greeter.txt
-          test -s out/qemu-bios-desktop.txt
-          test -s out/qemu-bios-health.txt
-          test -s out/qemu-uefi-greeter.txt
-          test -s out/qemu-uefi-desktop.txt
-          test -s out/qemu-uefi-health.txt
-      - name: Upload validated ISO and diagnostics
-        uses: actions/upload-artifact@v4
-        with:
-          name: minelinux-validated-live-iso-${{ github.sha }}
-          path: |
-            out/*.iso
-            out/*.sha256
-            out/BUILD-MANIFEST.txt
-            out/PACKAGE-MANIFEST.txt
-            out/ELTORITO-REPORT.txt
-            out/qemu-*
-          if-no-files-found: error
-          retention-days: 1
+          for workflow in bios-qemu.yml uefi-qemu.yml; do
+            curl --retry 3 --retry-delay 2 --fail-with-body --silent --show-error \\
+              -X POST \\
+              -H "Authorization: Bearer $GH_TOKEN" \\
+              -H "Accept: application/vnd.github+json" \\
+              -H "X-GitHub-Api-Version: 2022-11-28" \\
+              "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/workflows/$workflow/dispatches" \\
+              -d "$(jq -n --arg ref "$SOURCE_REF" --arg run "$SOURCE_RUN_ID" --arg sha "$SOURCE_SHA" '{ref:$ref,inputs:{source_run_id:$run,source_sha:$sha}}')"
+            echo "Dispatched $workflow for ISO run $SOURCE_RUN_ID ($SOURCE_SHA)"
+          done
 
   publish-preview:
     name: 06 · Publish quick development preview (not boot-validated)
