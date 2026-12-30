@@ -6,9 +6,8 @@ ConditionPathExists=/usr/bin/minelinux-shell
 ConditionVirtualization=qemu
 
 [Service]
-Type=oneshot
+Type=simple
 ExecStart=/usr/bin/bash /usr/lib/minelinux/live-healthcheck
-RemainAfterExit=yes
 
 [Install]
 WantedBy=graphical.target
