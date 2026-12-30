@@ -12,7 +12,7 @@ source=(
   'mine-update.timer'
   '50-mine-update.rules'
 )
-sha256sums=('SKIP' 'SKIP' 'SKIP' 'SKIP')
+sha256sums=('d4dce2682bd0c1d02552eaad4a727ab5db66b65af767c2d60448848efd7ebcd6' '3dc79afd87bf138f8fdaa4f43c0a3e8ebaf7f525e61ae8a7adc7296db8fb2ef8' '91ce287a1990b890d0939fcbffc55e7a152ddf5c91062ed928b901c5593321f1' 'b1c5e9a86824388fb019bc57524aae3cc572ab2e629542fb9d0b793465e1d237')
 
 package() {
   install -Dm755 "$srcdir/mine-update" "$pkgdir/usr/bin/mine-update"
