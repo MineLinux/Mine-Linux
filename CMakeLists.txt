@@ -33,6 +33,7 @@ add_custom_command(
 qt_standard_project_setup(REQUIRES 6.5)
 qt_add_executable(minelinux-shell
     src/main.cpp
+    src/ApplicationCatalog.cpp src/ApplicationCatalog.h
     src/SystemBridge.cpp src/SystemBridge.h
     src/LabwcWindowTracker.cpp src/LabwcWindowTracker.h
     ${WLR_PROTOCOL_CODE} ${WLR_PROTOCOL_HEADER}
