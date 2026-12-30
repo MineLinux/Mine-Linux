@@ -1,0 +1,22 @@
+pkgname=minelinux-update
+pkgver=0.1.0
+pkgrel=1
+pkgdesc='Password-free, signature-verified routine rolling updates for MineLinux'
+arch=('any')
+url='https://github.com/MineLinux/Mine-Linux'
+license=('GPL-3.0-or-later')
+depends=('pacman' 'systemd' 'polkit')
+source=(
+  'mine-update'
+  'mine-update.service'
+  'mine-update.timer'
+  '50-mine-update.rules'
+)
+sha256sums=('SKIP' 'SKIP' 'SKIP' 'SKIP')
+
+package() {
+  install -Dm755 "$srcdir/mine-update" "$pkgdir/usr/bin/mine-update"
+  install -Dm644 "$srcdir/mine-update.service" "$pkgdir/usr/lib/systemd/system/mine-update.service"
+  install -Dm644 "$srcdir/mine-update.timer" "$pkgdir/usr/lib/systemd/system/mine-update.timer"
+  install -Dm644 "$srcdir/50-mine-update.rules" "$pkgdir/usr/share/polkit-1/rules.d/50-mine-update.rules"
+}
