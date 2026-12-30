@@ -212,3 +212,23 @@ must still pass before any item is marked tested.
 3. Confirm BIOS and UEFI QEMU boots both emit the required live-health marker.
 4. Compare two independent builds before claiming bit-for-bit reproducibility.
 5. Keep installer, physical GPU and hardware-specific release qualification open.
+
+
+## Follow-up status — 2026-12-30
+
+| Finding | Status | Evidence / remaining work |
+|---|---|---|
+| ISO-01 PR workflow trigger | Fixed | `.github/workflows/archiso.yml` now includes `pull_request` for `archiso-integration`. |
+| ISO-02 active HTTPS mirror validation | Fixed | Build checks active HTTPS `Server =` entries, validates the Arch `$repo/os/$arch` template, and probes the configured geo mirror endpoint. |
+| ISO-03 configurable local repository URL | Fixed | Local repository URL is derived from the configured build root; live pacman config is checked to ensure build-only URLs do not leak. |
+| ISO-04 cleanup path safety | Fixed, regression-tested | Custom roots nested inside the source tree are rejected; desktop CI #269 passed `check-iso-build-paths.sh`. |
+| ISO-05 pinned toolchain/snapshot | Fixed | Arch container digest, Archiso source commit/package version and ALA snapshot are pinned in build inputs. |
+| ISO-06 reproducible timestamp | Fixed | `SOURCE_DATE_EPOCH` must be supplied from the exact source commit; no current-time fallback is accepted. |
+| ISO-07 guest service/recovery/update coverage | Implemented; ISO run pending | QEMU guest health checks cover SDDM, NetworkManager, Bluetooth, PipeWire/WirePlumber, Mine Update read-only transaction, Mine Welcome PolicyKit application, installed assets and the recovery terminal. |
+| ISO-08 structured readiness signal | Fixed | Guest health check emits a structured PASS/FAIL marker over the serial console; OCR remains only for visual greeter/Welcome detection. |
+| ISO-09 package provenance | Fixed | Exact single package artifact, package identity and SHA-256 are checked; build and package manifests record provenance. |
+| ISO-10 installer/install validation | Open blocker | No real installer is present. The ISO must not expose an install option until a safe installer exists and disk installation/reboot tests pass. |
+| ISO-11 package artifact glob | Fixed | Package discovery matches the versioned x86_64 package rather than a hard-coded release number. |
+| ISO-12 privileged container | Needs documented least-privilege review | Archiso currently runs in a privileged container for loop/mount operations. Do not weaken this blindly; document the exact required capabilities or replace with a tested narrower configuration. |
+
+The desktop CI test suite passed in run #269, including the path-safety and original SVG asset checks. The MLR package workflow passed in run #33 for `minelinux-shell 0.7.0-12`, with SHA-256 and both SVG package paths verified. ISO run #267 is currently running the corrected sysusers fixture and full ISO pipeline. The BIOS/UEFI QEMU validation result is not yet available; no release ISO is declared validated.
