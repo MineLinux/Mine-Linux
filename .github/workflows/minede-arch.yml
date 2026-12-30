@@ -34,7 +34,7 @@ jobs:
       - name: Check out source
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          ref: feat/minede-arch-compatible
 
       - name: Configure MineDE
         run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
@@ -104,11 +104,18 @@ jobs:
           EOF
           echo "MINEDE_PROFILE=$profile" >> "$GITHUB_ENV"
 
+      - name: Validate generated Archiso profile
+        run: |
+          set -euo pipefail
+          test -d "$MINEDE_PROFILE/airootfs"
+          test -f "$MINEDE_PROFILE/profiledef.sh"
+          grep -qx 'minelinux-desktop' "$MINEDE_PROFILE/packages.x86_64"
+
       - name: Build bootable Arch Linux ISO containing MineDE
         run: |
           set -euo pipefail
           mkdir -p "$GITHUB_WORKSPACE/out"
-          mkarchiso -v -w "$RUNNER_TEMP/minede-archiso-work" -o "$GITHUB_WORKSPACE/out" "$MINede_PROFILE"
+          mkarchiso -v -w "$RUNNER_TEMP/minede-archiso-work" -o "$GITHUB_WORKSPACE/out" "$MINEDE_PROFILE"
 
       - name: Verify ISO structure and checksum
         run: |
