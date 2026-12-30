@@ -469,3 +469,11 @@ Append chronological entries. Record exact commands, environment, exit status, r
 - MLR package workflow run #33 completed successfully. Built package: `minelinux-shell-0.7.0-12-x86_64.pkg.tar.zst`. SHA-256 verification passed; package manifest checks confirmed `mine-hotbar.svg` and `mine-panorama.svg` are included. Artifact `minde-arch-package` is available with one-day retention (artifact digest: `sha256:5bc7530b361a5b5f22207f904f66639e25742a9ac3e873eed812bf0fdf488c1d`).
 - ISO run #265 completed source checks and desktop build/tests, including the new configurable-path test, then failed at the sysusers fixture step. The explicit config path was incorrectly resolved from the host root despite `--root`; corrected in commit `533d1aed` by letting systemd-sysusers discover the config under the supplied root.
 - Removed duplicate SDDM display-manager symlink and validation blocks in `iso/build-iso.sh`. Latest ISO run #267 includes the sysusers correction and is pending. No BIOS/UEFI ISO validation pass is claimed yet.
+
+
+## 2026-12-30 — Mine Settings asynchronous state repair
+
+- `MineSettings.qml`: `syncSelections()` now re-reads current network, Bluetooth and display models inside the deferred `Qt.callLater` callback. This removes stale captured-list selection updates when asynchronous bridge replies arrive close together.
+- `MineSettings.qml`: audio slider now retains an optimistic pending volume value through release until the bridge reports the target volume or an unavailable state; the binding no longer snaps back to stale backend volume while the command is in flight.
+- Bumped source and MLR package release to `0.7.0-13` to include the settings fix.
+- Verification pending: desktop CI #274, MLR package build #34 and final ISO/BIOS/UEFI workflow. The previous desktop suite passed in #269; the new asynchronous-state change still needs its own CI pass.
