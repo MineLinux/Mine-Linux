@@ -47,6 +47,12 @@ for _ in $(seq 1 120); do
 done
 if [[ "$live_audio_ready" -ne 1 ]]; then
     failures+=("PipeWire/WirePlumber live user services")
+else
+    # Exercise the same pkexec/PolicyKit path used by Mine Welcome. This runs
+    # only in disposable QEMU guests and applies the wizard's safe defaults.
+    if ! runuser -u mine-live -- env XDG_RUNTIME_DIR="/run/user/$live_uid" DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$live_uid/bus" /usr/bin/pkexec /usr/lib/minelinux/apply-welcome-settings en_US.UTF-8 Default "System default" >/var/log/minelinux-qemu-welcome-settings.log 2>&1; then
+        failures+=("Mine Welcome PolicyKit settings application")
+    fi
 fi
 
 if (("${#failures[@]}" == 0)); then
