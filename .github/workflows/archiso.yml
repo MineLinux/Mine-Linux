@@ -116,6 +116,11 @@ jobs:
               cmake -S desktop -B build/desktop -G Ninja -DCMAKE_BUILD_TYPE=Release
               cmake --build build/desktop --parallel 2
               bash desktop/tests/check-source.sh
+              bash desktop/tests/service-integration-smoke.sh build/desktop/minelinux-service-bridge-test
+              bash desktop/tests/live-labwc-smoke.sh build/desktop/minelinux-shell
+              bash desktop/tests/smoke-offscreen.sh build/desktop/minelinux-shell
+              bash desktop/tests/check-autostart.sh
+              bash desktop/tests/check-welcome-settings.sh
               for script in iso/build-iso.sh iso/qemu-smoke.sh desktop/scripts/mine-update desktop/tests/sddm-greeter-smoke.sh; do bash -n "$script"; done
               bash desktop/scripts/mine-update --help
               /usr/lib/qt6/bin/qmllint desktop/sddm-theme/Main.qml
@@ -139,6 +144,8 @@ jobs:
               grep -q "user != root" /workspace/iso/overlay/airootfs/etc/minelinux/sddm-live.pam
               grep -q "PRETTY_NAME=\"MineLinux Live Environment\"" /workspace/iso/overlay/airootfs/etc/minelinux/os-release
               grep -q "^u mine-live 1000 " /workspace/iso/overlay/airootfs/etc/sysusers.d/minelinux-live.conf
+              grep -q "MINELINUX_QEMU_SYSTEM_HEALTH=PASS" /workspace/iso/overlay/airootfs/usr/lib/minelinux/live-healthcheck
+              grep -q "geo.mirror.pkgbuild.com" /workspace/iso/overlay/airootfs/etc/pacman.d/mirrorlist
               mkdir -p /workspace/desktop
               cp minelinux-shell-*.pkg.tar.* /workspace/desktop/
               cd /workspace
@@ -267,8 +274,10 @@ jobs:
           sha256sum -c out/*.sha256
           test -s out/qemu-bios-greeter.txt
           test -s out/qemu-bios-desktop.txt
+          test -s out/qemu-bios-health.txt
           test -s out/qemu-uefi-greeter.txt
           test -s out/qemu-uefi-desktop.txt
+          test -s out/qemu-uefi-health.txt
       - name: Upload validated ISO and diagnostics
         uses: actions/upload-artifact@v4
         with:
