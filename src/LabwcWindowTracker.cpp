@@ -108,6 +108,7 @@ void LabwcWindowTracker::managerToplevel(void *data,
 {
     auto *self = static_cast<LabwcWindowTracker *>(data);
     self->m_windows.insert(handle, WindowState{});
+    self->m_windowOrder.append(handle);
     zwlr_foreign_toplevel_handle_v1_add_listener(handle, &handleListener, self);
     self->publishChange();
 }
@@ -118,6 +119,7 @@ void LabwcWindowTracker::managerFinished(void *data, zwlr_foreign_toplevel_manag
     for (auto *handle : self->m_windows.keys())
         zwlr_foreign_toplevel_handle_v1_destroy(handle);
     self->m_windows.clear();
+    self->m_windowOrder.clear();
     self->m_manager = nullptr;
     emit self->availabilityChanged();
     self->publishChange();
@@ -163,6 +165,7 @@ void LabwcWindowTracker::handleClosed(void *data, zwlr_foreign_toplevel_handle_v
 {
     auto *self = static_cast<LabwcWindowTracker *>(data);
     self->m_windows.remove(handle);
+    self->m_windowOrder.removeAll(handle);
     zwlr_foreign_toplevel_handle_v1_destroy(handle);
     self->publishChange();
 }
@@ -190,24 +193,39 @@ void LabwcWindowTracker::publishChange() { emit windowsChanged(); }
 void LabwcWindowTracker::requestForApp(const QString &appId, int operation)
 {
     if (!available()) return;
-    for (auto it = m_windows.cbegin(); it != m_windows.cend(); ++it) {
-        if (it->appId != appId) continue;
-        auto *handle = it.key();
-        switch (operation) {
-        case Activate:
-            if (m_seat) zwlr_foreign_toplevel_handle_v1_activate(handle, m_seat);
-            break;
-        case Close:
-            zwlr_foreign_toplevel_handle_v1_close(handle);
-            break;
-        case Minimize:
-            zwlr_foreign_toplevel_handle_v1_set_minimized(handle);
-            break;
-        case Maximize:
-            if (it->maximized) zwlr_foreign_toplevel_handle_v1_unset_maximized(handle);
-            else zwlr_foreign_toplevel_handle_v1_set_maximized(handle);
+    zwlr_foreign_toplevel_handle_v1 *target = nullptr;
+    for (auto *handle : std::as_const(m_windowOrder)) {
+        const auto state = m_windows.constFind(handle);
+        if (state != m_windows.cend() && state->appId == appId && state->activated) {
+            target = handle;
             break;
         }
+    }
+    if (!target) {
+        for (auto it = m_windowOrder.crbegin(); it != m_windowOrder.crend(); ++it) {
+            const auto state = m_windows.constFind(*it);
+            if (state != m_windows.cend() && state->appId == appId) {
+                target = *it;
+                break;
+            }
+        }
+    }
+    if (!target) return;
+    const auto state = m_windows.constFind(target);
+    switch (operation) {
+    case Activate:
+        if (m_seat) zwlr_foreign_toplevel_handle_v1_activate(target, m_seat);
+        break;
+    case Close:
+        zwlr_foreign_toplevel_handle_v1_close(target);
+        break;
+    case Minimize:
+        zwlr_foreign_toplevel_handle_v1_set_minimized(target);
+        break;
+    case Maximize:
+        if (state->maximized) zwlr_foreign_toplevel_handle_v1_unset_maximized(target);
+        else zwlr_foreign_toplevel_handle_v1_set_maximized(target);
+        break;
     }
     wl_display_flush(m_display);
 }
