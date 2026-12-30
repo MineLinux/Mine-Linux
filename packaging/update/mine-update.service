@@ -1,0 +1,13 @@
+[Unit]
+Description=MineLinux signed rolling system update
+Documentation=https://github.com/MineLinux/Mine-Linux
+Wants=network-online.target
+After=network-online.target
+ConditionPathExists=/usr/bin/pacman
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/pacman -Syu --noconfirm --needed
+Nice=10
+IOSchedulingClass=best-effort
+IOSchedulingPriority=7
