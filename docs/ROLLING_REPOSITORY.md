@@ -36,6 +36,7 @@ In the **MineLinux/Mine-Linux** source repository:
 
 - Secret `MINE_REPOSITORY_TOKEN`: a fine-grained token with Contents: Read and write access only to `MineLinux/MineLinux-Repository`.
 - Secret `MINE_REPO_PRIVATE_KEY`: ASCII-armored private GPG signing key. Use the existing MineLinux Repository Signing key. Never commit or paste the private key.
+- Secret `MINE_REPO_KEY_PASSPHRASE`: passphrase for that encrypted signing key. Add it directly in GitHub Actions secrets; never share it in chat or commit it.
 - Variable `MINE_REPO_KEY_ID`: full signing-key fingerprint.
 - Create environments `mine-repository-development` and `mine-repository-stable`; protect stable with required reviewers and restrict development deployment to `feat/mine-rolling-repository`.
 
