@@ -1,4 +1,4 @@
-name: MineDE Arch Linux build
+name: MineDE Arch Linux build and VM test ISO
 
 on:
   push:
@@ -10,6 +10,7 @@ on:
       - 'src/**'
       - 'qml/**'
       - 'packaging/arch/**'
+      - 'packaging/archiso/**'
       - 'tests/**'
       - '.github/workflows/minede-arch.yml'
   workflow_dispatch:
@@ -26,40 +27,104 @@ jobs:
     runs-on: ubuntu-latest
     container:
       image: archlinux:latest
+      options: --privileged
     steps:
-      - name: Install Arch build dependencies
+      - name: Install Arch build and ISO dependencies
         run: |
           pacman -Syu --noconfirm
-          pacman -S --noconfirm --needed base-devel cmake ninja pkgconf qt6-base qt6-declarative qt6-wayland wayland wlr-protocols labwc
+          pacman -S --noconfirm --needed base-devel cmake ninja pkgconf qt6-base qt6-declarative qt6-wayland wayland wlr-protocols labwc git archiso pacman-contrib
+
       - name: Check out source
         uses: actions/checkout@v4
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
-      - name: Configure
+
+      - name: Configure MineDE
         run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
-      - name: Build
+
+      - name: Compile MineDE
         run: cmake --build build --parallel
-      - name: Run source contract tests
+
+      - name: Run MineDE source contract tests
         run: ctest --test-dir build --output-on-failure
-      - name: Verify install manifest
+
+      - name: Verify staged installation
         run: DESTDIR="$PWD/stage" cmake --install build
-      - name: Install Git for the VCS package source
-        run: pacman -S --noconfirm --needed git
+
       - name: Build Arch package as an unprivileged user
         run: |
           useradd --create-home --shell /bin/bash builder
           chown -R builder:builder "$GITHUB_WORKSPACE"
           su builder -s /bin/bash -c "cd '$GITHUB_WORKSPACE/packaging/arch' && makepkg --syncdeps --noconfirm --cleanbuild"
-      - name: Generate package checksum
+
+      - name: Verify Arch package contents
         run: |
-          cd packaging/arch
-          sha256sum ./*.pkg.tar.zst > SHA256SUMS
-      - name: Upload Arch package for manual testing
+          package="$(find packaging/arch -maxdepth 1 -name '*.pkg.tar.zst' -print -quit)"
+          test -n "$package"
+          pacman -Qip "$package"
+          bsdtar -tf "$package" | grep -E 'usr/bin/minede-shell|usr/bin/minede-session|wayland-sessions/minede.desktop'
+
+      - name: Publish short-lived Arch package artifact
         uses: actions/upload-artifact@v4
         with:
           name: minede-arch-package
+          path: packaging/arch/*.pkg.tar.zst
+          retention-days: 1
+          if-no-files-found: error
+
+      - name: Create temporary local pacman repository for Archiso
+        run: |
+          set -euo pipefail
+          repo_dir=/tmp/minede-repo
+          mkdir -p "$repo_dir"
+          cp packaging/arch/*.pkg.tar.zst "$repo_dir/"
+          repo-add "$repo_dir/minede-local.db.tar.gz" "$repo_dir"/*.pkg.tar.zst
+          profile="$RUNNER_TEMP/minede-archiso-profile"
+          mkdir -p "$profile"
+          cp -a /usr/share/archiso/configs/releng/. "$profile/"
+          cat >> "$profile/pacman.conf" <<EOF
+
+          [minede-local]
+          SigLevel = Optional TrustAll
+          Server = file://$repo_dir
+          EOF
+          cat packaging/archiso/minede/packages.extra >> "$profile/packages.x86_64"
+          cp -a packaging/archiso/minede/airootfs/. "$profile/airootfs/"
+          cat >> "$profile/profiledef.sh" <<EOF
+
+          # MineDE test image identity (overrides upstream releng defaults).
+          iso_name="archlinux-minede"
+          iso_label="ARCHMINED"
+          iso_publisher="MineDE Arch Test"
+          iso_application="MineDE Arch Test Environment"
+          iso_version="0.2.${GITHUB_RUN_NUMBER}"
+          install_dir="arch"
+          EOF
+          echo "MINede_PROFILE=$profile" >> "$GITHUB_ENV"
+
+      - name: Build bootable Arch Linux ISO containing MineDE
+        run: |
+          set -euo pipefail
+          mkdir -p "$GITHUB_WORKSPACE/out"
+          mkarchiso -v -w "$RUNNER_TEMP/minede-archiso-work" -o "$GITHUB_WORKSPACE/out" "$MINede_PROFILE"
+
+      - name: Verify ISO structure and checksum
+        run: |
+          set -euo pipefail
+          iso="$(find out -maxdepth 1 -type f -name '*.iso' -print -quit)"
+          test -n "$iso"
+          test -s "$iso"
+          file "$iso"
+          xorriso -indev "$iso" -report_el_torito plain
+          sha256sum "$iso" | tee "$iso.sha256"
+          sha256sum -c "$iso.sha256"
+
+      - name: Upload MineDE Arch VM test ISO
+        uses: actions/upload-artifact@v4
+        with:
+          name: minede-arch-vm-iso
           path: |
-            packaging/arch/*.pkg.tar.zst
-            packaging/arch/SHA256SUMS
+            out/*.iso
+            out/*.sha256
           retention-days: 1
           if-no-files-found: error
