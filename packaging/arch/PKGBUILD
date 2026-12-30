@@ -1,8 +1,8 @@
-pkgname=minelinux-desktop
+pkgname=mlde
 pkgver=0.2.0
 pkgrel=1
-pkgdesc='MineDE Qt 6/QML Wayland desktop shell for Arch Linux'
-arch=('x86_64' 'aarch64')
+pkgdesc='MineLinux Desktop Environment (MineDE), a Qt 6/QML Wayland desktop shell'
+arch=('x86_64')
 url='https://github.com/MineLinux/Mine-Linux'
 license=('GPL-3.0-or-later')
 depends=(
@@ -23,19 +23,19 @@ optdepends=(
   'xorg-xwayland: XWayland support for legacy X11 applications'
 )
 makedepends=('cmake' 'ninja' 'pkgconf' 'wlr-protocols')
-source=("minelinux-desktop::git+https://github.com/MineLinux/Mine-Linux.git#branch=feat/minede-arch-compatible")
+source=("mlde::git+https://github.com/MineLinux/Mine-Linux.git#branch=feat/minede-arch-compatible")
 sha256sums=('SKIP')
 
 build() {
-  cmake -S "$srcdir/minelinux-desktop" -B "$srcdir/minelinux-desktop/build" \
+  cmake -S "$srcdir/mlde" -B "$srcdir/mlde/build" \
     -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr
-  cmake --build "$srcdir/minelinux-desktop/build"
+  cmake --build "$srcdir/mlde/build"
 }
 
 check() {
-  ctest --test-dir "$srcdir/minelinux-desktop/build" --output-on-failure
+  ctest --test-dir "$srcdir/mlde/build" --output-on-failure
 }
 
 package() {
-  DESTDIR="$pkgdir" cmake --install "$srcdir/minelinux-desktop/build"
+  DESTDIR="$pkgdir" cmake --install "$srcdir/mlde/build"
 }
