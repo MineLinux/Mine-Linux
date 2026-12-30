@@ -138,8 +138,8 @@ jobs:
               mkdir -p "$sysusers_root/etc/sysusers.d"
               cp iso/overlay/airootfs/etc/sysusers.d/minelinux-live.conf "$sysusers_root/etc/sysusers.d/"
               systemd-sysusers --root="$sysusers_root" /etc/sysusers.d/minelinux-live.conf
-              grep -q "^mine-live:" "$sysusers_root/etc/passwd"
-              grep -q "^mine-live:" "$sysusers_root/etc/group"
+              grep -q "^mine-live:x:1000:1000:" "$sysusers_root/etc/passwd"
+              grep -q "^mine-live:x:1000:" "$sysusers_root/etc/group"
               grep -Fq "/home/mine-live:/usr/bin/bash" "$sysusers_root/etc/passwd"
               rm -rf -- "$sysusers_root"
               bash desktop/scripts/mine-update --help
