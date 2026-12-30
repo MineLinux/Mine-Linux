@@ -3,7 +3,7 @@
 # independently verified signing key trusted by pacman.
 set -euo pipefail
 
-package="${MLR_TEST_PACKAGE:-minede}"
+package="${MLR_TEST_PACKAGE:-mlde}"
 repo_name="${MLR_PACMAN_REPO:-mine-linux}"
 expected_version="${MLR_EXPECTED_VERSION:-}"
 
@@ -11,7 +11,7 @@ if [[ $EUID -ne 0 ]]; then
   echo "Run this smoke test as root inside the disposable Arch VM." >&2
   exit 1
 fi
-if ! grep -Eq "^\[$repo_name\]$" /etc/pacman.conf; then
+if ! grep -Eq "^\\[$repo_name\\]$" /etc/pacman.conf; then
   echo "Repository [$repo_name] is missing from /etc/pacman.conf." >&2
   exit 1
 fi
