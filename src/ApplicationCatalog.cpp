@@ -199,10 +199,16 @@ bool ApplicationCatalog::launch(const QString &appId)
         return false;
     }
 
+    recordRecent(appId);
+    return true;
+}
+
+void ApplicationCatalog::recordRecent(const QString &appId)
+{
+    if (!m_entries.contains(appId)) return;
     m_recent.removeAll(appId);
     m_recent.prepend(appId);
     while (m_recent.size() > 12) m_recent.removeLast();
     savePreferences();
     emit catalogChanged();
-    return true;
 }
