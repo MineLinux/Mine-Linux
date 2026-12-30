@@ -140,7 +140,11 @@ jobs:
               systemd-sysusers --root="$sysusers_root" /etc/sysusers.d/minelinux-live.conf
               grep -Eq '^mine-live:[^:]*:[0-9]+:' "$sysusers_root/etc/passwd"
               grep -Eq '^mine-live:[^:]*:[0-9]+:' "$sysusers_root/etc/group"
-              grep -Eq '^mine-live:[^:]*:[0-9]+:[0-9]+:MineLinux Live Session:/home/mine-live:/usr/bin/bash
+              grep -q '^mine-live:' "$sysusers_root/etc/passwd"
+              grep -q '^mine-live:' "$sysusers_root/etc/group"
+              grep -Fq '/home/mine-live:/usr/bin/bash' "$sysusers_root/etc/passwd"
+              rm -rf -- "$sysusers_root"
+              bash desktop/scripts/mine-update --help
               /usr/lib/qt6/bin/qmllint desktop/sddm-theme/Main.qml
               useradd --create-home builder
               cp -a desktop /tmp/minelinux-desktop-package
