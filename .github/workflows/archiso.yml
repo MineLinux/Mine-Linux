@@ -70,7 +70,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ${{ runner.temp }}/minelinux-pacman-cache
-          key: arch-pacman-${{ hashFiles('iso/build-inputs.env', 'desktop/PKGBUILD') }}
+          key: arch-pacman-${{ hashFiles('iso/build-inputs.env', 'iso/build-iso.sh', 'desktop/PKGBUILD') }}
           restore-keys: |
             arch-pacman-
       - name: Build ISO in Arch Linux
@@ -124,10 +124,8 @@ jobs:
               chown -R builder:builder /tmp/minelinux-desktop-package
               cd /tmp/minelinux-desktop-package
               runuser -u builder -- makepkg --noconfirm --clean
-              shopt -s nullglob
-              packages=(minelinux-shell-*.pkg.tar.*)
-              packages=("${packages[@]/#debug/}")
-              [[ "${#packages[@]}" -eq 1 ]] || { echo "Expected one MineLinux shell package, found ${#packages[@]}" >&2; exit 1; }
+              mapfile -t packages < <(find . -maxdepth 1 -type f -name "minelinux-shell-*.pkg.tar.*" ! -name "*debug*" -print)
+              [[ "${#packages[@]}" -eq 1 ]] || { echo "Expected one MineLinux shell package, found ${#packages[@]}" >&2; printf "%s\\n" "${packages[@]}" >&2; exit 1; }
               pkg="${packages[0]}"
               pacman -U --noconfirm "$pkg"
               test -f /etc/sddm.conf.d/10-minelinux-theme.conf
