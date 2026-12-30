@@ -42,28 +42,31 @@ grep -Eq "^[#[:space:]]*${locale}[[:space:]]+UTF-8([[:space:]]|$)" /etc/locale.g
     echo "Requested locale is not available in /etc/locale.gen." >&2
     exit 1
 }
-sed -i -E "s/^[#[:space:]]*(${locale}[[:space:]]+UTF-8)/\\1/" /etc/locale.gen
-locale-gen
-localectl set-locale "LANG=$locale"
-if ! localectl list-keymaps | grep -Fxq "$keymap"; then
+localectl list-keymaps | grep -Fxq "$keymap" || {
     echo "Requested console keymap is not installed: $keymap" >&2
     exit 1
-fi
-localectl set-keymap "$keymap"
+}
 if [[ "$timezone" != "System default" ]]; then
     timedatectl list-timezones | grep -Fxq "$timezone" || {
         echo "Requested timezone is not installed: $timezone" >&2
         exit 1
     }
-    timedatectl set-timezone "$timezone"
 fi
-
-# Apply the selected XKB layout to this user's future labwc sessions as well.
 [[ "${PKEXEC_UID:-}" =~ ^[0-9]+$ ]] || { echo "Authorization service did not identify the requesting user." >&2; exit 1; }
 passwd_entry="$(getent passwd "$PKEXEC_UID")"
 [[ -n "$passwd_entry" ]] || { echo "Could not resolve the requesting user." >&2; exit 1; }
 IFS=: read -r account _ uid gid _ home _ <<< "$passwd_entry"
 [[ -d "$home" && "$uid" == "$PKEXEC_UID" ]] || { echo "Invalid requesting user home directory." >&2; exit 1; }
+
+sed -i -E "s/^[#[:space:]]*(${locale}[[:space:]]+UTF-8)/\\1/" /etc/locale.gen
+locale-gen
+localectl set-locale "LANG=$locale"
+localectl set-keymap "$keymap"
+if [[ "$timezone" != "System default" ]]; then
+    timedatectl set-timezone "$timezone"
+fi
+
+# Apply the selected XKB layout to this user's future labwc sessions as well.
 config_dir="$home/.config/labwc"
 config_file="$config_dir/environment"
 install -d -m 0700 -o "$uid" -g "$gid" "$config_dir"
