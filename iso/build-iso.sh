@@ -339,6 +339,21 @@ else
     echo "Archiso did not retain the package database at the expected path." >&2
     exit 1
 fi
+BUILT_PACKAGE_ID="$(pacman -Qp "$REPO_DIR/$PACKAGE_NAME")"
+INSTALLED_PACKAGE_ID="$(pacman --config "$AIROOTFS/etc/pacman.conf" --root "$AIROOTFS" --dbpath "$AIROOTFS/var/lib/pacman" -Q minelinux-shell)"
+[[ "$INSTALLED_PACKAGE_ID" == "$BUILT_PACKAGE_ID" ]] || {
+    echo "The live rootfs MineLinux package does not match the exact validated build artifact." >&2
+    printf "Built: %s\\nInstalled: %s\\n" "$BUILT_PACKAGE_ID" "$INSTALLED_PACKAGE_ID" >&2
+    exit 1
+}
+test -x "$AIROOTFS/usr/lib/minelinux/apply-welcome-settings" || {
+    echo "Mine Welcome system settings helper is missing from the live rootfs." >&2
+    exit 1
+}
+test -s "$AIROOTFS/usr/share/polkit-1/actions/org.minelinux.apply-welcome-settings.policy" || {
+    echo "Mine Welcome PolicyKit action is missing from the live rootfs." >&2
+    exit 1
+}
 
 ISO="$(find "$OUT_DIR" -maxdepth 1 -type f -name "*.iso" -print -quit)"
 test -n "$ISO" || { echo "No ISO was generated." >&2; exit 1; }
