@@ -1,15 +1,6 @@
 name: MineDE rolling pacman repository
 
 on:
-  push:
-    branches: [feat/minede-arch-compatible]
-    paths:
-      - 'src/**'
-      - 'qml/**'
-      - 'CMakeLists.txt'
-      - 'packaging/arch/**'
-      - 'packaging/update/**'
-      - '.github/workflows/mine-repository.yml'
   pull_request:
     paths:
       - 'src/**'
@@ -17,6 +8,7 @@ on:
       - 'CMakeLists.txt'
       - 'packaging/arch/**'
       - 'packaging/update/**'
+      - 'tests/**'
       - '.github/workflows/mine-repository.yml'
   workflow_dispatch:
     inputs:
@@ -31,7 +23,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: mine-repository-${{ github.event.inputs.channel || 'development' }}
+  group: mine-repository-${{ github.event.inputs.channel || 'validation' }}
   cancel-in-progress: false
 
 jobs:
@@ -55,6 +47,7 @@ jobs:
         run: |
           set -euo pipefail
           bash -n "$RUNNER_TEMP/source/tests/check-repository-config.sh"
+          bash -n "$RUNNER_TEMP/source/tests/arch-vm-repository-smoke.sh"
           bash -n "$RUNNER_TEMP/source/packaging/update/mine-update"
           cat > "$RUNNER_TEMP/pacman.conf" <<'EOF'
           [options]
@@ -66,11 +59,16 @@ jobs:
           bash "$RUNNER_TEMP/source/tests/check-repository-config.sh" "$RUNNER_TEMP/pacman.conf"
           useradd --create-home builder
           chown -R builder:builder "$RUNNER_TEMP/source"
-          su builder -s /bin/bash -c "cd '$RUNNER_TEMP/source/packaging/arch' && makepkg --printsrcinfo >/dev/null"
+          su builder -s /bin/bash -c "cd '$RUNNER_TEMP/source/packaging/arch' && makepkg --printsrcinfo > '$RUNNER_TEMP/mlde.SRCINFO'"
+          grep -Fx 'pkgname = mlde' "$RUNNER_TEMP/mlde.SRCINFO"
+          if grep -Eq '^pkgname = (minelinux-desktop|minede)$' "$RUNNER_TEMP/mlde.SRCINFO"; then
+            echo "Legacy MineDE package name remains in PKGBUILD." >&2
+            exit 1
+          fi
           su builder -s /bin/bash -c "cd '$RUNNER_TEMP/source/packaging/update' && makepkg --printsrcinfo >/dev/null"
 
   build-sign-publish:
-    if: github.event_name != 'pull_request'
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     container:
       image: archlinux:latest
@@ -106,10 +104,14 @@ jobs:
           MINE_REPO_KEY_ID: ${{ vars.MINE_REPO_KEY_ID }}
         run: |
           set -euo pipefail
-          install -d -m700 "$HOME/.gnupg"
+          export GNUPGHOME="$RUNNER_TEMP/mine-repo-gnupg"
+          install -d -m700 "$GNUPGHOME"
           printf '%s' "$MINE_REPO_PRIVATE_KEY" | gpg --batch --import
           gpg --batch --list-secret-keys "$MINE_REPO_KEY_ID"
-          echo "MINE_REPO_KEY_ID=$MINE_REPO_KEY_ID" >> "$GITHUB_ENV"
+          {
+            echo "GNUPGHOME=$GNUPGHOME"
+            echo "MINE_REPO_KEY_ID=$MINE_REPO_KEY_ID"
+          } >> "$GITHUB_ENV"
 
       - name: Build MineDE and updater packages
         run: |
@@ -152,8 +154,6 @@ jobs:
           set -euo pipefail
           channel="${{ github.event.inputs.channel || 'development' }}"
           case "$channel" in stable|development) ;; *) echo "Invalid channel: $channel" >&2; exit 1 ;; esac
-          install -d -m700 "$RUNNER_TEMP/publish-home"
-          export HOME="$RUNNER_TEMP/publish-home"
           git config --global user.name "MineLinux Repository Bot"
           git config --global user.email "actions@users.noreply.github.com"
           git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$MINE_REPOSITORY_TOKEN" | base64 -w0)" clone --depth=1 https://github.com/MineLinux/MineLinux-Repository.git "$RUNNER_TEMP/publish"
