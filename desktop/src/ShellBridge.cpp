@@ -374,22 +374,23 @@ QString ShellBridge::welcomeSettingsStatus() const
     return m_welcomeSettingsStatus;
 }
 
-void ShellBridge::applyWelcomeSettings(const QString &locale, const QString &keymap, const QString &timezone)
+void ShellBridge::applyWelcomeSettings(const QString &locale, const QString &keyboard, const QString &timezone)
 {
     static const QSet<QString> allowedLocales {
         QStringLiteral("en_US.UTF-8"), QStringLiteral("en_GB.UTF-8"),
         QStringLiteral("hi_IN.UTF-8"), QStringLiteral("ml_IN.UTF-8"),
         QStringLiteral("ta_IN.UTF-8"), QStringLiteral("bn_IN.UTF-8")
     };
-    static const QSet<QString> allowedKeymaps {
-        QStringLiteral("us"), QStringLiteral("uk"), QStringLiteral("in")
+    static const QSet<QString> allowedKeyboards {
+        QStringLiteral("English (US)"), QStringLiteral("English (UK)"),
+        QStringLiteral("Malayalam"), QStringLiteral("Hindi"), QStringLiteral("Tamil")
     };
     static const QSet<QString> allowedTimezones {
         QStringLiteral("System default"), QStringLiteral("Asia/Kolkata"),
         QStringLiteral("UTC"), QStringLiteral("Europe/London"),
         QStringLiteral("America/New_York"), QStringLiteral("Asia/Tokyo")
     };
-    if (!allowedLocales.contains(locale) || !allowedKeymaps.contains(keymap) ||
+    if (!allowedLocales.contains(locale) || !allowedKeyboards.contains(keyboard) ||
         !allowedTimezones.contains(timezone)) {
         m_welcomeSettingsStatus = QStringLiteral("One or more setup choices are not supported.");
         emit welcomeSettingsStatusChanged();
@@ -406,7 +407,7 @@ void ShellBridge::applyWelcomeSettings(const QString &locale, const QString &key
     emit welcomeSettingsStatusChanged();
     auto *process = new QProcess(this);
     process->setProgram(QStringLiteral("/usr/bin/pkexec"));
-    process->setArguments({helper, locale, keymap, timezone});
+    process->setArguments({helper, locale, keyboard, timezone});
     connect(process, &QProcess::finished, this,
             [this, process](int code, QProcess::ExitStatus status) {
         const QString error = QString::fromLocal8Bit(process->readAllStandardError()).trimmed();
