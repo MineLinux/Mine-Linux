@@ -279,7 +279,7 @@ jobs:
         run: |
           set -euo pipefail
           test -n "$(find out -maxdepth 1 -name '*.iso' -print -quit)"
-          sha256sum -c out/*.sha256
+          (cd out && sha256sum -c *.sha256)
           test -s out/qemu-bios-greeter.txt
           test -s out/qemu-bios-desktop.txt
           test -s out/qemu-bios-health.txt
