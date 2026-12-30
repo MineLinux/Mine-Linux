@@ -118,7 +118,7 @@ jobs:
               done
               pacman -Syyuu --noconfirm --needed archlinux-keyring
               pacman -Syyuu --noconfirm --needed \
-                archiso cmake ninja qt6-base qt6-declarative qt6-wayland \
+                archiso cmake ninja qt6-base qt6-declarative qt6-wayland qt6-svg \
                 gtk3 labwc sddm xorg-server-xvfb pacman-contrib \
                 xorriso curl git qemu-desktop edk2-ovmf \
                 foot networkmanager pipewire wireplumber bluez-utils wlr-randr polkit kbd \
