@@ -1,0 +1,3 @@
+# Temporary administrative access for the MineDE live development image.
+# This rule applies only to the ephemeral liveuser account in this test ISO.
+liveuser ALL=(ALL:ALL) NOPASSWD: ALL
