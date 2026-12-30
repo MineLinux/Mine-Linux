@@ -26,8 +26,8 @@ required_files=(
   packaging/archiso/minede/packages.extra
   packaging/archiso/minede/airootfs/etc/sysusers.d/minede-live.conf
   packaging/archiso/minede/airootfs/etc/tmpfiles.d/minede-live.conf
-  packaging/archiso/minede/airootfs/etc/systemd/system/getty@tty1.service.d/autologin.conf
-  packaging/archiso/minede/airootfs/etc/profile.d/minede-session.sh
+  packaging/archiso/minede/airootfs/etc/gdm/custom.conf
+  packaging/archiso/minede/airootfs/usr/lib/systemd/system-preset/90-minede.preset
 )
 for file in "${required_files[@]}"; do
   test -s "$root/$file" || { echo "missing or empty: $file" >&2; exit 1; }
@@ -60,8 +60,10 @@ check 'setWifiEnabled' qml/Main.qml
 check 'labwc' packaging/arch/minede-session
 check '^minelinux-desktop$' packaging/archiso/minede/packages.extra
 check 'liveuser' packaging/archiso/minede/airootfs/etc/sysusers.d/minede-live.conf
-check '--autologin liveuser' packaging/archiso/minede/airootfs/etc/systemd/system/getty@tty1.service.d/autologin.conf
-check '/usr/bin/minede-session' packaging/archiso/minede/airootfs/etc/profile.d/minede-session.sh
+check 'AutomaticLogin=liveuser' packaging/archiso/minede/airootfs/etc/gdm/custom.conf
+check 'enable gdm.service' packaging/archiso/minede/airootfs/usr/lib/systemd/system-preset/90-minede.preset
+check 'gnome-shell' packaging/archiso/minede/packages.extra
+check 'gdm' packaging/archiso/minede/packages.extra
 check 'mkarchiso' .github/workflows/minede-arch.yml
 check 'minede-arch-vm-iso' .github/workflows/minede-arch.yml
 
