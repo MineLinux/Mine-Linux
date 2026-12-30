@@ -144,8 +144,10 @@ void LabwcWindowTracker::handleState(void *data,
     if (!self->m_windows.contains(handle)) return;
     auto &window = self->m_windows[handle];
     window.maximized = window.minimized = window.activated = false;
-    uint32_t *state;
-    wl_array_for_each(state, states) {
+    const auto *state = static_cast<const uint32_t *>(states->data);
+    const auto *end = reinterpret_cast<const uint32_t *>(
+        static_cast<const char *>(states->data) + states->size);
+    for (; state < end; ++state) {
         if (*state == ZWLR_FOREIGN_TOPLEVEL_HANDLE_V1_STATE_MAXIMIZED) window.maximized = true;
         if (*state == ZWLR_FOREIGN_TOPLEVEL_HANDLE_V1_STATE_MINIMIZED) window.minimized = true;
         if (*state == ZWLR_FOREIGN_TOPLEVEL_HANDLE_V1_STATE_ACTIVATED) window.activated = true;
