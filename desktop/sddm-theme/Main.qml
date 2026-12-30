@@ -3,6 +3,14 @@ import QtQuick.Controls 2.15
 
 Rectangle {
     id: root
+
+    // SDDM injects these three objects as context properties.
+    // Capture them once so the rest of the theme uses qualified references.
+    // qmllint disable unqualified
+    property var sddmApi: sddm
+    property var usersModel: userModel
+    property var sessionsModel: sessionModel
+    // qmllint enable unqualified
     anchors.fill: parent
     color: "#101820"
 
@@ -10,7 +18,7 @@ Rectangle {
     property bool authenticating: false
 
     Connections {
-        target: sddm
+        target: root.sddmApi
         function onLoginFailed() {
             root.authenticating = false
             root.loginMessage = "Login failed. Check your username and password."
@@ -90,9 +98,9 @@ Rectangle {
         ComboBox {
             id: userSelector
             width: parent.width
-            model: userModel
+            model: root.usersModel
             textRole: "name"
-            currentIndex: userModel.lastIndex >= 0 ? userModel.lastIndex : 0
+            currentIndex: root.usersModel.lastIndex >= 0 ? userModel.lastIndex : 0
             onActivated: usernameField.text = currentText
         }
 
@@ -112,9 +120,9 @@ Rectangle {
         ComboBox {
             id: sessionSelector
             width: parent.width
-            model: sessionModel
+            model: root.sessionsModel
             textRole: "name"
-            currentIndex: sessionModel.lastIndex >= 0 ? sessionModel.lastIndex : 0
+            currentIndex: root.sessionsModel.lastIndex >= 0 ? sessionModel.lastIndex : 0
         }
 
         TextField {
@@ -142,7 +150,7 @@ Rectangle {
                     return
                 root.authenticating = true
                 root.loginMessage = "Starting the temporary live session..."
-                sddm.login("mine-live", "", sessionSelector.currentIndex)
+                root.sddmApi.login("mine-live", "", sessionSelector.currentIndex)
             }
             background: Rectangle {
                 color: liveButton.down ? "#263f32" : "#1c3028"
