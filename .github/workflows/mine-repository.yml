@@ -160,7 +160,8 @@ jobs:
           cd "$RUNNER_TEMP/publish"
           mkdir -p "$channel"
           find "$channel" -mindepth 1 -maxdepth 1 -exec rm -rf -- {} +
-          cp -a "$RUNNER_TEMP/repository/." "$channel/"
+          mkdir -p "$channel/x86_64"
+          cp -a "$RUNNER_TEMP/repository/." "$channel/x86_64/"
           gpg --batch --export "$MINE_REPO_KEY_ID" > mine-linux-repository.gpg
           gpg --batch --fingerprint "$MINE_REPO_KEY_ID" > mine-linux-repository-fingerprint.txt
           cat > index.html <<'EOF'
