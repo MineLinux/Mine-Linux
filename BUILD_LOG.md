@@ -434,3 +434,11 @@ Append chronological entries. Record exact commands, environment, exit status, r
 - Bumped both source and MLR package recipes to `minelinux-shell 0.7.0-11`.
 - MLR workflow run #30 succeeded: main package built, SHA-256 verified, package file list validated and artifact promotion succeeded. Artifact ID `18247534601`; SHA-256 artifact digest `e568495f4a16b38ab61ef5d0309cd4dd5f89bef03a5965b21cd4199bc48bc296`; one-day retention.
 - Desktop CI run #239 succeeded: service bridge, live labwc, offscreen QML, recovery, Welcome allowlist, package build/install, PolicyKit/helper installation and SDDM greeter smoke all passed. SDDM QML lint emitted no warnings. ISO build and BIOS/UEFI QEMU checks remain pending.
+
+
+## 2026-12-30 — First ISO boot failure and diagnostics
+
+- ISO run #214 built the image successfully and produced the one-day checkpoint artifact. The BIOS QEMU boot then failed because SDDM did not start; the MineLinux greeter was not detected. This is a confirmed release blocker, not a successful boot test.
+- The same run revealed that the UEFI QEMU job was incorrectly restricted to manual full-build dispatches. Its condition was corrected so push and pull-request builds run UEFI as well as BIOS.
+- The QEMU health service was changed to `Type=simple` so long-running diagnostics do not hold the graphical target open. The guest health check now emits the SDDM journal to the serial diagnostics when SDDM is inactive.
+- The latest diagnostic ISO run is #226; its Arch build is in progress. A later full pipeline run #227 includes the UEFI trigger fix and serialized build concurrency. Root cause of the SDDM startup failure is not yet verified; do not approve the ISO until the next serial journal identifies and resolves it.
