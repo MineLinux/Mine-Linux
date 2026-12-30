@@ -155,7 +155,7 @@ jobs:
               grep -q "MINELINUX_QEMU_SYSTEM_HEALTH=PASS" /workspace/iso/overlay/airootfs/usr/lib/minelinux/live-healthcheck
               grep -q "geo.mirror.pkgbuild.com" /workspace/iso/overlay/airootfs/etc/pacman.d/mirrorlist
               mkdir -p /workspace/desktop
-              cp minelinux-shell-*.pkg.tar.* /workspace/desktop/
+              cp -- "$pkg" /workspace/desktop/
               cd /workspace
               bash iso/build-iso.sh
               iso="$(find /workspace/.minelinux-build/out -maxdepth 1 -type f -name "*.iso" -print -quit)"
