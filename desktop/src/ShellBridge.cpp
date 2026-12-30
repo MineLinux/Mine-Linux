@@ -368,3 +368,64 @@ bool ShellBridge::launchUpdater()
                                    {QStringLiteral("-e"), QStringLiteral("/usr/bin/mine-update"),
                                     QStringLiteral("menu")});
 }
+
+QString ShellBridge::welcomeSettingsStatus() const
+{
+    return m_welcomeSettingsStatus;
+}
+
+void ShellBridge::applyWelcomeSettings(const QString &locale, const QString &keymap, const QString &timezone)
+{
+    static const QSet<QString> allowedLocales {
+        QStringLiteral("en_US.UTF-8"), QStringLiteral("en_GB.UTF-8"),
+        QStringLiteral("hi_IN.UTF-8"), QStringLiteral("ml_IN.UTF-8"),
+        QStringLiteral("ta_IN.UTF-8"), QStringLiteral("bn_IN.UTF-8")
+    };
+    static const QSet<QString> allowedKeymaps {
+        QStringLiteral("us"), QStringLiteral("uk"), QStringLiteral("in")
+    };
+    static const QSet<QString> allowedTimezones {
+        QStringLiteral("System default"), QStringLiteral("Asia/Kolkata"),
+        QStringLiteral("UTC"), QStringLiteral("Europe/London"),
+        QStringLiteral("America/New_York"), QStringLiteral("Asia/Tokyo")
+    };
+    if (!allowedLocales.contains(locale) || !allowedKeymaps.contains(keymap) ||
+        !allowedTimezones.contains(timezone)) {
+        m_welcomeSettingsStatus = QStringLiteral("One or more setup choices are not supported.");
+        emit welcomeSettingsStatusChanged();
+        return;
+    }
+    const QString helper = QStringLiteral("/usr/lib/minelinux/apply-welcome-settings");
+    if (!QFileInfo::isExecutable(helper)) {
+        m_welcomeSettingsStatus = QStringLiteral("The system settings helper is not installed.");
+        emit welcomeSettingsStatusChanged();
+        return;
+    }
+
+    m_welcomeSettingsStatus = QStringLiteral("Applying system settings; approve the system prompt if requested.");
+    emit welcomeSettingsStatusChanged();
+    auto *process = new QProcess(this);
+    process->setProgram(QStringLiteral("/usr/bin/pkexec"));
+    process->setArguments({helper, locale, keymap, timezone});
+    connect(process, &QProcess::finished, this,
+            [this, process](int code, QProcess::ExitStatus status) {
+        const QString error = QString::fromLocal8Bit(process->readAllStandardError()).trimmed();
+        if (status == QProcess::NormalExit && code == 0) {
+            m_welcomeSettingsStatus = QStringLiteral("System settings applied.");
+        } else {
+            m_welcomeSettingsStatus = error.isEmpty()
+                ? QStringLiteral("Settings were not applied. Authentication may have been cancelled.")
+                : QStringLiteral("Settings were not applied: ") + error.left(240);
+        }
+        emit welcomeSettingsStatusChanged();
+        process->deleteLater();
+    });
+    connect(process, &QProcess::errorOccurred, this, [this, process](QProcess::ProcessError error) {
+        if (error == QProcess::FailedToStart) {
+            m_welcomeSettingsStatus = QStringLiteral("Could not start the system settings helper.");
+            emit welcomeSettingsStatusChanged();
+            process->deleteLater();
+        }
+    });
+    process->start();
+}
