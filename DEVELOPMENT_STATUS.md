@@ -1,8 +1,8 @@
 # MineLinux Development Status
 
-**Updated:** 2026-12-29  
+**Updated:** 2026-12-31  
 **Repository:** `MineLinux/Mine-Linux`  
-**Current implementation branch:** `archiso-integration`  
+**Current implementation branch:** `archiso-integration` (active integration base; incremental work is held in draft PR branches)  
 **Planning branch:** documentation/reference only; not intended to merge into main.
 
 ## Status definitions
@@ -26,7 +26,7 @@ All requirements in `PROJECT_BLUEPRINT.md` remain approved. Documentation and pa
 | Arch base / Archiso | In progress | Pinned releng-derived profile builder and ISO workflow added; desktop greeter validation passed in runs #125 and #126; ISO build/QEMU run #30 is in progress after the source-epoch fix |
 | systemd integration | Pending | Unit review, dependency ordering and boot tests |
 | Wayland / labwc | In progress | Session/autostart source; headless labwc session and recovery smoke tests passed in CI #110; real display session pending |
-| Qt 6/QML shell | In progress | Full-screen shell, launcher, first-run, settings, monitor and notes; CI #110 passed all build/smoke/package stages for 0.7.0 |
+| Qt 6/QML shell | In progress | Full-screen shell, launcher, first-run, settings, monitor and notes; draft PR #11 modularizes MineTheme, MineHotbar and the C++ ApplicationCatalog; desktop CI run #52892312772 passed the expanded build and tests |
 | SDDM | In progress | Original Qt 6 greeter, user/session selectors, live-session action and installed-package runtime smoke test passed in desktop CI run #125 |
 | Java hotbar | In progress | Nine action slots exist; authentic licensed texture and full interaction still pending |
 | Mine Welcome | In progress | Resumable local preferences; system locale/timezone/input/network/account integrations pending |
@@ -494,3 +494,26 @@ All requirements in `PROJECT_BLUEPRINT.md` remain approved. Documentation and pa
 - Desktop CI run #275 passed on the package-release-13 source commit. It includes the asynchronous settings repair and confirms the shell/package build, service bridge, recovery, Welcome, SVG assets, ISO path-safety test, offscreen startup and SDDM greeter smoke test.
 - MLR package build #34 also passed for `0.7.0-13`; both original SVG assets are present in the package manifest and SHA-256 verification passed.
 - Full ISO run #267 is still in the Archiso build stage. The newer full ISO run #271 is queued with package release 13. BIOS/UEFI QEMU validation remains the only major verification gate outstanding.
+
+## 2026-12-31 engineering update
+
+### Draft PR #11 — MineDE frontend/backend modularization
+- Branch: `minede-frontend-foundation`, based on `archiso-integration`.
+- Extracted the nine-slot QML hotbar to `MineHotbar.qml` and introduced `MineTheme.qml` design tokens.
+- Extracted freedesktop application discovery from `ShellBridge` into the C++20 `ApplicationCatalog` component.
+- Added regression coverage for user-over-system precedence, hidden and NoDisplay entries, non-application entries and display-name sorting.
+- GitHub Actions run #52892312772 passed: CMake/Ninja build, service bridge integration tests, application catalog tests and desktop static source checks.
+- This is an incremental foundation; the broader system-service adapter, session supervisor, accessibility, multi-monitor and full app-suite work remains pending.
+
+### Draft PR #12 — Arch filesystem os-release collision
+- Branch: `fix/archiso-os-release-overlay`, based on `archiso-integration`.
+- Removed the pre-package `/usr/lib/os-release` overlay that collided with Arch's `filesystem` package.
+- Added a pacman post-transaction hook to replace the `/etc/os-release` symlink with the MineLinux release override after the filesystem package transaction.
+- Added source checks and a generated-live-rootfs assertion.
+- Source validation passed in ISO workflow run #52891722523, but its ISO build was superseded while the hook command was tightened to use `cp --remove-destination`. The latest full ISO build is pending.
+- No ISO build, BIOS/UEFI boot, installation or release qualification is claimed yet.
+
+### Architecture boundary
+- Production MineLinux remains Qt 6/QML + C++20 with the approved Wayland/labwc stack.
+- Rust is not introduced into the production repository.
+- Blood work is isolated in `MineLinux/ML-Experimental`; no Blood dependency is added to the production OS.
