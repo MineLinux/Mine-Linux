@@ -571,3 +571,11 @@ Append chronological entries. Record exact commands, environment, exit status, r
 - Retrieved diagnostic artifact #18301764866. The captured framebuffer is completely black; the serial log shows the UEFI firmware boot menu countdown and then no further serial output. This points to a guest boot/display progression failure, not an artifact-upload failure.
 - The diagnostics artifact uploaded successfully. QEMU's SIGTERM line is emitted by the smoke-test cleanup trap after the test exits; it is not, by itself, the root cause.
 - BIOS run #52899659585 was still running at the time of this update; its final logs remain pending.
+
+
+## 2026-12-31 — QEMU live-login and cache-save failure investigation
+
+- BIOS run [#52899659585](https://github.com/MineLinux/Mine-Linux/actions/runs/52899659585) verified the ISO's SHA-256 and reached the MineLinux SDDM greeter, but failed its live-session health gate. Saved screenshots showed that the VM remained at the greeter: the test sent Enter to the default sign-in control instead of explicitly selecting **Try MineLinux (Live)**. The guest health check consequently reported inactive Bluetooth and PipeWire/WirePlumber services; this is not accepted as a successful live boot.
+- Updated `iso/qemu-smoke.sh` to send Shift+Tab then Enter to select the explicit live-session action, and to clear stale desktop screenshot/OCR files before each capture.
+- The reported tar/cache-save warning is consistent with the root-run Arch container leaving the host-mounted pacman cache root-owned. Added an unconditional ownership-restoration step before the cache action's post-job save in `.github/workflows/archiso.yml`.
+- These changes are committed on `minede-frontend-foundation` as `1a166dc` and `eea3331`. Desktop CI run [#52901813981](https://github.com/MineLinux/Mine-Linux/actions/runs/52901813981) was queued at the time of this update. No new ISO, BIOS, UEFI, or cache-save pass is claimed until those workflows complete.
