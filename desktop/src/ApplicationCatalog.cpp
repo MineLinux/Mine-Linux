@@ -3,6 +3,7 @@
 #include <QDir>
 #include <QFileInfo>
 #include <QMap>
+#include <QRegularExpression>
 #include <QSet>
 #include <QSettings>
 #include <QStandardPaths>
@@ -20,6 +21,8 @@ QVariantList ApplicationCatalog::discoverFromDirectories(const QStringList &dire
 {
     QMap<QString, QVariantMap> discovered;
     QSet<QString> seenIds;
+    static const QRegularExpression safeDesktopId(
+        QStringLiteral("^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$"));
 
     // Search in precedence order: user entries shadow system entries with the same ID.
     for (const QString &directory : directories) {
@@ -31,6 +34,8 @@ QVariantList ApplicationCatalog::discoverFromDirectories(const QStringList &dire
             QString desktopId = file.fileName();
             if (desktopId.endsWith(QStringLiteral(".desktop")))
                 desktopId.chop(8);
+            if (!safeDesktopId.match(desktopId).hasMatch())
+                continue;
             if (seenIds.contains(desktopId))
                 continue;
             seenIds.insert(desktopId);
