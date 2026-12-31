@@ -547,3 +547,10 @@ All requirements in `PROJECT_BLUEPRINT.md` remain approved. Documentation and pa
 - UEFI validation #52899661664 failed after SHA-256 verification because no graphical greeter appeared within five minutes. Captured framebuffer is black; firmware boot menu appeared and then no further serial output. Not a pass.
 - UEFI diagnostics artifact uploaded successfully. QEMU SIGTERM is cleanup after the smoke test aborts.
 - BIOS validation #52899659585 had not completed at documentation time.
+
+
+## 2026-12-31 — Boot-test and CI cache remediation in progress
+
+- Confirmed BIOS run [#52899659585](https://github.com/MineLinux/Mine-Linux/actions/runs/52899659585) failed after reaching SDDM; captured screenshots proved the live-session action had not been activated. QEMU smoke test now explicitly selects **Try MineLinux (Live)** with Shift+Tab + Enter and removes stale screenshot/OCR outputs before checking Mine Welcome.
+- Added runner-ownership restoration for the pacman cache after the root-run Arch build container, to prevent the Actions cache post-job tar step from failing on root-owned cache paths.
+- Commits: `1a166dc` (QEMU live-session selection), `eea3331` (cache ownership restoration). Revalidation is queued; do not mark BIOS/UEFI or cache-save checks passed until fresh workflow results confirm them.
