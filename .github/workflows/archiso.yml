@@ -188,6 +188,19 @@ jobs:
               iso="$(find /workspace/.minelinux-build/out -maxdepth 1 -type f -name "*.iso" -print -quit)"
               test -n "$iso"
             '
+      # The Arch build container runs as root and can leave the host-mounted
+      # pacman cache root-owned. Restore runner ownership before actions/cache's
+      # post-job tar save, otherwise the cache save can fail with tar exit code 2.
+      - name: Restore pacman cache ownership for post-job save
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          cache_dir="$RUNNER_TEMP/minelinux-pacman-cache"
+          if [[ -d "$cache_dir" ]]; then
+            sudo chown -R "$(id -u):$(id -g)" "$cache_dir"
+          fi
+
       - name: Upload ISO checkpoint
         uses: actions/upload-artifact@v4
         with:
