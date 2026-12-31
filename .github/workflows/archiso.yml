@@ -99,11 +99,18 @@ jobs:
             -e GITHUB_SHA="$GITHUB_SHA" \
             -e SOURCE_DATE_EPOCH="$SOURCE_DATE_EPOCH" \
             -e ARCH_CONTAINER_IMAGE_DIGEST="$ARCH_CONTAINER_IMAGE_DIGEST" \
+            -e HOST_UID="$(id -u)" \
+            -e HOST_GID="$(id -g)" \
             -v "$RUNNER_TEMP/minelinux-pacman-cache:/var/cache/pacman/pkg" \
             -v "$GITHUB_WORKSPACE:/workspace" \
             -w /workspace \
             "$ARCH_CONTAINER_IMAGE_DIGEST" \
             bash -euc '
+              # Pacman runs as root inside the build container and creates
+              # mode-restricted cache files on the host bind mount. Restore
+              # runner ownership on every exit so actions/cache can archive
+              # the cache without tar permission-denied failures.
+              trap 'chown -R "$HOST_UID:$HOST_GID" /var/cache/pacman/pkg 2>/dev/null || true' EXIT
               CONTAINER_DIGEST_FROM_ENV="${ARCH_CONTAINER_IMAGE_DIGEST:-}"
               source /workspace/iso/build-inputs.env
               ARCH_CONTAINER_IMAGE_DIGEST="${CONTAINER_DIGEST_FROM_ENV:-$ARCH_CONTAINER_IMAGE_DIGEST}"
