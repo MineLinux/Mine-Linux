@@ -555,3 +555,19 @@ Append chronological entries. Record exact commands, environment, exit status, r
 - Corrected the greeter so Enter routes to the explicit passwordless live-session action when the selected account is `mine-live`, and deferred initial focus until QML construction completes.
 - Ordered the live health-check unit after `sddm.service` to remove the startup race. Added source-smoke assertions for the live-login keyboard path.
 - Fresh combined-branch desktop CI #52897455393 and ISO build #52897455399 are running against `55534415da7a1b0a57d770b0d48d14b0f145bf693b2880087e382b48fef6debb`; results pending.
+
+## 2026-12-31 — GitHub Actions cache archive permission failure
+
+- Investigated the warning in ISO build run #52897615896. The cache post-job archive failed with GNU tar exit code 2 because two files under the host-mounted pacman cache were created by the root-running Arch build container with permissions that prevented the GitHub runner from opening them:
+  - `/home/runner/work/_temp/minelinux-pacman-cache/download-jzDiJc`
+  - `/home/runner/work/_temp/minelinux-pacman-cache/download-cfBFAA`
+- The ISO build itself succeeded; this was a cache-save failure, not an ISO artifact failure.
+- Fixed in commit `011c52338148e472d51c58f41195ba0da9d8dd62ac5d5bc2c3f1107ecef293f6`: pass the runner UID/GID into the container and install an EXIT trap that restores ownership of the pacman cache bind mount before the cache action archives it.
+- A fresh workflow run must confirm the cache save succeeds; this is not yet verified.
+
+## 2026-12-31 — UEFI boot failure diagnostics
+
+- UEFI run #52899661664 verified the ISO SHA-256 successfully, but failed to detect the graphical greeter after the five-minute polling window.
+- Retrieved diagnostic artifact #18301764866. The captured framebuffer is completely black; the serial log shows the UEFI firmware boot menu countdown and then no further serial output. This points to a guest boot/display progression failure, not an artifact-upload failure.
+- The diagnostics artifact uploaded successfully. QEMU's SIGTERM line is emitted by the smoke-test cleanup trap after the test exits; it is not, by itself, the root cause.
+- BIOS run #52899659585 was still running at the time of this update; its final logs remain pending.
