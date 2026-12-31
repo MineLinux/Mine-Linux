@@ -1,6 +1,6 @@
 [Unit]
 Description=MineLinux live boot health checks for automated VM validation
-After=NetworkManager.service bluetooth.service sddm.service
+After=NetworkManager.service sddm.service
 Wants=NetworkManager.service bluetooth.service sddm.service
 ConditionPathExists=/usr/bin/minelinux-shell
 ConditionVirtualization=qemu
