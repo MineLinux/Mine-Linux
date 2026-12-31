@@ -15,11 +15,15 @@ qt_add_executable(minelinux-shell
     src/ShellBridge.h
 )
 
+set_source_files_properties(MineTheme.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
+
 qt_add_qml_module(minelinux-shell
     URI MineLinux.Shell
     VERSION 1.0
     QML_FILES
         Main.qml
+        MineTheme.qml
+        MineHotbar.qml
         MineWelcome.qml
         MineSettings.qml
         MineMonitor.qml
