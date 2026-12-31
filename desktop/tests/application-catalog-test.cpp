@@ -61,12 +61,24 @@ int main(int argc, char **argv)
     ok &= require(writeDesktopEntry(system.path(), "org.example.zulu.desktop",
         "[Desktop Entry]\nType=Application\nName=Zulu\nIcon=zulu\n"),
         "write second visible application");
+    ok &= require(writeDesktopEntry(system.path(), "A.desktop",
+        "[Desktop Entry]\nType=Application\nName=Alpha\n"),
+        "write one-character valid ID");
+    ok &= require(writeDesktopEntry(system.path(), "1.desktop",
+        "[Desktop Entry]\nType=Application\nName=Numeric\n"),
+        "write digit-leading valid ID");
     ok &= require(writeDesktopEntry(system.path(), "bad name.desktop",
         "[Desktop Entry]\nType=Application\nName=Unsafe space ID\n"),
         "write entry with whitespace ID");
     ok &= require(writeDesktopEntry(system.path(), "bad;command.desktop",
         "[Desktop Entry]\nType=Application\nName=Unsafe command-like ID\n"),
         "write entry with command-like ID");
+    ok &= require(writeDesktopEntry(system.path(), "_hidden-first.desktop",
+        "[Desktop Entry]\nType=Application\nName=Leading punctuation ID\n"),
+        "write entry with leading punctuation ID");
+    ok &= require(writeDesktopEntry(system.path(), QString::fromUtf8("Mïne.desktop"),
+        "[Desktop Entry]\nType=Application\nName=Unicode ID\n"),
+        "write entry with non-ASCII ID");
     ok &= require(writeDesktopEntry(system.path(), QString(129, QLatin1Char('a')) + ".desktop",
         "[Desktop Entry]\nType=Application\nName=Overlong ID\n"),
         "write entry with overlong ID");
@@ -75,15 +87,21 @@ int main(int argc, char **argv)
 
     const QVariantList applications =
         ApplicationCatalog::discoverFromDirectories({user.path(), system.path()});
-    ok &= require(applications.size() == 2, "filter hidden, NoDisplay, non-application, nameless and unsafe-ID entries");
-    if (applications.size() == 2) {
+    ok &= require(applications.size() == 4, "filter hidden, NoDisplay, non-application, nameless and unsafe-ID entries");
+    if (applications.size() == 4) {
         const QVariantMap first = applications.at(0).toMap();
         const QVariantMap second = applications.at(1).toMap();
-        ok &= require(first.value("id").toString() == "org.example.editor",
+        const QVariantMap third = applications.at(2).toMap();
+        const QVariantMap fourth = applications.at(3).toMap();
+        ok &= require(first.value("name").toString() == "Alpha",
+                      "one-character valid ID is discovered");
+        ok &= require(second.value("id").toString() == "org.example.editor",
                       "user desktop entry shadows system entry");
-        ok &= require(first.value("name").toString() == "Editor (User)",
+        ok &= require(second.value("name").toString() == "Editor (User)",
                       "user application metadata is retained");
-        ok &= require(second.value("name").toString() == "Zulu",
+        ok &= require(third.value("name").toString() == "Numeric",
+                      "digit-leading valid ID is discovered");
+        ok &= require(fourth.value("name").toString() == "Zulu",
                       "visible applications are sorted by display name");
     }
     if (ok)
