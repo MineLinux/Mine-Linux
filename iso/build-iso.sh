@@ -311,6 +311,116 @@ grep -RIl 'Arch Linux install medium\|Arch Linux' "$PROFILE/syslinux" "$PROFILE/
 mkarchiso -v -w "$WORK_DIR" -o "$OUT_DIR" "$PROFILE"
 
 AIROOTFS="$WORK_DIR/x86_64/airootfs"
+test -f "$AIROOTFS/etc/os-release" || { echo "The live image is missing /etc/os-release." >&2; exit 1; }
+if [[ -L "$AIROOTFS/etc/os-release" ]] || ! grep -q '^PRETTY_NAME="MineLinux Live Environment"
+    echo "Archiso did not place pacman.conf in the live root filesystem." >&2
+    exit 1
+}
+
+# Validate the generated live filesystem only. Do not modify it after mkarchiso
+# has produced the bootable ISO.
+if ! cmp -s "$PROFILE/airootfs/etc/pacman.conf" "$AIROOTFS/etc/pacman.conf"; then
+    echo "The generated live rootfs pacman.conf differs from the approved runtime configuration." >&2
+    diff -u "$PROFILE/airootfs/etc/pacman.conf" "$AIROOTFS/etc/pacman.conf" || true
+    exit 1
+fi
+for repo in core extra multilib; do
+    awk -v section="[$repo]" '
+        $0 == section { found=1; next }
+        /^\[/ { if (found) exit }
+        found && $0 == "Include = /etc/pacman.d/mirrorlist" { valid=1 }
+        END { exit !(found && valid) }
+    ' "$AIROOTFS/etc/pacman.conf" || {
+        echo "The live system is missing rolling repository [$repo]." >&2
+        exit 1
+    }
+done
+test -s "$AIROOTFS/etc/pacman.d/mirrorlist" || {
+    echo "The live system mirrorlist is missing or empty." >&2
+    exit 1
+}
+if ! awk "/^[[:space:]]*Server[[:space:]]*=[[:space:]]*https:\/\// { found=1 } END { exit !found }" "$AIROOTFS/etc/pacman.d/mirrorlist"; then
+    echo "The live system mirrorlist has no active HTTPS Server entry." >&2
+    exit 1
+fi
+if ! grep -Eq '^Server[[:space:]]*=[[:space:]]*https://[^[:space:]]+/\$repo/os/\$arch/?$' "$AIROOTFS/etc/pacman.d/mirrorlist"; then
+    echo "The live mirrorlist has no valid Arch repository Server template." >&2
+    exit 1
+fi
+MIRROR_PROBE_URL="https://geo.mirror.pkgbuild.com/core/os/x86_64/core.db"
+curl --retry 3 --retry-delay 2 --connect-timeout 10 --max-time 30 --fail --silent --show-error --head "$MIRROR_PROBE_URL" >/dev/null
+if grep -q "archive.archlinux.org/repos" "$AIROOTFS/etc/pacman.conf" || grep -Fq "file://$REPO_DIR" "$AIROOTFS/etc/pacman.conf"; then
+    echo "A build-only repository URL leaked into the live rootfs." >&2
+    exit 1
+fi
+
+if [[ -d "$AIROOTFS/var/lib/pacman/local" ]]; then
+    pacman --config "$AIROOTFS/etc/pacman.conf" --root "$AIROOTFS" \
+        --dbpath "$AIROOTFS/var/lib/pacman" -Q > "$OUT_DIR/PACKAGE-MANIFEST.txt"
+else
+    echo "Archiso did not retain the package database at the expected path." >&2
+    exit 1
+fi
+BUILT_PACKAGE_ID="$(pacman -Qp "$REPO_DIR/$PACKAGE_NAME")"
+INSTALLED_PACKAGE_ID="$(pacman --config "$AIROOTFS/etc/pacman.conf" --root "$AIROOTFS" --dbpath "$AIROOTFS/var/lib/pacman" -Q minelinux-shell)"
+[[ "$INSTALLED_PACKAGE_ID" == "$BUILT_PACKAGE_ID" ]] || {
+    echo "The live rootfs MineLinux package does not match the exact validated build artifact." >&2
+    printf "Built: %s\\nInstalled: %s\\n" "$BUILT_PACKAGE_ID" "$INSTALLED_PACKAGE_ID" >&2
+    exit 1
+}
+test -x "$AIROOTFS/usr/lib/minelinux/apply-welcome-settings" || {
+    echo "Mine Welcome system settings helper is missing from the live rootfs." >&2
+    exit 1
+}
+test -s "$AIROOTFS/usr/share/polkit-1/actions/org.minelinux.apply-welcome-settings.policy" || {
+    echo "Mine Welcome PolicyKit action is missing from the live rootfs." >&2
+    exit 1
+}
+
+ISO="$(find "$OUT_DIR" -maxdepth 1 -type f -name "*.iso" -print -quit)"
+test -n "$ISO" || { echo "No ISO was generated." >&2; exit 1; }
+if [[ -n "$(find "$OUT_DIR" -maxdepth 1 -type f -name "*.iso" -print | sed -n "2p")" ]]; then
+    echo "Expected exactly one ISO in the output directory." >&2
+    exit 1
+fi
+
+test -x "$AIROOTFS/usr/bin/mine-update" || {
+    echo "Preinstalled mine-update command is missing from the live rootfs." >&2
+    exit 1
+}
+
+(cd "$OUT_DIR" && sha256sum "$(basename "$ISO")" > "$(basename "$ISO").sha256")
+(cd "$OUT_DIR" && sha256sum -c "$(basename "$ISO").sha256")
+
+command -v xorriso >/dev/null
+xorriso -indev "$ISO" -report_el_torito plain > "$OUT_DIR/ELTORITO-REPORT.txt" 2>&1
+grep -q "El Torito" "$OUT_DIR/ELTORITO-REPORT.txt"
+grep -q "MineLinux" "$PROFILE/syslinux/archiso_sys-linux.cfg" 2>/dev/null || \
+    grep -Rqs "MineLinux" "$PROFILE/syslinux" "$PROFILE/efiboot"
+
+# Installer must not be shipped or advertised in this pre-installer image.
+if grep -Eq "^[[:space:]]*(archinstall|calamares)[[:space:]]*$" "$PROFILE/packages.x86_64"; then
+    echo "Installer package unexpectedly present in packages.x86_64:" >&2
+    grep -En "^[[:space:]]*(archinstall|calamares)[[:space:]]*$" "$PROFILE/packages.x86_64" >&2
+    exit 1
+fi
+# Inspect only actual boot-menu directive lines, not explanatory help text.
+if grep -RniE "^[[:space:]]*(MENU[[:space:]]+LABEL|title)[[:space:]].*(install|calamares)" "$PROFILE/syslinux" "$PROFILE/efiboot"; then
+    echo "Installer-related boot-menu entry unexpectedly present." >&2
+    exit 1
+fi
+if grep -RniE "^[[:space:]]*(MENU[[:space:]]+LABEL|title)[[:space:]].*MineLinux Live Environment" "$PROFILE/syslinux" "$PROFILE/efiboot" | grep -qi "install"; then
+    echo "MineLinux live boot entry is incorrectly labelled as an installer." >&2
+    exit 1
+fi
+
+printf "ISO: %s\\n" "$ISO"
+printf "SHA256: %s\\n" "$(cut -d" " -f1 "$ISO.sha256")"
+ "$AIROOTFS/etc/os-release"; then
+    echo "The live image does not have the MineLinux /etc/os-release override." >&2
+    exit 1
+fi
+
 test -f "$AIROOTFS/etc/pacman.conf" || {
     echo "Archiso did not place pacman.conf in the live root filesystem." >&2
     exit 1
