@@ -18,7 +18,8 @@ The QML frontend is being decomposed into reusable components rather than growin
 
 - Full-screen Qt Quick desktop surface with optional panorama asset loading.
 - Nine interactive hotbar action slots with hover labels, keyboard focus feedback and accessible names, isolated in `MineHotbar.qml`.
-- `ApplicationCatalog` backend component separated from the QML-facing bridge, with explicit user-over-system precedence and filtering for hidden, `NoDisplay` and non-application entries.
+- `ApplicationCatalog` backend component separated from the QML-facing bridge, with explicit user-over-system precedence and filtering for hidden, `NoDisplay`, non-application, nameless and invalid-ID entries.
+- Desktop-entry IDs are restricted to the same 128-character ASCII allowlist used by `ShellBridge` before any launcher metadata reaches QML. Regression tests cover valid single-character/digit-leading IDs, whitespace, command-like IDs, leading punctuation, non-ASCII IDs, overlong IDs and hidden user overrides.
 - Centralized initial MineDE design tokens in `MineTheme.qml`.
 - Launcher overlay with text filtering and discovery of installed `.desktop`
   application entries from user and system application directories.
