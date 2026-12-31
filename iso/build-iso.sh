@@ -311,11 +311,14 @@ grep -RIl 'Arch Linux install medium\|Arch Linux' "$PROFILE/syslinux" "$PROFILE/
 mkarchiso -v -w "$WORK_DIR" -o "$OUT_DIR" "$PROFILE"
 
 AIROOTFS="$WORK_DIR/x86_64/airootfs"
-test -f "$AIROOTFS/etc/os-release" || { echo "The live image is missing /etc/os-release." >&2; exit 1; }
-if [[ -L "$AIROOTFS/etc/os-release" ]] || ! grep -q '^PRETTY_NAME="MineLinux Live Environment"
-    echo "Archiso did not place pacman.conf in the live root filesystem." >&2
+test -f "$AIROOTFS/etc/os-release" || {
+    echo "The live image is missing /etc/os-release." >&2
     exit 1
 }
+if [[ -L "$AIROOTFS/etc/os-release" ]] || ! grep -Fq 'PRETTY_NAME="MineLinux Live Environment"' "$AIROOTFS/etc/os-release"; then
+    echo "The live image does not have the MineLinux /etc/os-release override." >&2
+    exit 1
+fi
 
 # Validate the generated live filesystem only. Do not modify it after mkarchiso
 # has produced the bootable ISO.
