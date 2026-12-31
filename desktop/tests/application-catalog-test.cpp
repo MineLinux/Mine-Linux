@@ -43,6 +43,15 @@ int main(int argc, char **argv)
     ok &= require(writeDesktopEntry(system.path(), "org.example.hidden.desktop",
         "[Desktop Entry]\nType=Application\nName=Hidden\nHidden=true\n"),
         "write hidden application");
+    ok &= require(writeDesktopEntry(user.path(), "org.example.masked.desktop",
+        "[Desktop Entry]\nType=Application\nName=Hidden override\nHidden=true\n"),
+        "write user hidden override");
+    ok &= require(writeDesktopEntry(system.path(), "org.example.masked.desktop",
+        "[Desktop Entry]\nType=Application\nName=Visible system fallback\n"),
+        "write shadowed system fallback");
+    ok &= require(writeDesktopEntry(system.path(), "org.example.missing-name.desktop",
+        "[Desktop Entry]\nType=Application\nIcon=missing-name\n"),
+        "write entry with missing display name");
     ok &= require(writeDesktopEntry(system.path(), "org.example.nodisplay.desktop",
         "[Desktop Entry]\nType=Application\nName=No Display\nNoDisplay=true\n"),
         "write NoDisplay application");
@@ -57,7 +66,7 @@ int main(int argc, char **argv)
 
     const QVariantList applications =
         ApplicationCatalog::discoverFromDirectories({user.path(), system.path()});
-    ok &= require(applications.size() == 2, "filter hidden, NoDisplay and non-application entries");
+    ok &= require(applications.size() == 2, "filter hidden, NoDisplay, non-application and nameless entries");
     if (applications.size() == 2) {
         const QVariantMap first = applications.at(0).toMap();
         const QVariantMap second = applications.at(1).toMap();
