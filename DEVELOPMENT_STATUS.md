@@ -554,3 +554,10 @@ All requirements in `PROJECT_BLUEPRINT.md` remain approved. Documentation and pa
 - Confirmed BIOS run [#52899659585](https://github.com/MineLinux/Mine-Linux/actions/runs/52899659585) failed after reaching SDDM; captured screenshots proved the live-session action had not been activated. QEMU smoke test now explicitly selects **Try MineLinux (Live)** with Shift+Tab + Enter and removes stale screenshot/OCR outputs before checking Mine Welcome.
 - Added runner-ownership restoration for the pacman cache after the root-run Arch build container, to prevent the Actions cache post-job tar step from failing on root-owned cache paths.
 - Commits: `1a166dc` (QEMU live-session selection), `eea3331` (cache ownership restoration). Revalidation is queued; do not mark BIOS/UEFI or cache-save checks passed until fresh workflow results confirm them.
+
+
+## 2026-12-31 — UEFI health-check correction pending revalidation
+
+- UEFI diagnostics from run [#52904163382](https://github.com/MineLinux/Mine-Linux/actions/runs/52904163382) prove the live session and Mine Welcome screen appeared. Guest health still failed on BlueZ service state and a PolicyKit test launched outside the active logind session.
+- Health-check now starts/waits for BlueZ and records detailed service diagnostics on failure. It validates Mine Welcome helper arguments and installed PolicyKit action without incorrectly invoking `pkexec` from an inactive system-service context. GUI-originated PolicyKit authorization is still not qualified.
+- Commits `ffeb51f` and `72df96c`. Combined ISO workflow #52905103972 is queued. Do not mark BIOS/UEFI or cache archive checks passed until fresh runs finish.
