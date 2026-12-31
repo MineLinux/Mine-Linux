@@ -526,3 +526,12 @@ All requirements in `PROJECT_BLUEPRINT.md` remain approved. Documentation and pa
 - Production MineLinux remains Qt 6/QML + C++20 with the approved Wayland/labwc stack.
 - Rust is not introduced into the production repository.
 - Blood work is isolated in `MineLinux/ML-Experimental`; no Blood dependency is added to the production OS.
+
+## 2026-12-31 — Application catalog hardening
+
+- Added the same conservative desktop-entry ID allowlist to the C++20 ApplicationCatalog that is being evaluated separately in ML-Experimental/Blood.
+- Invalid whitespace, command-like and overlong IDs are rejected before reaching QML.
+- Added regression fixtures for hidden user overrides masking system entries, nameless entries and invalid IDs.
+- Synced minede-frontend-foundation with the latest archiso-integration documentation changes using a two-parent merge commit; PR #11 is now conflict-free. No history was rewritten and the PR remains draft.
+- Fresh desktop CI run #52893973614 is in progress. The earlier baseline CI #52892312772 passed before these latest tests.
+- No Rust or Blood code has been added to the production repository.
