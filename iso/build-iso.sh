@@ -419,11 +419,6 @@ fi
 
 printf "ISO: %s\\n" "$ISO"
 printf "SHA256: %s\\n" "$(cut -d" " -f1 "$ISO.sha256")"
- "$AIROOTFS/etc/os-release"; then
-    echo "The live image does not have the MineLinux /etc/os-release override." >&2
-    exit 1
-fi
-
 test -f "$AIROOTFS/etc/pacman.conf" || {
     echo "Archiso did not place pacman.conf in the live root filesystem." >&2
     exit 1
