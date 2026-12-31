@@ -587,3 +587,12 @@ Append chronological entries. Record exact commands, environment, exit status, r
 - Remaining reported failures were `bluetooth.service` and the Mine Welcome PolicyKit settings application. The latter was a test-context error: the system health-check service invoked `pkexec` through `runuser`, which does not place the process inside the active logind graphical session. The action policy intentionally has `allow_inactive=no`, so this is not a valid way to test an active-session authorization request.
 - Updated the health check to start/wait for BlueZ and emit `systemctl status`, unit properties and journal diagnostics to serial if it remains inactive. Replaced the invalid out-of-session `pkexec` invocation with the helper's non-mutating `--check` validation and an installed-policy-file check. The actual GUI-triggered authorization path remains to be qualified from an active session.
 - Commits: `ffeb51f` (health-check correction and BlueZ diagnostics), `72df96c` (remove Bluetooth ordering race). Combined ISO workflow [#52905103972](https://github.com/MineLinux/Mine-Linux/actions/runs/52905103972) was queued after these changes. No fresh BIOS/UEFI or cache-save pass is claimed yet.
+
+
+## 2026-12-31 — BIOS QEMU Bluetooth false-negative correction
+
+- Inspected BIOS run #52906972964, job 163795014460, and its serial output. The health check failed because the QEMU guest had no /sys/class/bluetooth; the packaged BlueZ unit's ConditionPathIsDirectory=/sys/class/bluetooth therefore skipped the daemon normally. systemd reported Active=inactive (dead), Result=success, ExecMainStatus=0.
+- Changed iso/overlay/airootfs/usr/lib/minelinux/live-healthcheck: when a controller exists, start BlueZ and require an active service; when no controller exists, verify the BlueZ daemon executable and enabled unit and emit MINELINUX_QEMU_BLUETOOTH=SKIP_NO_CONTROLLER_BLUEZ_INSTALLED. Missing BlueZ or a disabled unit remains a hard failure.
+- Added static regression assertions in desktop/tests/check-source.sh for the no-controller and controller-present branches.
+- Commits: healthcheck 0946543; regression assertions 0401ff6.
+- No CI pass is claimed yet. The next ISO build must be followed by BIOS and UEFI tests against the exact same ISO SHA-256. This QEMU test does not substitute for physical Bluetooth controller/pairing qualification.
