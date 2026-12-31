@@ -535,3 +535,9 @@ All requirements in `PROJECT_BLUEPRINT.md` remain approved. Documentation and pa
 - Synced minede-frontend-foundation with the latest archiso-integration documentation changes using a two-parent merge commit; PR #11 is now conflict-free. No history was rewritten and the PR remains draft.
 - Fresh desktop CI run #52893973614 passed: CMake/Ninja build, service bridge and command-safety tests, application catalog tests (including the new unsafe-ID and hidden-override cases), labwc recovery, Mine Welcome, asset checks, ISO path safety, offscreen shell, package build/install and SDDM greeter smoke all passed.
 - No Rust or Blood code has been added to the production repository.
+
+### PR #11 / PR #12 integration and live boot repair — 2026-12-31
+- PR #12's Arch filesystem/os-release fix is now integrated into the PR #11 frontend branch, preserving the ApplicationCatalog build/test step.
+- The old PR #12 BIOS and UEFI checks (#52896267062 and #52896269184) reached the greeter and passed ISO SHA-256 verification, but did not enter Mine Welcome; both are failed validation, not passes.
+- Evidence-based corrections applied: route Enter from the selected `mine-live` account to the dedicated live-session button; defer initial live-button focus with `Qt.callLater`; order the live health-check service after SDDM startup.
+- New desktop CI #52897455393 and combined ISO build #52897455399 are in progress. BIOS and UEFI must be rerun from the new combined ISO before advancing to Calamares.
