@@ -494,3 +494,12 @@ All requirements in `PROJECT_BLUEPRINT.md` remain approved. Documentation and pa
 - Desktop CI run #275 passed on the package-release-13 source commit. It includes the asynchronous settings repair and confirms the shell/package build, service bridge, recovery, Welcome, SVG assets, ISO path-safety test, offscreen startup and SDDM greeter smoke test.
 - MLR package build #34 also passed for `0.7.0-13`; both original SVG assets are present in the package manifest and SHA-256 verification passed.
 - Full ISO run #267 is still in the Archiso build stage. The newer full ISO run #271 is queued with package release 13. BIOS/UEFI QEMU validation remains the only major verification gate outstanding.
+
+
+## 2026-12-31 — BIOS/UEFI graphical boot diagnosis and repair
+
+- Retrieved and inspected both QEMU diagnostic artifacts from ISO build #277: BIOS artifact 18267989234 and UEFI artifact 18268477478. Both confirmed the ISO SHA-256 check passed and the customized SDDM greeter rendered, but the live-session transition did not complete.
+- Both serial logs showed SDDM stuck in start-pre with /usr/bin/ln -sfnT /etc/minelinux/os-release /etc/os-release still running. This runtime mutation was redundant because the image already ships MineLinux identity at /usr/lib/os-release and Arch's /etc/os-release resolves to that path.
+- A later ISO run #281 exposed a second source regression: the SDDM live-session drop-in referenced by the validation workflow was absent from the overlay. Restored the drop-in without the blocking ln step, retaining only live-account preparation and live PAM policy installation.
+- Added workflow regression checks to verify both os-release identity files and reject reintroduction of the runtime symlink mutation.
+- Commits: 43d089e (restore safe SDDM drop-in) and 01d9448 (workflow regression checks). Fresh ISO build should trigger on push; BIOS and UEFI results are pending and no boot pass is claimed yet.
