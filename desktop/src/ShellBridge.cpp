@@ -239,50 +239,7 @@ void ShellBridge::rollbackDisplayConfiguration()
 }
 void ShellBridge::refreshApplications()
 {
-    QMap<QString, QVariantMap> discovered;
-    QSet<QString> seenIds;
-    const QStringList directories =
-        QStandardPaths::standardLocations(QStandardPaths::ApplicationsLocation);
-
-    for (const QString &directory : directories) {
-        const QDir applicationsDirectory(directory);
-        const QFileInfoList entries = applicationsDirectory.entryInfoList(
-            {QStringLiteral("*.desktop")}, QDir::Files | QDir::Readable, QDir::Name);
-        for (const QFileInfo &file : entries) {
-            QString desktopId = file.fileName();
-            if (desktopId.endsWith(QStringLiteral(".desktop")))
-                desktopId.chop(8);
-            if (seenIds.contains(desktopId))
-                continue;
-            seenIds.insert(desktopId);
-
-            QSettings desktopEntry(file.absoluteFilePath(), QSettings::IniFormat);
-            desktopEntry.beginGroup(QStringLiteral("Desktop Entry"));
-            const QString type = desktopEntry.value(QStringLiteral("Type"), QStringLiteral("Application")).toString();
-            const bool hidden = desktopEntry.value(QStringLiteral("Hidden"), false).toBool();
-            const bool noDisplay = desktopEntry.value(QStringLiteral("NoDisplay"), false).toBool();
-            const QString name = desktopEntry.value(QStringLiteral("Name")).toString().trimmed();
-            const QString icon = desktopEntry.value(QStringLiteral("Icon")).toString().trimmed();
-            desktopEntry.endGroup();
-
-            if (type != QStringLiteral("Application") || hidden || noDisplay || name.isEmpty())
-                continue;
-            discovered.insert(desktopId, {
-                {QStringLiteral("id"), desktopId},
-                {QStringLiteral("name"), name},
-                {QStringLiteral("icon"), icon}
-            });
-        }
-    }
-
-    QVariantList updated;
-    updated.reserve(discovered.size());
-    for (auto it = discovered.cbegin(); it != discovered.cend(); ++it)
-        updated.append(it.value());
-    std::sort(updated.begin(), updated.end(), [](const QVariant &left, const QVariant &right) {
-        return left.toMap().value(QStringLiteral("name")).toString().localeAwareCompare(
-                   right.toMap().value(QStringLiteral("name")).toString()) < 0;
-    });
+    const QVariantList updated = m_applicationCatalog.discover();
     if (updated == m_applications)
         return;
     m_applications = updated;
