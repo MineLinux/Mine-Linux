@@ -491,3 +491,23 @@ Append chronological entries. Record exact commands, environment, exit status, r
 - Desktop CI run #275 passed on the package-release-13 source commit, including the latest asynchronous Mine Settings state changes. Logs confirm service bridge integration, recovery, Welcome allowlist, SVG validation, configurable ISO path safety, offscreen shell startup, MineDE `0.7.0-13` package build/install and SDDM greeter smoke test.
 - MLR package workflow #34 passed for `minelinux-shell 0.7.0-13`; package SHA-256 and both SVG package paths were verified. Artifact `minde-arch-package` (ID `18252240637`) has one-day retention.
 - ISO run #267 remains in the Archiso build stage; full BIOS/UEFI QEMU validation is still pending. Run #271 is queued on the package-release-13 source revision.
+
+## 2026-12-31 — MineDE modular frontend/backend increment
+
+- Branch: `minede-frontend-foundation`; draft PR: https://github.com/MineLinux/Mine-Linux/pull/11
+- Added `MineTheme.qml` and `MineHotbar.qml`; delegated hotbar rendering/action signals out of `Main.qml`.
+- Added C++20 `ApplicationCatalog` and delegated application discovery out of `ShellBridge`.
+- Added a dedicated application-catalog test for user-over-system desktop-entry precedence, hidden/NoDisplay filtering, non-application filtering and sorting.
+- Initial test build failed because the new test target lacked the source include directory. Added `desktop/src` to the target include path.
+- Initial source checks also retained two old assertions pointing to the pre-extraction `ShellBridge.cpp`; updated them to assert against `ApplicationCatalog.cpp`.
+- GitHub Actions run #52892312772 passed: CMake/Ninja build, service bridge integration tests, application catalog tests, desktop static source checks and remaining desktop CI stages.
+- No full graphical Wayland session or physical hardware test is claimed.
+
+## 2026-12-31 — Archiso operating-system identity collision repair
+
+- Branch: `fix/archiso-os-release-overlay`; draft PR: https://github.com/MineLinux/Mine-Linux/pull/12
+- Root cause: the profile overlay pre-created `/usr/lib/os-release`, colliding with the Arch `filesystem` package during image package installation.
+- Removed the colliding overlay and introduced a pacman post-transaction hook to apply a regular MineLinux `/etc/os-release` override after the filesystem package transaction.
+- Added validation that the generated live rootfs contains the MineLinux identity and that the hook uses a non-shell `cp --remove-destination` command.
+- Source validation passed in run #52891722523. The build was superseded before its final result after tightening the hook command; the latest ISO build must still pass.
+- BIOS/UEFI QEMU boot validation and installation qualification remain unverified.
