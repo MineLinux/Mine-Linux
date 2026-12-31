@@ -561,3 +561,12 @@ All requirements in `PROJECT_BLUEPRINT.md` remain approved. Documentation and pa
 - UEFI diagnostics from run [#52904163382](https://github.com/MineLinux/Mine-Linux/actions/runs/52904163382) prove the live session and Mine Welcome screen appeared. Guest health still failed on BlueZ service state and a PolicyKit test launched outside the active logind session.
 - Health-check now starts/waits for BlueZ and records detailed service diagnostics on failure. It validates Mine Welcome helper arguments and installed PolicyKit action without incorrectly invoking `pkexec` from an inactive system-service context. GUI-originated PolicyKit authorization is still not qualified.
 - Commits `ffeb51f` and `72df96c`. Combined ISO workflow #52905103972 is queued. Do not mark BIOS/UEFI or cache archive checks passed until fresh runs finish.
+
+
+## 2026-12-31 — QEMU Bluetooth capability-aware health gate
+
+- BIOS QEMU run #52906972964 (job 163795014460) verified the ISO SHA-256 and reached the live-boot health check, but reported bluetooth.service inactive.
+- Serial diagnostics identify the exact cause: Arch's BlueZ unit has ConditionPathIsDirectory=/sys/class/bluetooth; the QEMU guest exposes no Bluetooth controller, so systemd correctly skips bluetoothd. The unit reported inactive (dead), Result=success, ExecMainStatus=0. This is not a BlueZ daemon crash.
+- Updated the health gate to distinguish controller absence from service failure. Without a controller, it verifies that /usr/lib/bluetooth/bluetoothd exists and bluetooth.service is enabled, then records an explicit no-controller skip. When /sys/class/bluetooth exists, the check still starts BlueZ and requires it to become active; failure emits unit/journal diagnostics and fails the gate.
+- Added source assertions to the desktop static check for both paths. Shell syntax and CI validation remain pending on the new commit.
+- This QEMU case does not validate Bluetooth radio operation or pairing; physical hardware or a VM exposing a Bluetooth controller is still required for that qualification.
