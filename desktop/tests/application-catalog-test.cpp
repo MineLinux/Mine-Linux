@@ -1,0 +1,74 @@
+#include "ApplicationCatalog.h"
+
+#include <QCoreApplication>
+#include <QDir>
+#include <QFile>
+#include <QTemporaryDir>
+#include <QVariantMap>
+
+#include <iostream>
+
+static bool writeDesktopEntry(const QString &directory, const QString &fileName,
+                              const QString &contents)
+{
+    QFile file(QDir(directory).filePath(fileName));
+    if (!file.open(QIODevice::WriteOnly | QIODevice::Text))
+        return false;
+    file.write(contents.toUtf8());
+    return true;
+}
+
+static bool require(bool condition, const char *message)
+{
+    if (!condition)
+        std::cerr << "FAIL: " << message << '\n';
+    return condition;
+}
+
+int main(int argc, char **argv)
+{
+    QCoreApplication app(argc, argv);
+    QTemporaryDir user;
+    QTemporaryDir system;
+    if (!user.isValid() || !system.isValid())
+        return 2;
+
+    bool ok = true;
+    ok &= require(writeDesktopEntry(user.path(), "org.example.editor.desktop",
+        "[Desktop Entry]\nType=Application\nName=Editor (User)\nIcon=editor-user\n"),
+        "write user application");
+    ok &= require(writeDesktopEntry(system.path(), "org.example.editor.desktop",
+        "[Desktop Entry]\nType=Application\nName=Editor (System)\nIcon=editor-system\n"),
+        "write shadowed system application");
+    ok &= require(writeDesktopEntry(system.path(), "org.example.hidden.desktop",
+        "[Desktop Entry]\nType=Application\nName=Hidden\nHidden=true\n"),
+        "write hidden application");
+    ok &= require(writeDesktopEntry(system.path(), "org.example.nodisplay.desktop",
+        "[Desktop Entry]\nType=Application\nName=No Display\nNoDisplay=true\n"),
+        "write NoDisplay application");
+    ok &= require(writeDesktopEntry(system.path(), "org.example.link.desktop",
+        "[Desktop Entry]\nType=Link\nName=Web Link\n"),
+        "write non-application entry");
+    ok &= require(writeDesktopEntry(system.path(), "org.example.zulu.desktop",
+        "[Desktop Entry]\nType=Application\nName=Zulu\nIcon=zulu\n"),
+        "write second visible application");
+    if (!ok)
+        return 1;
+
+    const QVariantList applications =
+        ApplicationCatalog::discoverFromDirectories({user.path(), system.path()});
+    ok &= require(applications.size() == 2, "filter hidden, NoDisplay and non-application entries");
+    if (applications.size() == 2) {
+        const QVariantMap first = applications.at(0).toMap();
+        const QVariantMap second = applications.at(1).toMap();
+        ok &= require(first.value("id").toString() == "org.example.editor",
+                      "user desktop entry shadows system entry");
+        ok &= require(first.value("name").toString() == "Editor (User)",
+                      "user application metadata is retained");
+        ok &= require(second.value("name").toString() == "Zulu",
+                      "visible applications are sorted by display name");
+    }
+    if (ok)
+        std::cout << "MineLinux application catalog tests passed.\n";
+    return ok ? 0 : 1;
+}
