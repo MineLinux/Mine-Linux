@@ -1,11 +1,13 @@
 # Custom desktop branch status
 
-**Branch:** `desktop-qt6-qml`  
-**Updated:** 2026-12-29
+**Branch:** `minede-frontend-foundation` (draft PR #11; based on `archiso-integration`)  
+**Updated:** 2026-12-31
 
 ## Implemented in source
 
 - Qt 6/CMake application using Qt Quick/QML.
+- Shared `MineTheme.qml` design-token singleton and extracted `MineHotbar.qml` component.
+- Dedicated C++20 `ApplicationCatalog` for freedesktop application discovery, separated from the QML-facing `ShellBridge`.
 - Full-screen desktop surface, optional panorama asset loading, and nine interactive hotbar action slots with hover labels.
 - Launcher overlay with text filtering and discovery of installed `.desktop` application entries from user and system application directories.
 - Desktop-file ID normalization for `gtk-launch`; hidden per-user entries shadow matching system entries.
@@ -25,12 +27,14 @@
 
 - GitHub Actions run #61 (`52488560566`) passed for earlier package 0.5.0: Arch CMake build, five QML components compiled, source checks, offscreen QML smoke test and unprivileged Arch package build.
 - GitHub Actions run #103 (`52493222469`) for 0.7.0 **failed** during compilation of the service test target. The shell target itself compiled; the test target could not locate `ShellBridge.h` because its source include directory was not configured.
+- GitHub Actions run #52892312772 passed for the MineDE modularization branch: CMake/Ninja compilation, service bridge integration tests, new application catalog tests and desktop static source checks. The catalog test verifies user-over-system precedence, hidden/NoDisplay/non-application filtering and sorting.
+- The new application-catalog test initially lacked its private `desktop/src` include directory; this was fixed and the full desktop CI passed.
 - Corrective change: add `desktop/src` as a private include directory for `minelinux-service-bridge-test`. A fresh CI run is required to verify the fix.
 - The CI workflow is intended to run mocked service integration, headless labwc/Wayland, source checks, offscreen Qt/QML and package build; none of those later stages ran in failed run #103 because compilation stopped first.
 
 ## Not yet verified
 
-- The 0.7.0 system integration and the include-path correction have not yet passed a fresh CI run.
+- The 0.7.0 system integration and the original service-test include-path correction have passed a fresh desktop CI run; hardware and full-session qualification remain pending.
 - No physical GPU/monitor, Bluetooth radio, network hardware or real service interaction test has been performed.
 - Headless labwc CI, when it passes, will not replace physical hardware validation.
 - Authentic Minecraft Java hotbar and panorama assets are not included pending verified redistribution rights.
