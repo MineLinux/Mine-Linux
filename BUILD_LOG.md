@@ -529,3 +529,12 @@ Append chronological entries. Record exact commands, environment, exit status, r
 - Branch synchronized with current archiso-integration using a non-destructive merge commit; PR mergeability reports clean.
 - Desktop CI run #52893973614 passed. Logs confirm the application catalog regression executable passed, alongside service bridge/command safety, labwc recovery, Mine Welcome, assets, ISO path safety, offscreen shell, package build/install and SDDM greeter smoke.
 - Production language boundary unchanged: Qt 6/QML + C++20; no Rust or Blood dependency.
+
+## 2026-12-31 — C++ desktop ID acceptance/rejection parity checks
+
+- MineLinux desktop CI run: https://github.com/MineLinux/Mine-Linux/actions/runs/52894399211
+- C++20 ApplicationCatalog now tests valid one-character and digit-leading IDs, plus rejection of whitespace, command-like, leading punctuation, non-ASCII and overlong IDs.
+- Tests also verify user-hidden entries mask system entries, nameless entries are filtered, and visible applications sort by display name.
+- Application catalog executable passed; full desktop CI passed including service bridge/command safety, labwc recovery, Mine Welcome, assets, ISO path safety, offscreen startup, package build/install and SDDM greeter smoke.
+- Corresponding Blood edge cases passed in ML-Experimental run #52894405844 (8 tests at that point). The latest Blood suite subsequently added oversized settings JSON coverage.
+- This is aligned independent coverage; shared test fixtures and a direct differential harness remain future work.
