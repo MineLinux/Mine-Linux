@@ -168,7 +168,7 @@ jobs:
               grep -q "user = mine-live" /workspace/iso/overlay/airootfs/etc/minelinux/sddm-live.pam
               grep -q "user != root" /workspace/iso/overlay/airootfs/etc/minelinux/sddm-live.pam
               grep -q "PRETTY_NAME=\"MineLinux Live Environment\"" /workspace/iso/overlay/airootfs/etc/minelinux/os-release
-              grep -q "PRETTY_NAME=\"MineLinux Live Environment\"" /workspace/iso/overlay/airootfs/usr/lib/os-release
+              grep -q "Target = filesystem" /workspace/iso/overlay/airootfs/etc/pacman.d/hooks/90-minelinux-os-release.hook
               ! grep -q "/usr/bin/ln .*os-release" /workspace/iso/overlay/airootfs/etc/systemd/system/sddm.service.d/10-minelinux-live.conf
               grep -q "^u mine-live 1000 " /workspace/iso/overlay/airootfs/etc/sysusers.d/minelinux-live.conf
               grep -q "MINELINUX_QEMU_SYSTEM_HEALTH=PASS" /workspace/iso/overlay/airootfs/usr/lib/minelinux/live-healthcheck
