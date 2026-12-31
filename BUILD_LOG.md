@@ -527,5 +527,5 @@ Append chronological entries. Record exact commands, environment, exit status, r
 - Added a C++ regular-expression allowlist matching the production launcher's desktop-entry ID constraints (ASCII alphanumeric first character; then alphanumeric, dot, underscore or hyphen; maximum 128 characters).
 - Added test fixtures for whitespace IDs, command-like IDs and 129-character IDs; added coverage for a hidden user entry masking a visible system entry and for missing display names.
 - Branch synchronized with current archiso-integration using a non-destructive merge commit; PR mergeability reports clean.
-- Desktop CI run #52893973614 is still running. Do not claim these newest C++ changes passed until that run completes.
+- Desktop CI run #52893973614 passed. Logs confirm the application catalog regression executable passed, alongside service bridge/command safety, labwc recovery, Mine Welcome, assets, ISO path safety, offscreen shell, package build/install and SDDM greeter smoke.
 - Production language boundary unchanged: Qt 6/QML + C++20; no Rust or Blood dependency.
