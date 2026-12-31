@@ -198,7 +198,8 @@ jobs:
       # architecture can be rerun without rebuilding the ISO or rerunning the
       # other architecture. Quick previews intentionally skip both tests.
       - name: Dispatch independent boot validation workflows
-        if: ${{ github.event_name != 'pull_request' && (github.event_name != 'workflow_dispatch' || inputs.build_mode == 'full') }}
+        # Validate same-repository PR artifacts before merge; never dispatch from fork PRs.
+        if: ${{ (github.event_name != 'workflow_dispatch' || inputs.build_mode == 'full') && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
         env:
           GH_TOKEN: ${{ github.token }}
           SOURCE_SHA: ${{ github.sha }}
