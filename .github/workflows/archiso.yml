@@ -168,7 +168,8 @@ jobs:
               grep -q "user = mine-live" /workspace/iso/overlay/airootfs/etc/minelinux/sddm-live.pam
               grep -q "user != root" /workspace/iso/overlay/airootfs/etc/minelinux/sddm-live.pam
               grep -q "PRETTY_NAME=\"MineLinux Live Environment\"" /workspace/iso/overlay/airootfs/etc/minelinux/os-release
-              grep -q "PRETTY_NAME=\"MineLinux Live Environment\"" /workspace/iso/overlay/airootfs/usr/lib/os-release
+              grep -q "Target = filesystem" /workspace/iso/overlay/airootfs/etc/pacman.d/hooks/90-minelinux-os-release.hook
+              grep -q "Exec = /usr/bin/cp --remove-destination /etc/minelinux/os-release /etc/os-release" /workspace/iso/overlay/airootfs/etc/pacman.d/hooks/90-minelinux-os-release.hook
               ! grep -q "/usr/bin/ln .*os-release" /workspace/iso/overlay/airootfs/etc/systemd/system/sddm.service.d/10-minelinux-live.conf
               grep -q "^u mine-live 1000 " /workspace/iso/overlay/airootfs/etc/sysusers.d/minelinux-live.conf
               grep -q "MINELINUX_QEMU_SYSTEM_HEALTH=PASS" /workspace/iso/overlay/airootfs/usr/lib/minelinux/live-healthcheck
@@ -197,12 +198,13 @@ jobs:
       # architecture can be rerun without rebuilding the ISO or rerunning the
       # other architecture. Quick previews intentionally skip both tests.
       - name: Dispatch independent boot validation workflows
-        if: ${{ github.event_name != 'pull_request' && (github.event_name != 'workflow_dispatch' || inputs.build_mode == 'full') }}
+        # Validate same-repository PR artifacts before merge; never dispatch from fork PRs.
+        if: ${{ (github.event_name != 'workflow_dispatch' || inputs.build_mode == 'full') && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
         env:
           GH_TOKEN: ${{ github.token }}
           SOURCE_SHA: ${{ github.sha }}
           SOURCE_RUN_ID: ${{ github.run_id }}
-          SOURCE_REF: ${{ github.ref_name }}
+          SOURCE_REF: ${{ github.event_name == 'pull_request' && github.head_ref || github.ref_name }}
         shell: bash
         run: |
           set -euo pipefail
