@@ -61,12 +61,21 @@ int main(int argc, char **argv)
     ok &= require(writeDesktopEntry(system.path(), "org.example.zulu.desktop",
         "[Desktop Entry]\nType=Application\nName=Zulu\nIcon=zulu\n"),
         "write second visible application");
+    ok &= require(writeDesktopEntry(system.path(), "bad name.desktop",
+        "[Desktop Entry]\nType=Application\nName=Unsafe space ID\n"),
+        "write entry with whitespace ID");
+    ok &= require(writeDesktopEntry(system.path(), "bad;command.desktop",
+        "[Desktop Entry]\nType=Application\nName=Unsafe command-like ID\n"),
+        "write entry with command-like ID");
+    ok &= require(writeDesktopEntry(system.path(), QString(129, QLatin1Char('a')) + ".desktop",
+        "[Desktop Entry]\nType=Application\nName=Overlong ID\n"),
+        "write entry with overlong ID");
     if (!ok)
         return 1;
 
     const QVariantList applications =
         ApplicationCatalog::discoverFromDirectories({user.path(), system.path()});
-    ok &= require(applications.size() == 2, "filter hidden, NoDisplay, non-application and nameless entries");
+    ok &= require(applications.size() == 2, "filter hidden, NoDisplay, non-application, nameless and unsafe-ID entries");
     if (applications.size() == 2) {
         const QVariantMap first = applications.at(0).toMap();
         const QVariantMap second = applications.at(1).toMap();
