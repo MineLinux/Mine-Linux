@@ -1,0 +1,10 @@
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Type = Package
+Target = filesystem
+
+[Action]
+Description = Apply MineLinux operating system identity
+When = PostTransaction
+Exec = /usr/bin/sh -c 'rm -f /etc/os-release && /usr/bin/install -m 0644 /etc/minelinux/os-release /etc/os-release'
