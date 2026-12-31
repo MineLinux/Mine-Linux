@@ -84,3 +84,13 @@ grep -q 'pipewire' "$ROOT/PKGBUILD"
 grep -q 'bluez-utils' "$ROOT/PKGBUILD"
 grep -q 'wlr-randr' "$ROOT/PKGBUILD"
 printf 'MineLinux desktop static source checks passed.\n'
+
+# The ISO QEMU health gate must distinguish a missing virtual Bluetooth
+# controller from a broken BlueZ daemon; hardware-present guests still require
+# the service to become active.
+healthcheck="$ROOT/../iso/overlay/airootfs/usr/lib/minelinux/live-healthcheck"
+test -s "$healthcheck"
+grep -Fq 'if [[ -d /sys/class/bluetooth ]]; then' "$healthcheck"
+grep -Fq 'BlueZ installed/enabled without a QEMU controller' "$healthcheck"
+grep -Fq 'bluetooth.service with controller present' "$healthcheck"
+grep -Fq 'MINELINUX_QEMU_BLUETOOTH=SKIP_NO_CONTROLLER_BLUEZ_INSTALLED' "$healthcheck"
