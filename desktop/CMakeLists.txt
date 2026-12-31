@@ -11,6 +11,8 @@ qt_policy(SET QTP0001 NEW)
 
 qt_add_executable(minelinux-shell
     src/main.cpp
+    src/ApplicationCatalog.cpp
+    src/ApplicationCatalog.h
     src/ShellBridge.cpp
     src/ShellBridge.h
 )
@@ -40,6 +42,8 @@ target_link_libraries(minelinux-shell PRIVATE
 
 add_executable(minelinux-service-bridge-test
     tests/service-bridge-test.cpp
+    src/ApplicationCatalog.cpp
+    src/ApplicationCatalog.h
     src/ShellBridge.cpp
     src/ShellBridge.h
 )
@@ -47,6 +51,13 @@ target_include_directories(minelinux-service-bridge-test PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/src
 )
 target_link_libraries(minelinux-service-bridge-test PRIVATE Qt6::Core)
+
+add_executable(minelinux-application-catalog-test
+    tests/application-catalog-test.cpp
+    src/ApplicationCatalog.cpp
+    src/ApplicationCatalog.h
+)
+target_link_libraries(minelinux-application-catalog-test PRIVATE Qt6::Core)
 
 install(TARGETS minelinux-shell RUNTIME DESTINATION bin)
 install(FILES assets/README.md DESTINATION share/minelinux/assets)
