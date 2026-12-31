@@ -110,7 +110,7 @@ jobs:
               # mode-restricted cache files on the host bind mount. Restore
               # runner ownership on every exit so actions/cache can archive
               # the cache without tar permission-denied failures.
-              trap 'chown -R "$HOST_UID:$HOST_GID" /var/cache/pacman/pkg 2>/dev/null || true' EXIT
+              trap "chown -R \\$HOST_UID:\\$HOST_GID /var/cache/pacman/pkg 2>/dev/null || true" EXIT
               CONTAINER_DIGEST_FROM_ENV="${ARCH_CONTAINER_IMAGE_DIGEST:-}"
               source /workspace/iso/build-inputs.env
               ARCH_CONTAINER_IMAGE_DIGEST="${CONTAINER_DIGEST_FROM_ENV:-$ARCH_CONTAINER_IMAGE_DIGEST}"
