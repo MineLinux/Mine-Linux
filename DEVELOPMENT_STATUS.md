@@ -519,7 +519,7 @@ All requirements in `PROJECT_BLUEPRINT.md` remain approved. Documentation and pa
 - Removed the pre-package `/usr/lib/os-release` overlay that collided with Arch's `filesystem` package.
 - Added a pacman post-transaction hook to replace the `/etc/os-release` symlink with the MineLinux release override after the filesystem package transaction.
 - Added source checks and a generated-live-rootfs assertion.
-- Source validation passed in ISO workflow run #52891722523, but its ISO build was superseded while the hook command was tightened to use `cp --remove-destination`. The latest full ISO build is pending.
+- Source validation passed in run #52894248528; its Archiso build is still running. The older PR #11 ISO build #52894399179 failed at package installation because the base integration branch still contains the conflicting `/usr/lib/os-release` overlay; that is the issue being repaired in PR #12. The same-repository PR workflow now dispatches BIOS/UEFI validation after a successful artifact upload.
 - No ISO build, BIOS/UEFI boot, installation or release qualification is claimed yet.
 
 ### Architecture boundary
