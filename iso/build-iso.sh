@@ -315,7 +315,12 @@ test -f "$AIROOTFS/etc/os-release" || {
     echo "The live image is missing /etc/os-release." >&2
     exit 1
 }
-if [[ -L "$AIROOTFS/etc/os-release" ]] || ! grep -Fq 'PRETTY_NAME="MineLinux Live Environment"'# Validate the generated live filesystem only. Do not modify it after mkarchiso
+if [[ -L "$AIROOTFS/etc/os-release" ]] || ! grep -Fq 'PRETTY_NAME="MineLinux Live Environment"' "$AIROOTFS/etc/os-release"; then
+    echo "The generated live rootfs does not contain the MineLinux os-release identity as a regular file." >&2
+    exit 1
+fi
+
+# Validate the generated live filesystem only. Do not modify it after mkarchiso
 # has produced the bootable ISO.
 if ! cmp -s "$PROFILE/airootfs/etc/pacman.conf" "$AIROOTFS/etc/pacman.conf"; then
     echo "The generated live rootfs pacman.conf differs from the approved runtime configuration." >&2
