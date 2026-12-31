@@ -96,15 +96,16 @@ if [[ "$greeter_found" -ne 1 ]]; then
     exit 1
 fi
 
-# The MineLinux SDDM theme deliberately focuses the safe live-session button
-# on completion. Activate that focused control through QEMU's keyboard path;
-# this avoids resolution-dependent pointer coordinates.
+# SDDM initially focuses the normal sign-in action. Move focus backwards
+# to the explicit, non-destructive "Try MineLinux (Live)" action and activate
+# it. Never submit the password form or select an installation action here.
 sleep 2
-printf 'sendkey ret\n' | timeout 5s socat -u - "UNIX-CONNECT:$MONITOR" >/dev/null
+printf 'sendkey shift-tab\nsendkey ret\n' | timeout 5s socat -u - "UNIX-CONNECT:$MONITOR" >/dev/null
 
 desktop_found=0
 for _ in $(seq 1 30); do
     kill -0 "$QEMU_PID" 2>/dev/null || { cat "$SERIAL" 2>/dev/null || true; exit 1; }
+    rm -f -- "$DESKTOP_IMAGE" "$DESKTOP_TEXT"
     printf 'screendump %s\n' "$DESKTOP_IMAGE" | timeout 5s socat -u - "UNIX-CONNECT:$MONITOR" >/dev/null
     if [[ -s "$DESKTOP_IMAGE" ]]; then
         tesseract "$DESKTOP_IMAGE" stdout 2>/dev/null > "$DESKTOP_TEXT"
