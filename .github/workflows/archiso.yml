@@ -204,7 +204,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           SOURCE_SHA: ${{ github.sha }}
           SOURCE_RUN_ID: ${{ github.run_id }}
-          SOURCE_REF: ${{ github.ref_name }}
+          SOURCE_REF: ${{ github.event_name == 'pull_request' && github.head_ref || github.ref_name }}
         shell: bash
         run: |
           set -euo pipefail
