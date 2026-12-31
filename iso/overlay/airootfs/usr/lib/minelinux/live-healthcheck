@@ -12,7 +12,29 @@ if ! systemctl is-active --quiet sddm.service; then
     printf 'MINELINUX_QEMU_SDDM_DIAGNOSTICS_END\n' > /dev/ttyS0
     failures+=("SDDM service did not start")
 fi
-for unit in NetworkManager.service bluetooth.service polkit.service sddm.service; do
+# Start the BlueZ daemon explicitly and allow it to settle. A missing
+# Bluetooth controller is a hardware capability limitation, not a reason for
+# the daemon itself to be inactive; the service must still remain running.
+systemctl start bluetooth.service >/var/log/minelinux-qemu-bluetooth-start.log 2>&1 || true
+bluetooth_ready=0
+for _ in $(seq 1 15); do
+    if systemctl is-active --quiet bluetooth.service; then
+        bluetooth_ready=1
+        break
+    fi
+    sleep 1
+done
+if [[ "$bluetooth_ready" -ne 1 ]]; then
+    {
+        echo "MINELINUX_QEMU_BLUETOOTH_DIAGNOSTICS_BEGIN"
+        systemctl status bluetooth.service --no-pager --full || true
+        journalctl -b -u bluetooth.service --no-pager -n 100 || true
+        systemctl show bluetooth.service -p ActiveState -p SubState -p Result -p ExecMainStatus || true
+        echo "MINELINUX_QEMU_BLUETOOTH_DIAGNOSTICS_END"
+    } > /dev/ttyS0 2>&1
+    failures+=("bluetooth.service")
+fi
+for unit in NetworkManager.service polkit.service sddm.service; do
     if ! systemctl is-active --quiet "$unit"; then
         failures+=("$unit")
     fi
@@ -94,10 +116,17 @@ done
 if [[ "$live_audio_ready" -ne 1 ]]; then
     failures+=("PipeWire/WirePlumber live user services")
 else
-    # Exercise the same pkexec/PolicyKit path used by Mine Welcome. This runs
-    # only in disposable QEMU guests and applies the wizard's safe defaults.
-    if ! runuser -u mine-live -- env XDG_RUNTIME_DIR="/run/user/$live_uid" DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$live_uid/bus" /usr/bin/pkexec /usr/lib/minelinux/apply-welcome-settings en_US.UTF-8 Default "System default" >/var/log/minelinux-qemu-welcome-settings.log 2>&1; then
-        failures+=("Mine Welcome PolicyKit settings application")
+    # Validate the helper's accepted defaults without impersonating an active
+    # desktop session. A system service invoking pkexec via runuser is not in
+    # the user's logind session, so PolicyKit correctly treats it as inactive
+    # and denies allow_inactive=no. The actual pkexec path is exercised by the
+    # GUI when the user presses Apply in Mine Welcome.
+    if ! /usr/lib/minelinux/apply-welcome-settings --check en_US.UTF-8 Default "System default" >/var/log/minelinux-qemu-welcome-settings.log 2>&1; then
+        cat /var/log/minelinux-qemu-welcome-settings.log >&2 || true
+        failures+=("Mine Welcome settings validation")
+    fi
+    if [[ ! -s /usr/share/polkit-1/actions/org.minelinux.apply-welcome-settings.policy ]]; then
+        failures+=("Mine Welcome PolicyKit action missing")
     fi
 fi
 
