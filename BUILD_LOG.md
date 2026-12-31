@@ -579,3 +579,11 @@ Append chronological entries. Record exact commands, environment, exit status, r
 - Updated `iso/qemu-smoke.sh` to send Shift+Tab then Enter to select the explicit live-session action, and to clear stale desktop screenshot/OCR files before each capture.
 - The reported tar/cache-save warning is consistent with the root-run Arch container leaving the host-mounted pacman cache root-owned. Added an unconditional ownership-restoration step before the cache action's post-job save in `.github/workflows/archiso.yml`.
 - These changes are committed on `minede-frontend-foundation` as `1a166dc` and `eea3331`. Desktop CI run [#52901813981](https://github.com/MineLinux/Mine-Linux/actions/runs/52901813981) was queued at the time of this update. No new ISO, BIOS, UEFI, or cache-save pass is claimed until those workflows complete.
+
+
+## 2026-12-31 — UEFI guest health-check diagnosis
+
+- UEFI run [#52904163382](https://github.com/MineLinux/Mine-Linux/actions/runs/52904163382) verified the downloaded ISO SHA-256 and reached the MineLinux SDDM greeter and Mine Welcome first-run screen. Diagnostic OCR confirms the live session did start; this is a pass for graphical live-session entry and Mine Welcome visibility on that run, but not for full guest health.
+- Remaining reported failures were `bluetooth.service` and the Mine Welcome PolicyKit settings application. The latter was a test-context error: the system health-check service invoked `pkexec` through `runuser`, which does not place the process inside the active logind graphical session. The action policy intentionally has `allow_inactive=no`, so this is not a valid way to test an active-session authorization request.
+- Updated the health check to start/wait for BlueZ and emit `systemctl status`, unit properties and journal diagnostics to serial if it remains inactive. Replaced the invalid out-of-session `pkexec` invocation with the helper's non-mutating `--check` validation and an installed-policy-file check. The actual GUI-triggered authorization path remains to be qualified from an active session.
+- Commits: `ffeb51f` (health-check correction and BlueZ diagnostics), `72df96c` (remove Bluetooth ordering race). Combined ISO workflow [#52905103972](https://github.com/MineLinux/Mine-Linux/actions/runs/52905103972) was queued after these changes. No fresh BIOS/UEFI or cache-save pass is claimed yet.
