@@ -18,6 +18,8 @@ test -s "$theme_dir/Main.qml"
 test -s "$theme_dir/metadata.desktop"
 test -s "$theme_dir/theme.conf"
 grep -qx "QtVersion=6" "$theme_dir/metadata.desktop"
+grep -Fq 'usernameField.text.trim() === "mine-live"' "$theme_dir/Main.qml"
+grep -Fq 'Qt.callLater(function()' "$theme_dir/Main.qml"
 
 set +e
 timeout --signal=TERM --kill-after=2s 12s \

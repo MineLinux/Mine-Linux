@@ -136,7 +136,15 @@ Rectangle {
             selectionColor: "#82b875"
             leftPadding: 16
             background: Rectangle { color: "#18231f"; border.color: "#78917d"; border.width: 2; radius: 3 }
-            onAccepted: loginButton.clicked()
+            onAccepted: {
+                // The temporary live account is passwordless by design. Route
+                // Enter to the explicit live-session action instead of the
+                // ordinary credential-login button.
+                if (usernameField.text.trim() === "mine-live")
+                    liveButton.clicked()
+                else
+                    loginButton.clicked()
+            }
         }
 
         Button {
@@ -212,6 +220,8 @@ Rectangle {
         // The live environment is the safe default action on installation media.
         // Keep it focused so keyboard-only users and automated boot tests can
         // explicitly start the temporary session without entering credentials.
-        liveButton.forceActiveFocus()
+        Qt.callLater(function() {
+            liveButton.forceActiveFocus()
+        })
     }
 }

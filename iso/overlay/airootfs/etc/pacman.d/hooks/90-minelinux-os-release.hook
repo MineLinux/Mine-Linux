@@ -1,0 +1,10 @@
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Type = Package
+Target = filesystem
+
+[Action]
+Description = Apply MineLinux operating system identity
+When = PostTransaction
+Exec = /usr/bin/cp --remove-destination /etc/minelinux/os-release /etc/os-release

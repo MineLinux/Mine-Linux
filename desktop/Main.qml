@@ -83,83 +83,33 @@ ApplicationWindow {
         }
     }
 
-    Image {
-        id: hotbarTexture
+    MineHotbar {
+        id: hotbar
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom
         anchors.bottomMargin: 22
-        source: "file:///usr/share/minelinux/assets/mine-hotbar.svg"
-        fillMode: Image.PreserveAspectFit
         width: Math.min(parent.width * 0.72, 720)
         height: width * 22.0 / 182.0
-        asynchronous: true
-    }
 
-    Row {
-        id: hotbarItems
-        anchors.centerIn: hotbarTexture
-        width: hotbarTexture.width * 180.0 / 182.0
-        height: hotbarTexture.height * 20.0 / 22.0
-        spacing: 0
-
-        Repeater {
-            model: [
-                { label: "Launcher", glyph: "◆", action: "launcher" },
-                { label: "Mine Terminal", glyph: ">_", action: "terminal" },
-                { label: "Mine Explorer", glyph: "▤", action: "files" },
-                { label: "Web Browser", glyph: "◎", action: "web" },
-                { label: "Mine Settings", glyph: "⚙", action: "settings" },
-                { label: "Mine Update", glyph: "↻", action: "update" },
-                { label: "Mine Notes", glyph: "▧", action: "notes" },
-                { label: "Mine Monitor", glyph: "▥", action: "monitor" },
-                { label: "Workspaces", glyph: "▦", action: "workspace" }
-            ]
-
-            delegate: Item {
-                required property var modelData
-                width: (hotbarItems.width - hotbarItems.spacing * 8) / 9
-                height: hotbarItems.height
-
-                Text {
-                    anchors.centerIn: parent
-                    text: modelData.glyph
-                    color: "#ffffff"
-                    font.pixelSize: 21
-                    font.bold: true
-                }
-
-                MouseArea {
-                    id: mouse
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    onClicked: {
-                        switch (modelData.action) {
-                        case "launcher": root.launcherOpen = !root.launcherOpen; break
-                        case "terminal":
-                            if (!shellBridge.launchTerminal()) root.statusMessage = "Mine Terminal could not be started."
-                            break
-                        case "files":
-                            if (!shellBridge.launchDesktopEntry("org.kde.dolphin")) root.statusMessage = "Mine Explorer is not installed or has no registered launcher."
-                            break
-                        case "web":
-                            if (!shellBridge.launchDesktopEntry("firefox")) root.statusMessage = "No Firefox desktop entry was found."
-                            break
-                        case "settings": root.settingsOpen = true; break
-                        case "update":
-                            if (!shellBridge.launchUpdater()) root.statusMessage = "Mine Update is not installed yet."
-                            break
-                        case "notes": root.notesOpen = true; break
-                        case "monitor": root.monitorOpen = true; break
-                        default:
-                            root.statusMessage = modelData.label + " integration is not available in this build."
-                            break
-                        }
-                    }
-                }
-
-                ToolTip.visible: mouse.containsMouse
-                ToolTip.text: modelData.label
-                ToolTip.delay: 450
+        onActionTriggered: (action, label) => {
+            switch (action) {
+            case "launcher": root.launcherOpen = !root.launcherOpen; break
+            case "terminal":
+                if (!shellBridge.launchTerminal()) root.statusMessage = "Mine Terminal could not be started."
+                break
+            case "files":
+                if (!shellBridge.launchDesktopEntry("org.kde.dolphin")) root.statusMessage = "Mine Explorer is not installed or has no registered launcher."
+                break
+            case "web":
+                if (!shellBridge.launchDesktopEntry("firefox")) root.statusMessage = "No Firefox desktop entry was found."
+                break
+            case "settings": root.settingsOpen = true; break
+            case "update":
+                if (!shellBridge.launchUpdater()) root.statusMessage = "Mine Update is not installed yet."
+                break
+            case "notes": root.notesOpen = true; break
+            case "monitor": root.monitorOpen = true; break
+            default: root.statusMessage = label + " integration is not available in this build."; break
             }
         }
     }
@@ -228,7 +178,7 @@ ApplicationWindow {
     Rectangle {
         visible: root.statusMessage.length > 0
         anchors.horizontalCenter: parent.horizontalCenter
-        anchors.bottom: hotbarTexture.top
+        anchors.bottom: hotbar.top
         anchors.bottomMargin: 16
         radius: 8
         color: "#ed512d2d"
@@ -247,7 +197,7 @@ ApplicationWindow {
         id: launcherPanel
         visible: root.launcherOpen
         anchors.horizontalCenter: parent.horizontalCenter
-        anchors.bottom: hotbarTexture.top
+        anchors.bottom: hotbar.top
         anchors.bottomMargin: 12
         width: Math.min(parent.width - 40, 650)
         height: Math.min(parent.height - 100, 470)

@@ -503,3 +503,70 @@ All requirements in `PROJECT_BLUEPRINT.md` remain approved. Documentation and pa
 - A later ISO run #281 exposed a second source regression: the SDDM live-session drop-in referenced by the validation workflow was absent from the overlay. Restored the drop-in without the blocking ln step, retaining only live-account preparation and live PAM policy installation.
 - Added workflow regression checks to verify both os-release identity files and reject reintroduction of the runtime symlink mutation.
 - Commits: 43d089e (restore safe SDDM drop-in) and 01d9448 (workflow regression checks). Fresh ISO build should trigger on push; BIOS and UEFI results are pending and no boot pass is claimed yet.
+
+## 2026-12-31 engineering update
+
+### Draft PR #11 — MineDE frontend/backend modularization
+- Branch: `minede-frontend-foundation`, based on `archiso-integration`.
+- Extracted the nine-slot QML hotbar to `MineHotbar.qml` and introduced `MineTheme.qml` design tokens.
+- Extracted freedesktop application discovery from `ShellBridge` into the C++20 `ApplicationCatalog` component.
+- Added regression coverage for user-over-system precedence, hidden and NoDisplay entries, non-application entries and display-name sorting.
+- GitHub Actions run #52892312772 passed: CMake/Ninja build, service bridge integration tests, application catalog tests and desktop static source checks.
+- This is an incremental foundation; the broader system-service adapter, session supervisor, accessibility, multi-monitor and full app-suite work remains pending.
+
+### Draft PR #12 — Arch filesystem os-release collision
+- Branch: `fix/archiso-os-release-overlay`, based on `archiso-integration`.
+- Removed the pre-package `/usr/lib/os-release` overlay that collided with Arch's `filesystem` package.
+- Added a pacman post-transaction hook to replace the `/etc/os-release` symlink with the MineLinux release override after the filesystem package transaction.
+- Added source checks and a generated-live-rootfs assertion.
+- Source validation passed in run #52894248528; its Archiso build is still running. The older PR #11 ISO build #52894399179 failed at package installation because the base integration branch still contains the conflicting `/usr/lib/os-release` overlay; that is the issue being repaired in PR #12. The same-repository PR workflow now dispatches BIOS/UEFI validation after a successful artifact upload.
+- No ISO build, BIOS/UEFI boot, installation or release qualification is claimed yet.
+
+### Architecture boundary
+- Production MineLinux remains Qt 6/QML + C++20 with the approved Wayland/labwc stack.
+- Rust is not introduced into the production repository.
+- Blood work is isolated in `MineLinux/ML-Experimental`; no Blood dependency is added to the production OS.
+
+## 2026-12-31 — Application catalog hardening
+
+- Added the same conservative desktop-entry ID allowlist to the C++20 ApplicationCatalog that is being evaluated separately in ML-Experimental/Blood.
+- Invalid whitespace, command-like and overlong IDs are rejected before reaching QML.
+- Added regression fixtures for hidden user overrides masking system entries, nameless entries and invalid IDs.
+- Synced minede-frontend-foundation with the latest archiso-integration documentation changes using a two-parent merge commit; PR #11 is now conflict-free. No history was rewritten and the PR remains draft.
+- Fresh desktop CI run #52893973614 passed: CMake/Ninja build, service bridge and command-safety tests, application catalog tests (including the new unsafe-ID and hidden-override cases), labwc recovery, Mine Welcome, asset checks, ISO path safety, offscreen shell, package build/install and SDDM greeter smoke all passed.
+- No Rust or Blood code has been added to the production repository.
+
+### PR #11 / PR #12 integration and live boot repair — 2026-12-31
+- PR #12's Arch filesystem/os-release fix is now integrated into the PR #11 frontend branch, preserving the ApplicationCatalog build/test step.
+- The old PR #12 BIOS and UEFI checks (#52896267062 and #52896269184) reached the greeter and passed ISO SHA-256 verification, but did not enter Mine Welcome; both are failed validation, not passes.
+- Evidence-based corrections applied: route Enter from the selected `mine-live` account to the dedicated live-session button; defer initial live-button focus with `Qt.callLater`; order the live health-check service after SDDM startup.
+- New desktop CI #52897455393 and combined ISO build #52897455399 are in progress. BIOS and UEFI must be rerun from the new combined ISO before advancing to Calamares.
+
+### CI cache archive and UEFI boot failures — 2026-12-31
+- Root cause of `/usr/bin/tar` exit code 2 in ISO run #52897615896: root-owned/inaccessible pacman cache files on a host bind mount. Fixed by restoring runner UID/GID ownership via a container EXIT trap (commit `011c52338148e472d51c58f41195ba0da9d8dd62ac5d5bc2c3f1107ecef293f6`). Awaiting a fresh run to verify cache save.
+- UEFI validation #52899661664 failed after SHA-256 verification because no graphical greeter appeared within five minutes. Captured framebuffer is black; firmware boot menu appeared and then no further serial output. Not a pass.
+- UEFI diagnostics artifact uploaded successfully. QEMU SIGTERM is cleanup after the smoke test aborts.
+- BIOS validation #52899659585 had not completed at documentation time.
+
+
+## 2026-12-31 — Boot-test and CI cache remediation in progress
+
+- Confirmed BIOS run [#52899659585](https://github.com/MineLinux/Mine-Linux/actions/runs/52899659585) failed after reaching SDDM; captured screenshots proved the live-session action had not been activated. QEMU smoke test now explicitly selects **Try MineLinux (Live)** with Shift+Tab + Enter and removes stale screenshot/OCR outputs before checking Mine Welcome.
+- Added runner-ownership restoration for the pacman cache after the root-run Arch build container, to prevent the Actions cache post-job tar step from failing on root-owned cache paths.
+- Commits: `1a166dc` (QEMU live-session selection), `eea3331` (cache ownership restoration). Revalidation is queued; do not mark BIOS/UEFI or cache-save checks passed until fresh workflow results confirm them.
+
+
+## 2026-12-31 — UEFI health-check correction pending revalidation
+
+- UEFI diagnostics from run [#52904163382](https://github.com/MineLinux/Mine-Linux/actions/runs/52904163382) prove the live session and Mine Welcome screen appeared. Guest health still failed on BlueZ service state and a PolicyKit test launched outside the active logind session.
+- Health-check now starts/waits for BlueZ and records detailed service diagnostics on failure. It validates Mine Welcome helper arguments and installed PolicyKit action without incorrectly invoking `pkexec` from an inactive system-service context. GUI-originated PolicyKit authorization is still not qualified.
+- Commits `ffeb51f` and `72df96c`. Combined ISO workflow #52905103972 is queued. Do not mark BIOS/UEFI or cache archive checks passed until fresh runs finish.
+
+
+## 2026-12-31 — QEMU Bluetooth capability-aware health gate
+
+- BIOS QEMU run #52906972964 (job 163795014460) verified the ISO SHA-256 and reached the live-boot health check, but reported bluetooth.service inactive.
+- Serial diagnostics identify the exact cause: Arch's BlueZ unit has ConditionPathIsDirectory=/sys/class/bluetooth; the QEMU guest exposes no Bluetooth controller, so systemd correctly skips bluetoothd. The unit reported inactive (dead), Result=success, ExecMainStatus=0. This is not a BlueZ daemon crash.
+- Updated the health gate to distinguish controller absence from service failure. Without a controller, it verifies that /usr/lib/bluetooth/bluetoothd exists and bluetooth.service is enabled, then records an explicit no-controller skip. When /sys/class/bluetooth exists, the check still starts BlueZ and requires it to become active; failure emits unit/journal diagnostics and fails the gate.
+- Added source assertions to the desktop static check for both paths. Shell syntax and CI validation remain pending on the new commit.
+- This QEMU case does not validate Bluetooth radio operation or pairing; physical hardware or a VM exposing a Bluetooth controller is still required for that qualification.

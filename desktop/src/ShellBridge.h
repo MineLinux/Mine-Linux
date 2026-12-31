@@ -1,4 +1,6 @@
 #pragma once
+#include "ApplicationCatalog.h"
+
 #include <QObject>
 #include <QString>
 #include <QStringList>
@@ -71,6 +73,7 @@ private:
                            const QString &successValue = QStringLiteral("Available"));
     void setServiceValue(const QString &key, const QVariant &value);
     void updateAudioStatus(const QString &output);
+    ApplicationCatalog m_applicationCatalog;
     QVariantList m_applications;
     QVariantMap m_systemStats;
     QVariantMap m_serviceStatus;

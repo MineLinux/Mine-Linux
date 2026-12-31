@@ -500,3 +500,99 @@ Append chronological entries. Record exact commands, environment, exit status, r
 - Separately inspected failed ISO build #281. Its source validation passed, but the build job failed in the package/overlay validation step because iso/overlay/airootfs/etc/systemd/system/sddm.service.d/10-minelinux-live.conf was missing while the workflow still asserted its presence.
 - Restored that drop-in with only the live-user creation and PAM setup ExecStartPre operations; removed the redundant runtime ln mutation. Added workflow assertions for /usr/lib/os-release identity and absence of the redundant mutation.
 - Commits 43d089e and 01d9448 contain the repair. Fresh Archiso build and independent BIOS/UEFI validation are pending. Earlier BIOS/UEFI attempts remain failures; do not mark the ISO boot-validated until new runs pass.
+
+## 2026-12-31 — MineDE modular frontend/backend increment
+
+- Branch: `minede-frontend-foundation`; draft PR: https://github.com/MineLinux/Mine-Linux/pull/11
+- Added `MineTheme.qml` and `MineHotbar.qml`; delegated hotbar rendering/action signals out of `Main.qml`.
+- Added C++20 `ApplicationCatalog` and delegated application discovery out of `ShellBridge`.
+- Added a dedicated application-catalog test for user-over-system desktop-entry precedence, hidden/NoDisplay filtering, non-application filtering and sorting.
+- Initial test build failed because the new test target lacked the source include directory. Added `desktop/src` to the target include path.
+- Initial source checks also retained two old assertions pointing to the pre-extraction `ShellBridge.cpp`; updated them to assert against `ApplicationCatalog.cpp`.
+- GitHub Actions run #52892312772 passed: CMake/Ninja build, service bridge integration tests, application catalog tests, desktop static source checks and remaining desktop CI stages.
+- No full graphical Wayland session or physical hardware test is claimed.
+
+## 2026-12-31 — Archiso operating-system identity collision repair
+
+- Branch: `fix/archiso-os-release-overlay`; draft PR: https://github.com/MineLinux/Mine-Linux/pull/12
+- Root cause: the profile overlay pre-created `/usr/lib/os-release`, colliding with the Arch `filesystem` package during image package installation.
+- Removed the colliding overlay and introduced a pacman post-transaction hook to apply a regular MineLinux `/etc/os-release` override after the filesystem package transaction.
+- Added validation that the generated live rootfs contains the MineLinux identity and that the hook uses a non-shell `cp --remove-destination` command.
+- Source validation passed in run #52891722523. The build was superseded before its final result after tightening the hook command; the latest ISO build must still pass.
+- BIOS/UEFI QEMU boot validation and installation qualification remain unverified.
+
+## 2026-12-31 — Application catalog hardening (CI pending)
+
+- Branch: minede-frontend-foundation; draft PR #11.
+- Added a C++ regular-expression allowlist matching the production launcher's desktop-entry ID constraints (ASCII alphanumeric first character; then alphanumeric, dot, underscore or hyphen; maximum 128 characters).
+- Added test fixtures for whitespace IDs, command-like IDs and 129-character IDs; added coverage for a hidden user entry masking a visible system entry and for missing display names.
+- Branch synchronized with current archiso-integration using a non-destructive merge commit; PR mergeability reports clean.
+- Desktop CI run #52893973614 passed. Logs confirm the application catalog regression executable passed, alongside service bridge/command safety, labwc recovery, Mine Welcome, assets, ISO path safety, offscreen shell, package build/install and SDDM greeter smoke.
+- Production language boundary unchanged: Qt 6/QML + C++20; no Rust or Blood dependency.
+
+## 2026-12-31 — C++ desktop ID acceptance/rejection parity checks
+
+- MineLinux desktop CI run: https://github.com/MineLinux/Mine-Linux/actions/runs/52894399211
+- C++20 ApplicationCatalog now tests valid one-character and digit-leading IDs, plus rejection of whitespace, command-like, leading punctuation, non-ASCII and overlong IDs.
+- Tests also verify user-hidden entries mask system entries, nameless entries are filtered, and visible applications sort by display name.
+- Application catalog executable passed; full desktop CI passed including service bridge/command safety, labwc recovery, Mine Welcome, assets, ISO path safety, offscreen startup, package build/install and SDDM greeter smoke.
+- Corresponding Blood edge cases passed in ML-Experimental run #52894405844 (8 tests at that point). The latest Blood suite subsequently added oversized settings JSON coverage.
+- This is aligned independent coverage; shared test fixtures and a direct differential harness remain future work.
+
+## 2026-12-31 — ISO branch separation and os-release collision
+
+- PR #11 ISO workflow run [#52894399179](https://github.com/MineLinux/Mine-Linux/actions/runs/52894399179) passed source validation and desktop/package checks, then failed during Archiso package installation.
+- Root cause: the PR #11 base branch still carries the pre-package `/usr/lib/os-release` overlay, which conflicts with Arch's `filesystem` package.
+- This is tracked separately in PR #12. The latest PR #12 source validation passed in run #52894248528; its ISO build job remains in progress.
+- PR #12 now dispatches BIOS and UEFI validation for same-repository PR builds after the ISO checkpoint artifact is uploaded. The dispatch uses the PR head branch and exact merge SHA.
+
+## 2026-12-31 — PR #12 Archiso repair integrated into PR #11
+
+- Applied the PR #12 os-release repair to `minede-frontend-foundation` without replacing or dropping the frontend branch's application-catalog CI integration.
+- Integrated the revised Archiso workflow, generated-rootfs identity assertion, `/etc/minelinux/os-release` source, and `90-minelinux-os-release.hook`; removed the conflicting `/usr/lib/os-release` overlay.
+- Combined branch head before live-login corrections: `d796162111f6bc19a48d7352ee227e6d49b329d5bf92e92e7af422fdc7b65886`.
+- BIOS run #52896267062 and UEFI run #52896269184 built/verified the ISO checksum and reached the MineLinux SDDM greeter, but both failed the end-to-end live-session test. Diagnostic screenshots showed the greeter remained visible after the automated Enter input; the health check also recorded SDDM as inactive while its startup was still in progress.
+- Corrected the greeter so Enter routes to the explicit passwordless live-session action when the selected account is `mine-live`, and deferred initial focus until QML construction completes.
+- Ordered the live health-check unit after `sddm.service` to remove the startup race. Added source-smoke assertions for the live-login keyboard path.
+- Fresh combined-branch desktop CI #52897455393 and ISO build #52897455399 are running against `55534415da7a1b0a57d770b0d48d14b0f145bf693b2880087e382b48fef6debb`; results pending.
+
+## 2026-12-31 — GitHub Actions cache archive permission failure
+
+- Investigated the warning in ISO build run #52897615896. The cache post-job archive failed with GNU tar exit code 2 because two files under the host-mounted pacman cache were created by the root-running Arch build container with permissions that prevented the GitHub runner from opening them:
+  - `/home/runner/work/_temp/minelinux-pacman-cache/download-jzDiJc`
+  - `/home/runner/work/_temp/minelinux-pacman-cache/download-cfBFAA`
+- The ISO build itself succeeded; this was a cache-save failure, not an ISO artifact failure.
+- Fixed in commit `011c52338148e472d51c58f41195ba0da9d8dd62ac5d5bc2c3f1107ecef293f6`: pass the runner UID/GID into the container and install an EXIT trap that restores ownership of the pacman cache bind mount before the cache action archives it.
+- A fresh workflow run must confirm the cache save succeeds; this is not yet verified.
+
+## 2026-12-31 — UEFI boot failure diagnostics
+
+- UEFI run #52899661664 verified the ISO SHA-256 successfully, but failed to detect the graphical greeter after the five-minute polling window.
+- Retrieved diagnostic artifact #18301764866. The captured framebuffer is completely black; the serial log shows the UEFI firmware boot menu countdown and then no further serial output. This points to a guest boot/display progression failure, not an artifact-upload failure.
+- The diagnostics artifact uploaded successfully. QEMU's SIGTERM line is emitted by the smoke-test cleanup trap after the test exits; it is not, by itself, the root cause.
+- BIOS run #52899659585 was still running at the time of this update; its final logs remain pending.
+
+
+## 2026-12-31 — QEMU live-login and cache-save failure investigation
+
+- BIOS run [#52899659585](https://github.com/MineLinux/Mine-Linux/actions/runs/52899659585) verified the ISO's SHA-256 and reached the MineLinux SDDM greeter, but failed its live-session health gate. Saved screenshots showed that the VM remained at the greeter: the test sent Enter to the default sign-in control instead of explicitly selecting **Try MineLinux (Live)**. The guest health check consequently reported inactive Bluetooth and PipeWire/WirePlumber services; this is not accepted as a successful live boot.
+- Updated `iso/qemu-smoke.sh` to send Shift+Tab then Enter to select the explicit live-session action, and to clear stale desktop screenshot/OCR files before each capture.
+- The reported tar/cache-save warning is consistent with the root-run Arch container leaving the host-mounted pacman cache root-owned. Added an unconditional ownership-restoration step before the cache action's post-job save in `.github/workflows/archiso.yml`.
+- These changes are committed on `minede-frontend-foundation` as `1a166dc` and `eea3331`. Desktop CI run [#52901813981](https://github.com/MineLinux/Mine-Linux/actions/runs/52901813981) was queued at the time of this update. No new ISO, BIOS, UEFI, or cache-save pass is claimed until those workflows complete.
+
+
+## 2026-12-31 — UEFI guest health-check diagnosis
+
+- UEFI run [#52904163382](https://github.com/MineLinux/Mine-Linux/actions/runs/52904163382) verified the downloaded ISO SHA-256 and reached the MineLinux SDDM greeter and Mine Welcome first-run screen. Diagnostic OCR confirms the live session did start; this is a pass for graphical live-session entry and Mine Welcome visibility on that run, but not for full guest health.
+- Remaining reported failures were `bluetooth.service` and the Mine Welcome PolicyKit settings application. The latter was a test-context error: the system health-check service invoked `pkexec` through `runuser`, which does not place the process inside the active logind graphical session. The action policy intentionally has `allow_inactive=no`, so this is not a valid way to test an active-session authorization request.
+- Updated the health check to start/wait for BlueZ and emit `systemctl status`, unit properties and journal diagnostics to serial if it remains inactive. Replaced the invalid out-of-session `pkexec` invocation with the helper's non-mutating `--check` validation and an installed-policy-file check. The actual GUI-triggered authorization path remains to be qualified from an active session.
+- Commits: `ffeb51f` (health-check correction and BlueZ diagnostics), `72df96c` (remove Bluetooth ordering race). Combined ISO workflow [#52905103972](https://github.com/MineLinux/Mine-Linux/actions/runs/52905103972) was queued after these changes. No fresh BIOS/UEFI or cache-save pass is claimed yet.
+
+
+## 2026-12-31 — BIOS QEMU Bluetooth false-negative correction
+
+- Inspected BIOS run #52906972964, job 163795014460, and its serial output. The health check failed because the QEMU guest had no /sys/class/bluetooth; the packaged BlueZ unit's ConditionPathIsDirectory=/sys/class/bluetooth therefore skipped the daemon normally. systemd reported Active=inactive (dead), Result=success, ExecMainStatus=0.
+- Changed iso/overlay/airootfs/usr/lib/minelinux/live-healthcheck: when a controller exists, start BlueZ and require an active service; when no controller exists, verify the BlueZ daemon executable and enabled unit and emit MINELINUX_QEMU_BLUETOOTH=SKIP_NO_CONTROLLER_BLUEZ_INSTALLED. Missing BlueZ or a disabled unit remains a hard failure.
+- Added static regression assertions in desktop/tests/check-source.sh for the no-controller and controller-present branches.
+- Commits: healthcheck 0946543; regression assertions 0401ff6.
+- No CI pass is claimed yet. The next ISO build must be followed by BIOS and UEFI tests against the exact same ISO SHA-256. This QEMU test does not substitute for physical Bluetooth controller/pairing qualification.

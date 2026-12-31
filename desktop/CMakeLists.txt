@@ -11,15 +11,21 @@ qt_policy(SET QTP0001 NEW)
 
 qt_add_executable(minelinux-shell
     src/main.cpp
+    src/ApplicationCatalog.cpp
+    src/ApplicationCatalog.h
     src/ShellBridge.cpp
     src/ShellBridge.h
 )
+
+set_source_files_properties(MineTheme.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 
 qt_add_qml_module(minelinux-shell
     URI MineLinux.Shell
     VERSION 1.0
     QML_FILES
         Main.qml
+        MineTheme.qml
+        MineHotbar.qml
         MineWelcome.qml
         MineSettings.qml
         MineMonitor.qml
@@ -36,6 +42,8 @@ target_link_libraries(minelinux-shell PRIVATE
 
 add_executable(minelinux-service-bridge-test
     tests/service-bridge-test.cpp
+    src/ApplicationCatalog.cpp
+    src/ApplicationCatalog.h
     src/ShellBridge.cpp
     src/ShellBridge.h
 )
@@ -43,6 +51,16 @@ target_include_directories(minelinux-service-bridge-test PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/src
 )
 target_link_libraries(minelinux-service-bridge-test PRIVATE Qt6::Core)
+
+add_executable(minelinux-application-catalog-test
+    tests/application-catalog-test.cpp
+    src/ApplicationCatalog.cpp
+    src/ApplicationCatalog.h
+)
+target_include_directories(minelinux-application-catalog-test PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/src
+)
+target_link_libraries(minelinux-application-catalog-test PRIVATE Qt6::Core)
 
 install(TARGETS minelinux-shell RUNTIME DESTINATION bin)
 install(FILES assets/README.md DESTINATION share/minelinux/assets)

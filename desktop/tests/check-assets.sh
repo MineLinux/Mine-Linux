@@ -15,7 +15,7 @@ for path in sys.argv[1:]:
             assert not key.endswith("href") or value.startswith("#"), f"{path}: external resource reference"
     print(f"Valid original SVG asset: {path}")
 PY
-grep -Fq 'mine-hotbar.svg' "$ROOT/Main.qml"
+grep -Fq 'mine-hotbar.svg' "$ROOT/MineHotbar.qml"
 grep -Fq 'mine-panorama.svg' "$ROOT/Main.qml"
 grep -Fq 'mine-hotbar.svg' "$ROOT/PKGBUILD"
 grep -Fq 'mine-panorama.svg' "$ROOT/PKGBUILD"

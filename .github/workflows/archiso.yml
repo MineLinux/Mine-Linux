@@ -99,11 +99,18 @@ jobs:
             -e GITHUB_SHA="$GITHUB_SHA" \
             -e SOURCE_DATE_EPOCH="$SOURCE_DATE_EPOCH" \
             -e ARCH_CONTAINER_IMAGE_DIGEST="$ARCH_CONTAINER_IMAGE_DIGEST" \
+            -e HOST_UID="$(id -u)" \
+            -e HOST_GID="$(id -g)" \
             -v "$RUNNER_TEMP/minelinux-pacman-cache:/var/cache/pacman/pkg" \
             -v "$GITHUB_WORKSPACE:/workspace" \
             -w /workspace \
             "$ARCH_CONTAINER_IMAGE_DIGEST" \
             bash -euc '
+              # Pacman runs as root inside the build container and creates
+              # mode-restricted cache files on the host bind mount. Restore
+              # runner ownership on every exit so actions/cache can archive
+              # the cache without tar permission-denied failures.
+              trap "chown -R \$HOST_UID:\$HOST_GID /var/cache/pacman/pkg 2>/dev/null || true" EXIT
               CONTAINER_DIGEST_FROM_ENV="${ARCH_CONTAINER_IMAGE_DIGEST:-}"
               source /workspace/iso/build-inputs.env
               ARCH_CONTAINER_IMAGE_DIGEST="${CONTAINER_DIGEST_FROM_ENV:-$ARCH_CONTAINER_IMAGE_DIGEST}"
@@ -168,7 +175,8 @@ jobs:
               grep -q "user = mine-live" /workspace/iso/overlay/airootfs/etc/minelinux/sddm-live.pam
               grep -q "user != root" /workspace/iso/overlay/airootfs/etc/minelinux/sddm-live.pam
               grep -q "PRETTY_NAME=\"MineLinux Live Environment\"" /workspace/iso/overlay/airootfs/etc/minelinux/os-release
-              grep -q "PRETTY_NAME=\"MineLinux Live Environment\"" /workspace/iso/overlay/airootfs/usr/lib/os-release
+              grep -q "Target = filesystem" /workspace/iso/overlay/airootfs/etc/pacman.d/hooks/90-minelinux-os-release.hook
+              grep -q "Exec = /usr/bin/cp --remove-destination /etc/minelinux/os-release /etc/os-release" /workspace/iso/overlay/airootfs/etc/pacman.d/hooks/90-minelinux-os-release.hook
               ! grep -q "/usr/bin/ln .*os-release" /workspace/iso/overlay/airootfs/etc/systemd/system/sddm.service.d/10-minelinux-live.conf
               grep -q "^u mine-live 1000 " /workspace/iso/overlay/airootfs/etc/sysusers.d/minelinux-live.conf
               grep -q "MINELINUX_QEMU_SYSTEM_HEALTH=PASS" /workspace/iso/overlay/airootfs/usr/lib/minelinux/live-healthcheck
@@ -180,6 +188,19 @@ jobs:
               iso="$(find /workspace/.minelinux-build/out -maxdepth 1 -type f -name "*.iso" -print -quit)"
               test -n "$iso"
             '
+      # The Arch build container runs as root and can leave the host-mounted
+      # pacman cache root-owned. Restore runner ownership before actions/cache's
+      # post-job tar save, otherwise the cache save can fail with tar exit code 2.
+      - name: Restore pacman cache ownership for post-job save
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          cache_dir="$RUNNER_TEMP/minelinux-pacman-cache"
+          if [[ -d "$cache_dir" ]]; then
+            sudo chown -R "$(id -u):$(id -g)" "$cache_dir"
+          fi
+
       - name: Upload ISO checkpoint
         uses: actions/upload-artifact@v4
         with:
@@ -197,12 +218,13 @@ jobs:
       # architecture can be rerun without rebuilding the ISO or rerunning the
       # other architecture. Quick previews intentionally skip both tests.
       - name: Dispatch independent boot validation workflows
-        if: ${{ github.event_name != 'pull_request' && (github.event_name != 'workflow_dispatch' || inputs.build_mode == 'full') }}
+        # Validate same-repository PR artifacts before merge; never dispatch from fork PRs.
+        if: ${{ (github.event_name != 'workflow_dispatch' || inputs.build_mode == 'full') && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
         env:
           GH_TOKEN: ${{ github.token }}
           SOURCE_SHA: ${{ github.sha }}
           SOURCE_RUN_ID: ${{ github.run_id }}
-          SOURCE_REF: ${{ github.ref_name }}
+          SOURCE_REF: ${{ github.event_name == 'pull_request' && github.head_ref || github.ref_name }}
         shell: bash
         run: |
           set -euo pipefail

@@ -10,10 +10,17 @@ sudo pacman -S --needed base-devel cmake ninja qt6-base qt6-declarative qt6-wayl
 makepkg -si
 ```
 
+## Frontend architecture
+
+The QML frontend is being decomposed into reusable components rather than growing the root window into a monolith. `MineTheme.qml` is the central singleton for design tokens (color, spacing and radius); `MineHotbar.qml` owns the nine-slot application bar, accessible names, hover labels, focus feedback and action signals. `Main.qml` coordinates application state and delegates slot actions to the C++ shell bridge. The C++ `ApplicationCatalog` component owns freedesktop `.desktop` discovery, precedence, filtering and ordering; `ShellBridge` exposes its results to QML while retaining the system-service boundary. New visual components should consume the shared tokens and expose typed signals instead of reaching into system services directly.
+
 ## Implemented in this branch
 
 - Full-screen Qt Quick desktop surface with optional panorama asset loading.
-- Nine interactive hotbar action slots with hover labels.
+- Nine interactive hotbar action slots with hover labels, keyboard focus feedback and accessible names, isolated in `MineHotbar.qml`.
+- `ApplicationCatalog` backend component separated from the QML-facing bridge, with explicit user-over-system precedence and filtering for hidden, `NoDisplay`, non-application, nameless and invalid-ID entries.
+- Desktop-entry IDs are restricted to the same 128-character ASCII allowlist used by `ShellBridge` before any launcher metadata reaches QML. Regression tests cover valid single-character/digit-leading IDs, whitespace, command-like IDs, leading punctuation, non-ASCII IDs, overlong IDs and hidden user overrides.
+- Centralized initial MineDE design tokens in `MineTheme.qml`.
 - Launcher overlay with text filtering and discovery of installed `.desktop`
   application entries from user and system application directories.
 - Desktop-file ID normalization before invoking `gtk-launch`; user-hidden
