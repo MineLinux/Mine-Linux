@@ -57,6 +57,9 @@ add_executable(minelinux-application-catalog-test
     src/ApplicationCatalog.cpp
     src/ApplicationCatalog.h
 )
+target_include_directories(minelinux-application-catalog-test PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/src
+)
 target_link_libraries(minelinux-application-catalog-test PRIVATE Qt6::Core)
 
 install(TARGETS minelinux-shell RUNTIME DESTINATION bin)
