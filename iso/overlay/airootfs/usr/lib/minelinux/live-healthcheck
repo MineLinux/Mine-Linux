@@ -12,28 +12,49 @@ if ! systemctl is-active --quiet sddm.service; then
     printf 'MINELINUX_QEMU_SDDM_DIAGNOSTICS_END\n' > /dev/ttyS0
     failures+=("SDDM service did not start")
 fi
-# Start the BlueZ daemon explicitly and allow it to settle. A missing
-# Bluetooth controller is a hardware capability limitation, not a reason for
-# the daemon itself to be inactive; the service must still remain running.
-systemctl start bluetooth.service >/var/log/minelinux-qemu-bluetooth-start.log 2>&1 || true
-bluetooth_ready=0
-for _ in $(seq 1 15); do
-    if systemctl is-active --quiet bluetooth.service; then
-        bluetooth_ready=1
-        break
+
+# systemd's packaged BlueZ unit deliberately has
+# ConditionPathIsDirectory=/sys/class/bluetooth. QEMU's current x86 smoke
+# machine has no emulated Bluetooth controller, so systemd correctly skips
+# bluetoothd and reports inactive (dead), Result=success. Treat that case as
+# hardware-unavailable rather than a daemon failure, while still verifying
+# that BlueZ is installed and its unit is enabled. On real hardware (or a VM
+# exposing a controller), require bluetooth.service to become active.
+if [[ -d /sys/class/bluetooth ]]; then
+    systemctl start bluetooth.service >/var/log/minelinux-qemu-bluetooth-start.log 2>&1 || true
+    bluetooth_ready=0
+    for _ in $(seq 1 15); do
+        if systemctl is-active --quiet bluetooth.service; then
+            bluetooth_ready=1
+            break
+        fi
+        sleep 1
+    done
+    if [[ "$bluetooth_ready" -ne 1 ]]; then
+        {
+            echo "MINELINUX_QEMU_BLUETOOTH_DIAGNOSTICS_BEGIN"
+            systemctl status bluetooth.service --no-pager --full || true
+            journalctl -b -u bluetooth.service --no-pager -n 100 || true
+            systemctl show bluetooth.service -p ActiveState -p SubState -p Result -p ExecMainStatus || true
+            echo "MINELINUX_QEMU_BLUETOOTH_DIAGNOSTICS_END"
+        } > /dev/ttyS0 2>&1
+        failures+=("bluetooth.service with controller present")
     fi
-    sleep 1
-done
-if [[ "$bluetooth_ready" -ne 1 ]]; then
-    {
-        echo "MINELINUX_QEMU_BLUETOOTH_DIAGNOSTICS_BEGIN"
-        systemctl status bluetooth.service --no-pager --full || true
-        journalctl -b -u bluetooth.service --no-pager -n 100 || true
-        systemctl show bluetooth.service -p ActiveState -p SubState -p Result -p ExecMainStatus || true
-        echo "MINELINUX_QEMU_BLUETOOTH_DIAGNOSTICS_END"
-    } > /dev/ttyS0 2>&1
-    failures+=("bluetooth.service")
+else
+    if [[ ! -x /usr/lib/bluetooth/bluetoothd ]] || ! systemctl is-enabled --quiet bluetooth.service; then
+        {
+            echo "MINELINUX_QEMU_BLUETOOTH_DIAGNOSTICS_BEGIN"
+            echo "No Bluetooth controller exposed by QEMU; checking BlueZ installation and enablement."
+            test -x /usr/lib/bluetooth/bluetoothd || echo "BlueZ daemon executable missing"
+            systemctl is-enabled bluetooth.service || true
+            echo "MINELINUX_QEMU_BLUETOOTH_DIAGNOSTICS_END"
+        } > /dev/ttyS0 2>&1
+        failures+=("BlueZ installed/enabled without a QEMU controller")
+    else
+        printf 'MINELINUX_QEMU_BLUETOOTH=SKIP_NO_CONTROLLER_BLUEZ_INSTALLED\n' > /dev/ttyS0
+    fi
 fi
+
 for unit in NetworkManager.service polkit.service sddm.service; do
     if ! systemctl is-active --quiet "$unit"; then
         failures+=("$unit")
