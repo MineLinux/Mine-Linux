@@ -491,3 +491,12 @@ Append chronological entries. Record exact commands, environment, exit status, r
 - Desktop CI run #275 passed on the package-release-13 source commit, including the latest asynchronous Mine Settings state changes. Logs confirm service bridge integration, recovery, Welcome allowlist, SVG validation, configurable ISO path safety, offscreen shell startup, MineDE `0.7.0-13` package build/install and SDDM greeter smoke test.
 - MLR package workflow #34 passed for `minelinux-shell 0.7.0-13`; package SHA-256 and both SVG package paths were verified. Artifact `minde-arch-package` (ID `18252240637`) has one-day retention.
 - ISO run #267 remains in the Archiso build stage; full BIOS/UEFI QEMU validation is still pending. Run #271 is queued on the package-release-13 source revision.
+
+
+## 2026-12-31 — QEMU graphical boot failure diagnosis
+
+- Downloaded and inspected BIOS diagnostics artifact 18267989234 and UEFI diagnostics artifact 18268477478 from the package-release-13 ISO checkpoint. In both modes, sha256sum -c passed and OCR confirmed the MineLinux SDDM greeter was visible.
+- Both serial logs captured sddm.service in activating (start-pre) with /usr/bin/ln -sfnT /etc/minelinux/os-release /etc/os-release still running. The command duplicated the existing /etc/os-release to /usr/lib/os-release identity path and blocked the transition to the greeter daemon/session.
+- Separately inspected failed ISO build #281. Its source validation passed, but the build job failed in the package/overlay validation step because iso/overlay/airootfs/etc/systemd/system/sddm.service.d/10-minelinux-live.conf was missing while the workflow still asserted its presence.
+- Restored that drop-in with only the live-user creation and PAM setup ExecStartPre operations; removed the redundant runtime ln mutation. Added workflow assertions for /usr/lib/os-release identity and absence of the redundant mutation.
+- Commits 43d089e and 01d9448 contain the repair. Fresh Archiso build and independent BIOS/UEFI validation are pending. Earlier BIOS/UEFI attempts remain failures; do not mark the ISO boot-validated until new runs pass.
