@@ -541,3 +541,9 @@ All requirements in `PROJECT_BLUEPRINT.md` remain approved. Documentation and pa
 - The old PR #12 BIOS and UEFI checks (#52896267062 and #52896269184) reached the greeter and passed ISO SHA-256 verification, but did not enter Mine Welcome; both are failed validation, not passes.
 - Evidence-based corrections applied: route Enter from the selected `mine-live` account to the dedicated live-session button; defer initial live-button focus with `Qt.callLater`; order the live health-check service after SDDM startup.
 - New desktop CI #52897455393 and combined ISO build #52897455399 are in progress. BIOS and UEFI must be rerun from the new combined ISO before advancing to Calamares.
+
+### CI cache archive and UEFI boot failures — 2026-12-31
+- Root cause of `/usr/bin/tar` exit code 2 in ISO run #52897615896: root-owned/inaccessible pacman cache files on a host bind mount. Fixed by restoring runner UID/GID ownership via a container EXIT trap (commit `011c52338148e472d51c58f41195ba0da9d8dd62ac5d5bc2c3f1107ecef293f6`). Awaiting a fresh run to verify cache save.
+- UEFI validation #52899661664 failed after SHA-256 verification because no graphical greeter appeared within five minutes. Captured framebuffer is black; firmware boot menu appeared and then no further serial output. Not a pass.
+- UEFI diagnostics artifact uploaded successfully. QEMU SIGTERM is cleanup after the smoke test aborts.
+- BIOS validation #52899659585 had not completed at documentation time.
