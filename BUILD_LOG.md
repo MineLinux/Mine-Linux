@@ -545,3 +545,13 @@ Append chronological entries. Record exact commands, environment, exit status, r
 - Root cause: the PR #11 base branch still carries the pre-package `/usr/lib/os-release` overlay, which conflicts with Arch's `filesystem` package.
 - This is tracked separately in PR #12. The latest PR #12 source validation passed in run #52894248528; its ISO build job remains in progress.
 - PR #12 now dispatches BIOS and UEFI validation for same-repository PR builds after the ISO checkpoint artifact is uploaded. The dispatch uses the PR head branch and exact merge SHA.
+
+## 2026-12-31 — PR #12 Archiso repair integrated into PR #11
+
+- Applied the PR #12 os-release repair to `minede-frontend-foundation` without replacing or dropping the frontend branch's application-catalog CI integration.
+- Integrated the revised Archiso workflow, generated-rootfs identity assertion, `/etc/minelinux/os-release` source, and `90-minelinux-os-release.hook`; removed the conflicting `/usr/lib/os-release` overlay.
+- Combined branch head before live-login corrections: `d796162111f6bc19a48d7352ee227e6d49b329d5bf92e92e7af422fdc7b65886`.
+- BIOS run #52896267062 and UEFI run #52896269184 built/verified the ISO checksum and reached the MineLinux SDDM greeter, but both failed the end-to-end live-session test. Diagnostic screenshots showed the greeter remained visible after the automated Enter input; the health check also recorded SDDM as inactive while its startup was still in progress.
+- Corrected the greeter so Enter routes to the explicit passwordless live-session action when the selected account is `mine-live`, and deferred initial focus until QML construction completes.
+- Ordered the live health-check unit after `sddm.service` to remove the startup race. Added source-smoke assertions for the live-login keyboard path.
+- Fresh combined-branch desktop CI #52897455393 and ISO build #52897455399 are running against `55534415da7a1b0a57d770b0d48d14b0f145bf693b2880087e382b48fef6debb`; results pending.
