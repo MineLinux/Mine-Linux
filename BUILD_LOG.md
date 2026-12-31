@@ -538,3 +538,10 @@ Append chronological entries. Record exact commands, environment, exit status, r
 - Application catalog executable passed; full desktop CI passed including service bridge/command safety, labwc recovery, Mine Welcome, assets, ISO path safety, offscreen startup, package build/install and SDDM greeter smoke.
 - Corresponding Blood edge cases passed in ML-Experimental run #52894405844 (8 tests at that point). The latest Blood suite subsequently added oversized settings JSON coverage.
 - This is aligned independent coverage; shared test fixtures and a direct differential harness remain future work.
+
+## 2026-12-31 — ISO branch separation and os-release collision
+
+- PR #11 ISO workflow run [#52894399179](https://github.com/MineLinux/Mine-Linux/actions/runs/52894399179) passed source validation and desktop/package checks, then failed during Archiso package installation.
+- Root cause: the PR #11 base branch still carries the pre-package `/usr/lib/os-release` overlay, which conflicts with Arch's `filesystem` package.
+- This is tracked separately in PR #12. The latest PR #12 source validation passed in run #52894248528; its ISO build job remains in progress.
+- PR #12 now dispatches BIOS and UEFI validation for same-repository PR builds after the ISO checkpoint artifact is uploaded. The dispatch uses the PR head branch and exact merge SHA.
