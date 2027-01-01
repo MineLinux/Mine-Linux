@@ -527,3 +527,14 @@ All requirements in `PROJECT_BLUEPRINT.md` remain approved. Documentation and pa
 - Re-polled the run artifact list: no artifact is published yet.
 - Attempted to retrieve the active build job log archive; GitHub returned \`404 BlobNotFound\` while the job was still running. This is recorded as log unavailability, not as evidence of build success or failure.
 - BIOS/UEFI dispatch remains pending behind the ISO checkpoint. No ISO file or SHA-256 checksum is available to verify at this point.
+
+
+## 2027-01-01 — ISO build and first BIOS/UEFI results
+
+- **ISO generated:** `minelinux-2027.01.01-x86_64.iso`, source commit `773d058ae2a1efa1d773f5554c6e82e0bb6551c9da9d41c3451ea0e3485e7b37`, build run #339. Checkpoint artifact ID `18383606594`.
+- **SHA-256:** `5c8be88c247afadcdce16d5feb8c3d16ad385813c5791f58f1c011469276e529`. Build and both independent boot jobs reported `sha256sum -c` success.
+- **BIOS:** boot menu, kernel and initramfs loaded; QEMU framebuffer capture confirms the customized SDDM greeter was visibly rendered. Automated test failed because English Tesseract trained data was absent from the Ubuntu test runner, leaving OCR output empty.
+- **UEFI:** boot menu, kernel and initramfs loaded; automated SDDM/Mine Welcome/live-health gate failed for the same missing OCR trained-data dependency and health-check race. No pass is claimed.
+- **Health-check diagnosis:** the QEMU-only health unit could inspect SDDM while it was still in its normal start-pre phase and permanently record a transient inactive state. With the live-session action never triggered by OCR, the live user session and PipeWire/WirePlumber checks also remained unavailable. NetworkManager startup was visible, but end-to-end network connectivity remains unverified.
+- **Remediation committed:** add `tesseract-ocr-eng` to both BIOS and UEFI test runners; make the guest healthcheck wait up to 180 seconds for SDDM readiness. A fresh ISO is required for the guest-script fix.
+- **Current qualification state:** ISO build #340 is queued. Fresh BIOS/UEFI boot, Mine Welcome, DHCP/network, PipeWire/WirePlumber audio and full live desktop health are pending. ISO remains **not release-qualified**.
