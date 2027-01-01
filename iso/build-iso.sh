@@ -156,7 +156,7 @@ sed -i "s|^Include = /etc/pacman.d/mirrorlist$|Server = https://archive.archlinu
 # The archive host can throttle large package batches. Disable pacman's
 # low-speed cutoff and limit parallel transfers for this pinned build only.
 sed -i '/^\[options\]/a ParallelDownloads = 1' "$PROFILE/pacman.conf"
-sed -i '/^\[options\]/a XferCommand = \/usr/bin/curl --http1.1 --retry 5 --retry-all-errors --retry-delay 2 --connect-timeout 30 --max-time 600 --location --fail --output %o %u' "$PROFILE/pacman.conf"
+sed -i '/^\[options\]/a XferCommand = /usr/bin/curl --http1.1 --retry 5 --retry-all-errors --retry-delay 2 --connect-timeout 30 --max-time 600 --location --fail --output %o %u' "$PROFILE/pacman.conf"
 sed -i '/^\[options\]/a DisableDownloadTimeout' "$PROFILE/pacman.conf"
 awk -v server="file://$REPO_DIR" '
     $0 == "[core]" { print "[minelinux-local]"; print "SigLevel = Optional TrustAll"; print "Server = " server; print "" }
