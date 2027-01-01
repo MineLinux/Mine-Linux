@@ -519,3 +519,11 @@ All requirements in `PROJECT_BLUEPRINT.md` remain approved. Documentation and pa
 - Run #339 passed source and shell validation. Its Arch package/ISO build job is in progress. No ISO artifact has been confirmed, no ISO SHA-256 has been verified, and BIOS/UEFI QEMU validation has not yet run.
 - SHA-256 is the required integrity algorithm for the ISO and package artifacts. Do not declare this ISO complete or publish it until the artifact checksum and both boot-validation workflows pass.
 
+
+
+### Follow-up qualification check — 2027-01-01
+
+- Re-polled workflow #339 (\`53091794997\`): source/shell validation remains successful; the Arch package/ISO build step remains \`in_progress\`.
+- Re-polled the run artifact list: no artifact is published yet.
+- Attempted to retrieve the active build job log archive; GitHub returned \`404 BlobNotFound\` while the job was still running. This is recorded as log unavailability, not as evidence of build success or failure.
+- BIOS/UEFI dispatch remains pending behind the ISO checkpoint. No ISO file or SHA-256 checksum is available to verify at this point.
