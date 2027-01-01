@@ -31,8 +31,16 @@ done
 # Bluetooth is optional on virtual machines with no emulated Bluetooth
 # controller. On real hardware with a Bluetooth adapter, the service is
 # required to start and remain active.
-if [[ -d /sys/class/bluetooth ]] && ! systemctl is-active --quiet bluetooth.service; then
-    failures+=("bluetooth.service (adapter detected)")
+# The sysfs directory can exist even when no controller is present. Only
+# require bluetoothd when at least one HCI controller is actually enumerated.
+bluetooth_adapter=0
+if [[ -d /sys/class/bluetooth ]]; then
+    while IFS= read -r -d '' controller; do
+        [[ -e "$controller" ]] && bluetooth_adapter=1 && break
+    done < <(find /sys/class/bluetooth -mindepth 1 -maxdepth 1 -name 'hci[0-9]*' -print0 2>/dev/null)
+fi
+if [[ "$bluetooth_adapter" -eq 1 ]] && ! systemctl is-active --quiet bluetooth.service; then
+    failures+=("bluetooth.service (HCI controller detected)")
 fi
 for executable in /usr/bin/minelinux-shell /usr/bin/foot /usr/bin/mine-update /usr/lib/minelinux/apply-welcome-settings; do
     [[ -x "$executable" ]] || failures+=("$executable")
@@ -92,18 +100,24 @@ fi
 
 live_audio_ready=0
 live_uid="$(id -u mine-live)"
+live_user_env=(env XDG_RUNTIME_DIR="/run/user/$live_uid" DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$live_uid/bus")
 for _ in $(seq 1 120); do
     if loginctl list-sessions --no-legend 2>/dev/null | awk '$3 == "mine-live" { found=1 } END { exit !found }'; then
-        user_audio_ok=1
-        for unit in pipewire.socket pipewire-pulse.socket wireplumber.service; do
-            if ! timeout 45s runuser -u mine-live -- env XDG_RUNTIME_DIR="/run/user/$live_uid" DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$live_uid/bus" systemctl --user is-active --quiet "$unit"; then
-                user_audio_ok=0
+        # PipeWire is socket-activated per user. Explicitly start its sockets
+        # and WirePlumber in the active graphical user's manager, then verify
+        # the daemon and pulse compatibility socket actually become available.
+        if timeout 20s runuser -u mine-live -- "${live_user_env[@]}" systemctl --user start pipewire.socket pipewire-pulse.socket wireplumber.service; then
+            user_audio_ok=1
+            for unit in pipewire.socket pipewire-pulse.socket wireplumber.service; do
+                if ! timeout 20s runuser -u mine-live -- "${live_user_env[@]}" systemctl --user is-active --quiet "$unit"; then
+                    user_audio_ok=0
+                    break
+                fi
+            done
+            if [[ "$user_audio_ok" -eq 1 ]] && timeout 20s runuser -u mine-live -- "${live_user_env[@]}" systemctl --user is-active --quiet pipewire.service; then
+                live_audio_ready=1
                 break
             fi
-        done
-        if [[ "$user_audio_ok" -eq 1 ]]; then
-            live_audio_ready=1
-            break
         fi
     fi
     sleep 1
