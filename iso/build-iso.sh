@@ -141,7 +141,6 @@ sed -i "s|^Include = /etc/pacman.d/mirrorlist$|Server = https://archive.archlinu
     "$PROFILE/pacman.conf"
 # The archive host can throttle large package batches. Disable pacman's
 # low-speed cutoff and limit parallel transfers for this pinned build only.
-sed -i '/^\[options\]/a NoExtract = usr/lib/os-release' "$PROFILE/pacman.conf"
 sed -i '/^\[options\]/a ParallelDownloads = 2' "$PROFILE/pacman.conf"
 sed -i '/^\[options\]/a DisableDownloadTimeout' "$PROFILE/pacman.conf"
 awk -v server="file://$REPO_DIR" '
@@ -173,13 +172,20 @@ for repo in core extra multilib; do
 done
 
 cp -a "$SOURCE_ROOT/iso/overlay/airootfs/." "$PROFILE/airootfs/"
+test ! -e "$PROFILE/airootfs/usr/lib/os-release" || {
+    echo "MineLinux must not preseed the filesystem-owned /usr/lib/os-release path." >&2
+    exit 1
+}
+test -s "$PROFILE/airootfs/etc/tmpfiles.d/minelinux-os-release.conf" || {
+    echo "MineLinux os-release tmpfiles override is missing." >&2
+    exit 1
+}
 
 # Install the runtime pacman configuration into the live-root overlay BEFORE
 # mkarchiso snapshots the root filesystem into the ISO.
 install -d -m 0755 "$PROFILE/airootfs/etc"
 cp /etc/pacman.conf "$PROFILE/airootfs/etc/pacman.conf"
 sed -i -e '/^DisableDownloadTimeout$/d' -e '/^ParallelDownloads = 2$/d' \
-    -e '/^\[options\]/a NoExtract = usr/lib/os-release' \
     "$PROFILE/airootfs/etc/pacman.conf"
 awk '/^Server = https:\/\/archive\.archlinux\.org\/repos\// { print "Include = /etc/pacman.d/mirrorlist"; next } { print }' \
     "$PROFILE/airootfs/etc/pacman.conf" > "$PROFILE/airootfs/etc/pacman.conf.tmp"
