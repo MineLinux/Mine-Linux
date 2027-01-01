@@ -2,15 +2,26 @@
 set -Eeuo pipefail
 
 failures=()
-if ! systemctl is-active --quiet sddm.service; then
-    printf 'MINELINUX_QEMU_SDDM_DIAGNOSTICS_BEGIN\n' > /dev/ttyS0
+# The graphical target starts SDDM and this diagnostic unit concurrently.
+# Allow the display manager's live-user/PAM preflight to finish before
+# treating a transient activating state as a boot failure.
+sddm_ready=0
+for _ in $(seq 1 180); do
+    if systemctl is-active --quiet sddm.service; then
+        sddm_ready=1
+        break
+    fi
+    sleep 1
+done
+if [[ "$sddm_ready" -ne 1 ]]; then
+    printf 'MINELINUX_QEMU_SDDM_DIAGNOSTICS_BEGIN\\n' > /dev/ttyS0
     systemctl status sddm.service --no-pager --full > /dev/ttyS0 2>&1 || true
     timeout 15s journalctl -b -u sddm.service --no-pager -n 150 > /dev/ttyS0 2>&1 || true
-    printf 'MINELINUX_QEMU_SDDM_UNIT_DIAGNOSTICS_BEGIN\\n' > /dev/ttyS0
+    printf 'MINELINUX_QEMU_SDDM_UNIT_DIAGNOSTICS_BEGIN\\\\n' > /dev/ttyS0
     systemctl show sddm.service -p ActiveState -p SubState -p Result -p ExecMainCode -p ExecMainStatus -p ExecStartPre -p ExecStart > /dev/ttyS0 2>&1 || true
-    printf 'MINELINUX_QEMU_SDDM_UNIT_DIAGNOSTICS_END\\n' > /dev/ttyS0
-    printf 'MINELINUX_QEMU_SDDM_DIAGNOSTICS_END\n' > /dev/ttyS0
-    failures+=("SDDM service did not start")
+    printf 'MINELINUX_QEMU_SDDM_UNIT_DIAGNOSTICS_END\\\\n' > /dev/ttyS0
+    printf 'MINELINUX_QEMU_SDDM_DIAGNOSTICS_END\\n' > /dev/ttyS0
+    failures+=("SDDM service did not become active within 180 seconds")
 fi
 for unit in NetworkManager.service bluetooth.service polkit.service sddm.service; do
     if ! systemctl is-active --quiet "$unit"; then
