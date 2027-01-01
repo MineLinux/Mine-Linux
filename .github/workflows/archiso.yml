@@ -54,6 +54,7 @@ jobs:
           grep -Fq -- '-audio none' iso/qemu-smoke.sh
           grep -Fq 'for repo in core extra multilib; do' iso/build-iso.sh
           grep -Fq 'Include = /etc/pacman.d/mirrorlist' iso/build-iso.sh
+          grep -Fq "bash -euxs <<'ARCH_BUILD'" .github/workflows/archiso.yml
           grep -q 'mine-update' iso/build-iso.sh
 
   build-iso:
@@ -95,7 +96,7 @@ jobs:
           fi
           [[ "$ARCH_CONTAINER_IMAGE_DIGEST" == archlinux@sha256:* ]] || { echo "Could not resolve immutable Arch container digest" >&2; exit 1; }
           echo "Arch build image: $ARCH_CONTAINER_IMAGE_DIGEST"
-          docker run --rm --privileged \
+          docker run --rm --privileged -i \
             -e GITHUB_SHA="$GITHUB_SHA" \
             -e SOURCE_DATE_EPOCH="$SOURCE_DATE_EPOCH" \
             -e ARCH_CONTAINER_IMAGE_DIGEST="$ARCH_CONTAINER_IMAGE_DIGEST" \
@@ -103,7 +104,7 @@ jobs:
             -v "$GITHUB_WORKSPACE:/workspace" \
             -w /workspace \
             "$ARCH_CONTAINER_IMAGE_DIGEST" \
-            bash -euxc '
+            bash -euxs <<'ARCH_BUILD'
               CONTAINER_DIGEST_FROM_ENV="${ARCH_CONTAINER_IMAGE_DIGEST:-}"
               source /workspace/iso/build-inputs.env
               ARCH_CONTAINER_IMAGE_DIGEST="${CONTAINER_DIGEST_FROM_ENV:-$ARCH_CONTAINER_IMAGE_DIGEST}"
@@ -192,7 +193,7 @@ jobs:
               bash iso/build-iso.sh
               iso="$(find /workspace/.minelinux-build/out -maxdepth 1 -type f -name "*.iso" -print -quit)"
               test -n "$iso"
-            '
+          ARCH_BUILD
       - name: Upload ISO checkpoint
         uses: actions/upload-artifact@v4
         with:
