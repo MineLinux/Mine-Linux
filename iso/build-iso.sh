@@ -116,6 +116,7 @@ linux-firmware-mellanox
 linux-firmware-nfp
 linux-firmware-qcom
 linux-firmware-qlogic
+iptables
 sof-firmware
 amd-ucode
 intel-ucode
@@ -141,7 +142,8 @@ sed -i "s|^Include = /etc/pacman.d/mirrorlist$|Server = https://archive.archlinu
     "$PROFILE/pacman.conf"
 # The archive host can throttle large package batches. Disable pacman's
 # low-speed cutoff and limit parallel transfers for this pinned build only.
-sed -i '/^\[options\]/a ParallelDownloads = 2' "$PROFILE/pacman.conf"
+sed -i '/^\[options\]/a ParallelDownloads = 1' "$PROFILE/pacman.conf"
+sed -i '/^\[options\]/a XferCommand = \/usr/bin/curl --http1.1 --retry 5 --retry-all-errors --retry-delay 2 --connect-timeout 30 --max-time 600 --location --fail --output %o %u' "$PROFILE/pacman.conf"
 sed -i '/^\[options\]/a DisableDownloadTimeout' "$PROFILE/pacman.conf"
 awk -v server="file://$REPO_DIR" '
     $0 == "[core]" { print "[minelinux-local]"; print "SigLevel = Optional TrustAll"; print "Server = " server; print "" }
@@ -185,7 +187,8 @@ test -s "$PROFILE/airootfs/etc/tmpfiles.d/minelinux-os-release.conf" || {
 # mkarchiso snapshots the root filesystem into the ISO.
 install -d -m 0755 "$PROFILE/airootfs/etc"
 cp /etc/pacman.conf "$PROFILE/airootfs/etc/pacman.conf"
-sed -i -e '/^DisableDownloadTimeout$/d' -e '/^ParallelDownloads = 2$/d' \
+sed -i -e '/^DisableDownloadTimeout$/d' -e '/^ParallelDownloads = 1$/d' \
+    -e '/^XferCommand = /d' \
     "$PROFILE/airootfs/etc/pacman.conf"
 awk '/^Server = https:\/\/archive\.archlinux\.org\/repos\// { print "Include = /etc/pacman.d/mirrorlist"; next } { print }' \
     "$PROFILE/airootfs/etc/pacman.conf" > "$PROFILE/airootfs/etc/pacman.conf.tmp"
