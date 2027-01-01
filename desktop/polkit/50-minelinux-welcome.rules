@@ -1,11 +1,10 @@
 // Mine Welcome may apply its strictly allowlisted first-run settings.
 // The helper validates every argument and refuses non-root execution.
-// Restrict this pkexec exception to the dedicated unprivileged live user and
-// the exact installed helper path; all other pkexec requests use normal auth.
+// Match the custom action declared by org.minelinux.apply-welcome-settings.policy.
+// Do not grant the generic org.freedesktop.policykit.exec action.
 polkit.addRule(function(action, subject) {
-    if (action.id === "org.freedesktop.policykit.exec" &&
-        subject.user === "mine-live" &&
-        action.lookup("program") === "/usr/lib/minelinux/apply-welcome-settings") {
+    if (action.id === "org.minelinux.apply-welcome-settings" &&
+        subject.user === "mine-live") {
         return polkit.Result.YES;
     }
 });
