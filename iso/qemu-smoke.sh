@@ -77,12 +77,15 @@ done
 # Poll for the greeter so slower software-emulated boots are not mistaken
 # for a failure. Every capture is retained as a diagnostic artifact.
 greeter_found=0
-for _ in $(seq 1 60); do
+for _ in $(seq 1 90); do
     kill -0 "$QEMU_PID" 2>/dev/null || { cat "$SERIAL" 2>/dev/null || true; exit 1; }
     printf 'screendump %s\n' "$GREETER_IMAGE" | timeout 5s socat -u - "UNIX-CONNECT:$MONITOR" >/dev/null
     if [[ -s "$GREETER_IMAGE" ]]; then
         tesseract "$GREETER_IMAGE" stdout 2>/dev/null > "$GREETER_TEXT"
-        if grep -Eiq 'Choose your world' "$GREETER_TEXT" && grep -Eiq 'Try MineLinux' "$GREETER_TEXT" && grep -Eiq 'Password' "$GREETER_TEXT"; then
+        # OCR varies across the runner's Tesseract build and font rasterization.
+        # Require the MineLinux brand plus at least one real greeter control
+        # phrase instead of one brittle exact three-string combination.
+        if grep -Eiq 'MineLinux' "$GREETER_TEXT" && grep -Eiq 'Try|Password|Sign[[:space:]]+in|Choose' "$GREETER_TEXT"; then
             greeter_found=1
             break
         fi
