@@ -23,11 +23,17 @@ if [[ "$sddm_ready" -ne 1 ]]; then
     printf 'MINELINUX_QEMU_SDDM_DIAGNOSTICS_END\\n' > /dev/ttyS0
     failures+=("SDDM service did not become active within 180 seconds")
 fi
-for unit in NetworkManager.service bluetooth.service polkit.service sddm.service; do
+for unit in NetworkManager.service polkit.service sddm.service; do
     if ! systemctl is-active --quiet "$unit"; then
         failures+=("$unit")
     fi
 done
+# Bluetooth is optional on virtual machines with no emulated Bluetooth
+# controller. On real hardware with a Bluetooth adapter, the service is
+# required to start and remain active.
+if [[ -d /sys/class/bluetooth ]] && ! systemctl is-active --quiet bluetooth.service; then
+    failures+=("bluetooth.service (adapter detected)")
+fi
 for executable in /usr/bin/minelinux-shell /usr/bin/foot /usr/bin/mine-update /usr/lib/minelinux/apply-welcome-settings; do
     [[ -x "$executable" ]] || failures+=("$executable")
 done
@@ -118,6 +124,11 @@ if if (("${#failures[@]}" != 0)) && [[ -w /dev/ttyS0 ]]; then
         systemctl status "$unit" --no-pager --full > /dev/ttyS0 2>&1 || true
         journalctl -b -u "$unit" --no-pager -n 60 > /dev/ttyS0 2>&1 || true
     done
+    live_uid="$(id -u mine-live)"
+    printf '%s\n' "MINELINUX_USER_AUDIO_DIAGNOSTICS_BEGIN" > /dev/ttyS0
+    runuser -u mine-live -- env XDG_RUNTIME_DIR="/run/user/$live_uid" DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$live_uid/bus" systemctl --user status pipewire.socket pipewire-pulse.socket wireplumber.service --no-pager --full > /dev/ttyS0 2>&1 || true
+    runuser -u mine-live -- env XDG_RUNTIME_DIR="/run/user/$live_uid" DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$live_uid/bus" journalctl --user -b --no-pager -n 100 > /dev/ttyS0 2>&1 || true
+    printf '%s\n' "MINELINUX_USER_AUDIO_DIAGNOSTICS_END" > /dev/ttyS0
     for logfile in /var/log/minelinux-qemu-welcome-settings.log /var/log/minelinux-qemu-update-check.log; do
         if [[ -f "$logfile" ]]; then
             printf 'MINELINUX_LOGFILE=%s\n' "$logfile" > /dev/ttyS0
