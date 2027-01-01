@@ -96,12 +96,22 @@ if [[ "$greeter_found" -ne 1 ]]; then
     exit 1
 fi
 
-# The MineLinux SDDM theme deliberately focuses the safe live-session button
-# on completion. Activate that focused control through QEMU's keyboard path;
-# this avoids resolution-dependent pointer coordinates.
+# Activate the actual "Try MineLinux (Live)" button. SDDM may restore
+# focus to its normal sign-in button after its own focus initialization, so
+# sending Return is not a reliable way to choose the live session. The QEMU
+# std VGA test surface is 1280x800; the live button is centered at (640,532).
+# QEMU's monitor mouse_move is relative, and the pointer starts at screen
+# center (640,400). Click the live-session control explicitly.
 sleep 2
-printf 'sendkey ret\n' | timeout 5s socat -u - "UNIX-CONNECT:$MONITOR" >/dev/null
-
+printf 'mouse_move 0 132\nmouse_button 1\nmouse_button 0\n' | timeout 5s socat -u - "UNIX-CONNECT:$MONITOR" >/dev/null
+sleep 3
+printf 'screendump %s\n' "$DESKTOP_IMAGE" | timeout 5s socat -u - "UNIX-CONNECT:$MONITOR" >/dev/null
+tesseract "$DESKTOP_IMAGE" stdout 2>/dev/null > "$DESKTOP_TEXT"
+if grep -Eiq 'Choose your world\. Sign in to continue|Try MineLinux \(Live\)' "$DESKTOP_TEXT"; then
+    echo "Live-session button click did not leave the SDDM greeter in $MODE mode." >&2
+    cat "$DESKTOP_TEXT" >&2
+    exit 1
+fi
 desktop_found=0
 for _ in $(seq 1 30); do
     kill -0 "$QEMU_PID" 2>/dev/null || { cat "$SERIAL" 2>/dev/null || true; exit 1; }
