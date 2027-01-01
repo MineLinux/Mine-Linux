@@ -1,8 +1,8 @@
 # MineLinux Development Status
 
-**Updated:** 2026-12-29  
+**Updated:** 2027-01-01  
 **Repository:** `MineLinux/Mine-Linux`  
-**Current implementation branch:** `archiso-integration`  
+**Current implementation branch:** `release-qualification`  
 **Planning branch:** documentation/reference only; not intended to merge into main.
 
 ## Status definitions
@@ -12,7 +12,7 @@ Approved = accepted requirement. Pending = no verified implementation. In progre
 ## Repository and branch policy
 
 - [x] Confirmed official target repository `MineLinux/Mine-Linux`.
-- [x] Confirmed `desktop-qt6-qml` is the active desktop implementation branch.
+- [x] Confirmed `release-qualification` is the active ISO qualification branch; desktop implementation remains in the same official repository.
 - [x] Preserved `main`; no merge or main-branch changes were made during desktop work.
 - [x] Kept planning documentation on the separate `planning` branch.
 - [x] Maintained the GPL-3.0-or-later licensing baseline.
@@ -503,3 +503,19 @@ All requirements in `PROJECT_BLUEPRINT.md` remain approved. Documentation and pa
 - A later ISO run #281 exposed a second source regression: the SDDM live-session drop-in referenced by the validation workflow was absent from the overlay. Restored the drop-in without the blocking ln step, retaining only live-account preparation and live PAM policy installation.
 - Added workflow regression checks to verify both os-release identity files and reject reintroduction of the runtime symlink mutation.
 - Commits: 43d089e (restore safe SDDM drop-in) and 01d9448 (workflow regression checks). Fresh ISO build should trigger on push; BIOS and UEFI results are pending and no boot pass is claimed yet.
+
+
+## 2027-01-01 — ISO build audit and recovery (latest status)
+
+**Current branch:** \`release-qualification\`  
+**Current source commit:** \`773d058ae2a1efa1d773f5554c6e82e0bb6551c9da9d41c3451ea0e3485e7b37\`  
+**Current workflow:** [MineLinux ISO Build #339](https://github.com/MineLinux/Mine-Linux/actions/runs/53091794997)
+
+- Run #332 (ID \`53089934102\`) failed during Archiso package installation. Logs showed repeated HTTP/2 stream resets from \`archive.archlinux.org\` while downloading kernel/firmware packages. Pacman also reported an ambiguous provider for \`libxtables.so=12-64\` (\`iptables\` / \`iptables-legacy\`). The missing \`minelinux-shell\` package check was downstream of the aborted rootfs transaction, not an independent package build failure.
+- Added a deterministic \`iptables\` package selection and build-only pacman transfer configuration: one concurrent download, HTTP/1.1 curl transport, bounded retries and timeouts. Curl is installed before that transfer command is enabled. These settings are removed from the final live-system pacman configuration.
+- Run #334 (ID \`53091405771\`) exposed a nested-shell quoting failure in the Docker build command. Replaced the single-quoted \`bash -c\` payload with a stdin heredoc (\`bash -euxs\`) and enabled Docker stdin, preserving embedded shell quotes.
+- Hardened \`.minelinux-build\` cleanup: existing directories must be real directories with a valid MineLinux marker before removal; unmarked paths and symlinks are rejected. Corrected the pacman transfer-command path in the profile config.
+- Runs #336 (ID \`53091550288\`) and #338 (ID \`53091607007\`) were cancelled/superseded by subsequent source fixes; they are not build results.
+- Run #339 passed source and shell validation. Its Arch package/ISO build job is in progress. No ISO artifact has been confirmed, no ISO SHA-256 has been verified, and BIOS/UEFI QEMU validation has not yet run.
+- SHA-256 is the required integrity algorithm for the ISO and package artifacts. Do not declare this ISO complete or publish it until the artifact checksum and both boot-validation workflows pass.
+
