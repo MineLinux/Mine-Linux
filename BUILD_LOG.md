@@ -500,3 +500,22 @@ Append chronological entries. Record exact commands, environment, exit status, r
 - Separately inspected failed ISO build #281. Its source validation passed, but the build job failed in the package/overlay validation step because iso/overlay/airootfs/etc/systemd/system/sddm.service.d/10-minelinux-live.conf was missing while the workflow still asserted its presence.
 - Restored that drop-in with only the live-user creation and PAM setup ExecStartPre operations; removed the redundant runtime ln mutation. Added workflow assertions for /usr/lib/os-release identity and absence of the redundant mutation.
 - Commits 43d089e and 01d9448 contain the repair. Fresh Archiso build and independent BIOS/UEFI validation are pending. Earlier BIOS/UEFI attempts remain failures; do not mark the ISO boot-validated until new runs pass.
+
+
+## 2027-01-01 — ISO build audit and recovery
+
+- Repository: \`MineLinux/Mine-Linux\`; branch: \`release-qualification\`.
+- Run #332 / \`53089934102\`, source commit \`94a75c86c000430f7d70d8050f77fb285f49753b7ba84c82888a7e6e5689424b\`: source validation passed; Archiso build failed during package retrieval. The logs recorded HTTP/2 stream resets from the pinned Arch Linux Archive host for kernel and firmware packages, followed by transaction abort. Pacman also presented two providers for \`libxtables.so=12-64\`; the rootfs package-identity failure was downstream because package installation had already aborted.
+- Corrective source changes:
+  - Workflow commit \`7bd8566a939914ce95c72b97aa2d5a48dafedd13cd8618f3d922384035238b53\`: one-at-a-time downloads and curl HTTP/1.1 transfer command with bounded retry/timeout settings.
+  - Build-script commit \`91c8b4f2dada7c8aa5102228f9144bd5df954ce14f3ab591eadd3ede0cec9b19\`: deterministic \`iptables\` provider and matching build-profile transfer settings.
+  - Workflow commit \`19dad361eb5cb5886e3d5d2bc39e3b7d058720ef07022a31e0779d14f069e051\`: fixed a nested-quote parsing failure in the transfer-command insertion.
+  - Workflow commit \`3c7a6a31db92313bc74fc399eb127624fe0bf3699d76ed680d61dc66436eab48\`: replaced the nested single-quoted Docker \`bash -c\` script with a stdin heredoc, eliminating embedded single-quote truncation hazards.
+  - Build-script commit \`645936d0446a4afad2283d8eee964f2d21a5a21f942c63f9d8fced07bdfb95e2\`: guarded workspace cleanup with a validated marker.
+  - Build-script commit \`2a537adb83cfb01c0303f3fa87ad5043c7ac91331333959f95c86e857c8596c7\`: corrected the curl executable path in the generated pacman configuration.
+  - Workflow commit \`773d058ae2a1efa1d773f5554c6e82e0bb6551c9da9d41c3451ea0e3485e7b37\`: ensure curl is installed before enabling the external transfer command.
+- Run #334 / \`53091405771\`: failed before package installation because the XferCommand sed insertion was parsed incorrectly inside the outer single-quoted shell block. This directly motivated the heredoc refactor.
+- Runs #336 / \`53091550288\` and #338 / \`53091607007\`: cancelled/superseded after further fixes; not counted as build results.
+- Current run #339 / \`53091794997\`, exact source commit \`773d058ae2a1efa1d773f5554c6e82e0bb6551c9da9d41c3451ea0e3485e7b37\`: source and shell validation passed; Arch build is in progress. No ISO artifact, SHA-256 result, BIOS/UEFI boot result or installability result is claimed yet.
+- Integrity policy: SHA-256 only for ISO/package checksums and verification. Preserve the ISO until its checksum and both boot validations are confirmed; no release publication is authorized by this build task.
+
