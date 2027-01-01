@@ -112,7 +112,21 @@ else
     fi
 fi
 
-if (("${#failures[@]}" == 0)); then
+if if (("${#failures[@]}" != 0)) && [[ -w /dev/ttyS0 ]]; then
+    printf '%s\n' "MINELINUX_QEMU_DIAGNOSTICS_BEGIN" > /dev/ttyS0
+    for unit in bluetooth.service polkit.service NetworkManager.service sddm.service; do
+        systemctl status "$unit" --no-pager --full > /dev/ttyS0 2>&1 || true
+        journalctl -b -u "$unit" --no-pager -n 60 > /dev/ttyS0 2>&1 || true
+    done
+    for logfile in /var/log/minelinux-qemu-welcome-settings.log /var/log/minelinux-qemu-update-check.log; do
+        if [[ -f "$logfile" ]]; then
+            printf 'MINELINUX_LOGFILE=%s\n' "$logfile" > /dev/ttyS0
+            cat "$logfile" > /dev/ttyS0
+        fi
+    done
+    printf '%s\n' "MINELINUX_QEMU_DIAGNOSTICS_END" > /dev/ttyS0
+fi
+(("${#failures[@]}" == 0)); then
     message="MINELINUX_QEMU_SYSTEM_HEALTH=PASS"
 else
     message="MINELINUX_QEMU_SYSTEM_HEALTH=FAIL: ${failures[*]}"
