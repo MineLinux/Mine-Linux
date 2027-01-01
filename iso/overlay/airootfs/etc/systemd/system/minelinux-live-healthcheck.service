@@ -1,7 +1,7 @@
 [Unit]
 Description=MineLinux live boot health checks for automated VM validation
-After=NetworkManager.service bluetooth.service
-Wants=NetworkManager.service bluetooth.service
+After=NetworkManager.service polkit.service
+Wants=NetworkManager.service polkit.service
 ConditionPathExists=/usr/bin/minelinux-shell
 ConditionVirtualization=qemu
 
