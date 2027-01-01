@@ -168,7 +168,19 @@ jobs:
               grep -q "user = mine-live" /workspace/iso/overlay/airootfs/etc/minelinux/sddm-live.pam
               grep -q "user != root" /workspace/iso/overlay/airootfs/etc/minelinux/sddm-live.pam
               grep -q "PRETTY_NAME=\"MineLinux Live Environment\"" /workspace/iso/overlay/airootfs/etc/minelinux/os-release
-              grep -q "PRETTY_NAME=\"MineLinux Live Environment\"" /workspace/iso/overlay/airootfs/usr/lib/os-release
+              grep -q "PRETTY_NAME=\"MineLinux Live Environment\"" /workspace/iso/overlay/airootfs/etc/minelinux/os-release
+              grep -qx 'L+ /etc/os-release - - - - /etc/minelinux/os-release' /workspace/iso/overlay/airootfs/etc/tmpfiles.d/minelinux-os-release.conf
+              test ! -e /workspace/iso/overlay/airootfs/usr/lib/os-release
+              tmpfiles_root="$(mktemp -d)"
+              mkdir -p "$tmpfiles_root/etc/tmpfiles.d" "$tmpfiles_root/etc/minelinux" "$tmpfiles_root/usr/lib"
+              printf 'NAME="Arch Linux"\\n' > "$tmpfiles_root/usr/lib/os-release"
+              printf 'NAME="MineLinux"\\nPRETTY_NAME="MineLinux Live Environment"\\n' > "$tmpfiles_root/etc/minelinux/os-release"
+              ln -s ../usr/lib/os-release "$tmpfiles_root/etc/os-release"
+              cp /workspace/iso/overlay/airootfs/etc/tmpfiles.d/minelinux-os-release.conf "$tmpfiles_root/etc/tmpfiles.d/"
+              systemd-tmpfiles --create --root="$tmpfiles_root" /etc/tmpfiles.d/minelinux-os-release.conf
+              test "$(readlink "$tmpfiles_root/etc/os-release")" = "/etc/minelinux/os-release"
+              grep -q 'PRETTY_NAME="MineLinux Live Environment"' "$tmpfiles_root/etc/os-release"
+              rm -rf -- "$tmpfiles_root"
               ! grep -q "/usr/bin/ln .*os-release" /workspace/iso/overlay/airootfs/etc/systemd/system/sddm.service.d/10-minelinux-live.conf
               grep -q "^u mine-live 1000 " /workspace/iso/overlay/airootfs/etc/sysusers.d/minelinux-live.conf
               grep -q "MINELINUX_QEMU_SYSTEM_HEALTH=PASS" /workspace/iso/overlay/airootfs/usr/lib/minelinux/live-healthcheck
