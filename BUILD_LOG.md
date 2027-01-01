@@ -519,3 +519,11 @@ Append chronological entries. Record exact commands, environment, exit status, r
 - Current run #339 / \`53091794997\`, exact source commit \`773d058ae2a1efa1d773f5554c6e82e0bb6551c9da9d41c3451ea0e3485e7b37\`: source and shell validation passed; Arch build is in progress. No ISO artifact, SHA-256 result, BIOS/UEFI boot result or installability result is claimed yet.
 - Integrity policy: SHA-256 only for ISO/package checksums and verification. Preserve the ISO until its checksum and both boot validations are confirmed; no release publication is authorized by this build task.
 
+
+
+### Follow-up qualification check — 2027-01-01
+
+- Re-polled workflow #339 (\`53091794997\`): source/shell validation remains successful; the Arch package/ISO build step remains \`in_progress\`.
+- Re-polled the run artifact list: no artifact is published yet.
+- Attempted to retrieve the active build job log archive; GitHub returned \`404 BlobNotFound\` while the job was still running. This is recorded as log unavailability, not as evidence of build success or failure.
+- BIOS/UEFI dispatch remains pending behind the ISO checkpoint. No ISO file or SHA-256 checksum is available to verify at this point.
