@@ -34,8 +34,21 @@ case "$BUILD_ROOT/" in
         exit 1
         ;;
 esac
-rm -rf -- "$BUILD_ROOT"
+if [[ -e "$BUILD_ROOT" ]]; then
+    [[ -d "$BUILD_ROOT" && ! -L "$BUILD_ROOT" ]] || { echo "Refusing to replace a non-directory or symlink build path: $BUILD_ROOT" >&2; exit 1; }
+    [[ -f "$BUILD_ROOT/.minelinux-build-root" && ! -L "$BUILD_ROOT/.minelinux-build-root" ]] || {
+        echo "Refusing to remove an existing unmarked build directory: $BUILD_ROOT" >&2
+        echo "Move it aside or verify its contents before removing it." >&2
+        exit 1
+    }
+    [[ "$(cat "$BUILD_ROOT/.minelinux-build-root")" == "MineLinux ISO build workspace v1" ]] || {
+        echo "Build directory marker is invalid; refusing cleanup: $BUILD_ROOT" >&2
+        exit 1
+    }
+    rm -rf -- "$BUILD_ROOT"
+fi
 mkdir -p -- "$UPSTREAM_DIR" "$REPO_DIR" "$OUT_DIR" "$WORK_DIR"
+printf '%s\n' "MineLinux ISO build workspace v1" > "$BUILD_ROOT/.minelinux-build-root"
 curl --retry 4 --retry-delay 3 --fail --location --silent --show-error \
     "https://codeload.github.com/archlinux/archiso/tar.gz/$ARCHISO_COMMIT" \
     --output "$UPSTREAM_ARCHIVE"
