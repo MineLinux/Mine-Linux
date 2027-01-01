@@ -49,7 +49,7 @@ jobs:
       - name: Install BIOS QEMU test dependencies
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends qemu-system-x86 socat tesseract-ocr
+          sudo apt-get install -y --no-install-recommends qemu-system-x86 socat tesseract-ocr tesseract-ocr-eng
       - name: Verify SHA-256 and test BIOS boot plus Mine Welcome
         shell: bash
         run: |
