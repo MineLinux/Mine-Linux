@@ -177,9 +177,9 @@ jobs:
               printf 'NAME="MineLinux"\\nPRETTY_NAME="MineLinux Live Environment"\\n' > "$tmpfiles_root/etc/minelinux/os-release"
               ln -s ../usr/lib/os-release "$tmpfiles_root/etc/os-release"
               cp /workspace/iso/overlay/airootfs/etc/tmpfiles.d/minelinux-os-release.conf "$tmpfiles_root/etc/tmpfiles.d/"
-              systemd-tmpfiles --create --root="$tmpfiles_root" /etc/tmpfiles.d/minelinux-os-release.conf
+              systemd-tmpfiles --create --root="$tmpfiles_root" "$tmpfiles_root/etc/tmpfiles.d/minelinux-os-release.conf"
               test "$(readlink "$tmpfiles_root/etc/os-release")" = "/etc/minelinux/os-release"
-              grep -q 'PRETTY_NAME="MineLinux Live Environment"' "$tmpfiles_root/etc/os-release"
+              grep -q 'PRETTY_NAME="MineLinux Live Environment"' "$tmpfiles_root/etc/minelinux/os-release"
               rm -rf -- "$tmpfiles_root"
               ! grep -q "/usr/bin/ln .*os-release" /workspace/iso/overlay/airootfs/etc/systemd/system/sddm.service.d/10-minelinux-live.conf
               grep -q "^u mine-live 1000 " /workspace/iso/overlay/airootfs/etc/sysusers.d/minelinux-live.conf
