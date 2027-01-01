@@ -538,3 +538,11 @@ All requirements in `PROJECT_BLUEPRINT.md` remain approved. Documentation and pa
 - **Health-check diagnosis:** the QEMU-only health unit could inspect SDDM while it was still in its normal start-pre phase and permanently record a transient inactive state. With the live-session action never triggered by OCR, the live user session and PipeWire/WirePlumber checks also remained unavailable. NetworkManager startup was visible, but end-to-end network connectivity remains unverified.
 - **Remediation committed:** add `tesseract-ocr-eng` to both BIOS and UEFI test runners; make the guest healthcheck wait up to 180 seconds for SDDM readiness. A fresh ISO is required for the guest-script fix.
 - **Current qualification state:** ISO build #340 is queued. Fresh BIOS/UEFI boot, Mine Welcome, DHCP/network, PipeWire/WirePlumber audio and full live desktop health are pending. ISO remains **not release-qualified**.
+
+
+## 2027-01-01 — ISO qualification status correction
+
+- ISO build #340 succeeded, and its exact artifact passed SHA-256 verification in both BIOS and UEFI validation workflows.
+- Both firmware tests failed after displaying the custom SDDM greeter. Diagnostic framebuffer evidence showed that the automation's Return key did not activate `Try MineLinux (Live)`; it remained at the login screen. The reported missing Bluetooth/audio user services and missing Mine Welcome therefore do not yet establish a live-session service defect.
+- QEMU test automation was corrected in commit `a1ae378c0f7ce1f4a3bb1c498894f2cc01d27c058879396cde791bcaa176a4b0` to click the actual live-session button and reject a capture that remains on the greeter.
+- Pending: rebuild the ISO from the corrected exact commit, rerun BIOS and UEFI independently, then verify Mine Welcome, NetworkManager connectivity, Bluetooth, PipeWire/WirePlumber and live desktop health. No release qualification is claimed.
