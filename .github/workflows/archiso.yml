@@ -194,10 +194,10 @@ jobs:
               iso="$(find /workspace/.minelinux-build/out -maxdepth 1 -type f -name "*.iso" -print -quit)"
               test -n "$iso"
           ARCH_BUILD
-      - name: Upload ISO checkpoint
+      - name: Upload actual ISO
         uses: actions/upload-artifact@v4
         with:
-          name: minelinux-iso-checkpoint-${{ github.sha }}
+          name: minelinux-iso-${{ github.sha }}
           path: |
             .minelinux-build/out/*.iso
             .minelinux-build/out/*.sha256
@@ -237,10 +237,10 @@ jobs:
     if: ${{ success() && github.event_name == 'workflow_dispatch' && inputs.build_mode == 'quick' }}
     runs-on: ubuntu-latest
     steps:
-      - name: Download ISO checkpoint
+      - name: Download actual ISO
         uses: actions/download-artifact@v4
         with:
-          name: minelinux-iso-checkpoint-${{ github.sha }}
+          name: minelinux-iso-${{ github.sha }}
           path: out
       - name: Verify preview checksum
         run: |
