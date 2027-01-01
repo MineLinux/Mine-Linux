@@ -110,7 +110,8 @@ jobs:
               SNAPSHOT_DATE="$ARCH_REPO_SNAPSHOT"
               printf "Server = https://archive.archlinux.org/repos/%s/\$repo/os/\$arch\n" "$SNAPSHOT_DATE" > /etc/pacman.d/mirrorlist
               sed -i "/^\[options\]/a DisableDownloadTimeout" /etc/pacman.conf
-              sed -i "/^\[options\]/a ParallelDownloads = 8" /etc/pacman.conf
+              sed -i "/^\[options\]/a ParallelDownloads = 1" /etc/pacman.conf
+              sed -i '/^\[options\]/a XferCommand = /usr/bin/curl --http1.1 --retry 5 --retry-all-errors --retry-delay 2 --connect-timeout 30 --max-time 600 --location --fail --output %o %u' /etc/pacman.conf
               if ! pacman-conf --repo-list | grep -Fxq multilib; then
                 printf "\n[multilib]\nInclude = /etc/pacman.d/mirrorlist\n" >> /etc/pacman.conf
               fi
