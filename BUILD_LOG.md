@@ -539,3 +539,13 @@ Append chronological entries. Record exact commands, environment, exit status, r
 - Fixes committed on `release-qualification`: BIOS workflow now installs `tesseract-ocr-eng` (`13a6ddc`); UEFI workflow now installs `tesseract-ocr-eng` (`245728e`); live healthcheck now waits up to 180 seconds for SDDM to become active before recording a startup failure (`f97631f`). The latter requires a new ISO because the healthcheck script is embedded in the image.
 - New ISO workflow [#340](https://github.com/MineLinux/Mine-Linux/actions/runs/53105263003) is queued for the healthcheck fix. Its build and fresh independent BIOS/UEFI validation are pending. No ISO is declared fully qualified until the fresh boot tests pass and Mine Welcome, network, audio and live desktop health report success.
 - Artifact retrieval: GitHub's artifact download API successfully materialized the small BIOS diagnostic ZIP. The 1.8 GB ISO checkpoint ZIP download was not completed through the connector in this session; checksum verification evidence is from the build and independent QEMU workflows, which each ran `sha256sum -c` against the downloaded artifact. The ISO itself has not been locally copied into this workspace.
+
+
+## 2027-01-01 — BIOS/UEFI live-session test automation defect
+
+- ISO build run #340 (ID `53105263003`, source `f97631f4b16c770d19e6d9b9784d2af262af573b6a773494d2e97accd583a211`) completed successfully and its BIOS/UEFI validation jobs both verified the ISO SHA-256 successfully.
+- BIOS run `53108691027` and UEFI run `53108692894` both reached and rendered the custom MineLinux SDDM greeter.
+- Failure root cause: `iso/qemu-smoke.sh` sent Return while assuming the live-session button retained keyboard focus. Captured UEFI framebuffer proved the test remained on the greeter (the same screen was captured as both greeter and desktop); no live login occurred. The guest health unit consequently reported Bluetooth and PipeWire/WirePlumber live-user services unavailable, and Mine Welcome was not detected.
+- Updated the QEMU test to click the visible `Try MineLinux (Live)` control through the QEMU monitor and fail immediately if the greeter remains visible. This corrects the test's input selection; it does not weaken guest health assertions.
+- Fix commit: `a1ae378c0f7ce1f4a3bb1c498894f2cc01d27c058879396cde791bcaa176a4b0`. A fresh ISO build and independent BIOS/UEFI retest are required because the test script is sourced from the exact build commit.
+- Current status: ISO build is not release-qualified. Networking, audio, live desktop and Mine Welcome remain unverified until the corrected tests pass.
