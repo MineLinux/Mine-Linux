@@ -103,7 +103,7 @@ jobs:
             -v "$GITHUB_WORKSPACE:/workspace" \
             -w /workspace \
             "$ARCH_CONTAINER_IMAGE_DIGEST" \
-            bash -euc '
+            bash -euxc '
               CONTAINER_DIGEST_FROM_ENV="${ARCH_CONTAINER_IMAGE_DIGEST:-}"
               source /workspace/iso/build-inputs.env
               ARCH_CONTAINER_IMAGE_DIGEST="${CONTAINER_DIGEST_FROM_ENV:-$ARCH_CONTAINER_IMAGE_DIGEST}"
