@@ -112,14 +112,14 @@ jobs:
               printf "Server = https://archive.archlinux.org/repos/%s/\$repo/os/\$arch\n" "$SNAPSHOT_DATE" > /etc/pacman.d/mirrorlist
               sed -i "/^\[options\]/a DisableDownloadTimeout" /etc/pacman.conf
               sed -i "/^\[options\]/a ParallelDownloads = 1" /etc/pacman.conf
-              sed -i "/^\\[options\\]/a XferCommand = /usr/bin/curl --http1.1 --retry 5 --retry-all-errors --retry-delay 2 --connect-timeout 30 --max-time 600 --location --fail --output %o %u" /etc/pacman.conf
               if ! pacman-conf --repo-list | grep -Fxq multilib; then
                 printf "\n[multilib]\nInclude = /etc/pacman.d/mirrorlist\n" >> /etc/pacman.conf
               fi
               for repo in core extra multilib; do
                 pacman-conf --repo-list | grep -Fxq "$repo"
               done
-              pacman -Syyuu --noconfirm --needed archlinux-keyring
+              pacman -Syyuu --noconfirm --needed archlinux-keyring curl
+              sed -i "/^\\[options\\]/a XferCommand = /usr/bin/curl --http1.1 --retry 5 --retry-all-errors --retry-delay 2 --connect-timeout 30 --max-time 600 --location --fail --output %o %u" /etc/pacman.conf
               pacman -Syyuu --noconfirm --needed \
                 archiso cmake ninja qt6-base qt6-declarative qt6-wayland qt6-svg \
                 gtk3 labwc sddm xorg-server-xvfb pacman-contrib \
