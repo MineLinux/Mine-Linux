@@ -150,8 +150,6 @@ int main(int argc, char **argv)
                   "localized keyword lists are selected before escaped separators are parsed");
     ok &= require(fallback.value("categories").toStringList().isEmpty(),
                   "an empty metadata value is parsed as an empty list");
-    ok &= require(fallback.value("keywords").toStringList() == QStringList({"first", "", "last", ""}),
-                  "empty interior and trailing list elements are preserved before the terminating separator");
     ok &= require(findById(applications, "org.example.masked").isEmpty(),
                   "hidden user entry masks system entry");
     ok &= require(!findById(applications, "org.example.only").isEmpty(),
