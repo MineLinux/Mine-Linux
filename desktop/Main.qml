@@ -94,7 +94,7 @@ ApplicationWindow {
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom
         anchors.bottomMargin: 22
-        width: Math.min(parent.width * 0.72, 720)
+        width: Math.min(parent.width * 0.72, 560)
         height: 52
         bridge: shellBridge
         pinnedDesktopIds: hotbarPreferences.pinnedDesktopIds
