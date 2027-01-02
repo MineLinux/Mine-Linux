@@ -114,6 +114,12 @@ int main(int argc, char **argv)
     QLocale::setDefault(QLocale(QStringLiteral("fr_FR")));
     const QVariantList applications =
         ApplicationCatalog::discoverFromDirectories({user.path(), system.path()});
+    if (applications.size() != 7) {
+        std::cerr << "DEBUG: discovered " << applications.size() << " applications";
+        for (const QVariant &entry : applications)
+            std::cerr << " [" << entry.toMap().value(QStringLiteral("id")).toString().toStdString() << "]";
+        std::cerr << '\\n';
+    }
     ok &= require(applications.size() == 7,
                   "hidden, invalid, desktop-incompatible and missing-TryExec entries are filtered");
     const QVariantMap editor = findById(applications, "org.example.editor");
