@@ -16,9 +16,20 @@
 
 static QStringList desktopEntryList(const QVariant &value)
 {
+    QStringList rawValues;
     if (value.metaType().id() == QMetaType::QStringList)
-        return value.toStringList();
-    return value.toString().split(QLatin1Char(';'), Qt::SkipEmptyParts);
+        rawValues = value.toStringList();
+    else
+        rawValues = {value.toString()};
+
+    QStringList result;
+    for (const QString &raw : rawValues) {
+        for (const QString &part : raw.split(QLatin1Char(';'), Qt::SkipEmptyParts)) {
+            const QString cleaned = part.trimmed();
+            if (!cleaned.isEmpty()) result.append(cleaned);
+        }
+    }
+    return result;
 }
 
 ApplicationCatalog::ApplicationCatalog(QObject *parent) : QAbstractListModel(parent) {}
