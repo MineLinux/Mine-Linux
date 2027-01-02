@@ -45,7 +45,7 @@ int main(int argc, char **argv)
     bool ok = true;
     ok &= require(writeDesktopEntry(user.path(), "org.example.editor.desktop",
         "[Desktop Entry]\nType=Application\nName=Editor (User)\nGenericName=Text Editor\n"
-        "Icon=editor-user\nCategories=Utility;Development;;\nKeywords=edit;code;\nComment=Edit source files\n"),
+        "Icon=editor-user\nCategories=Utility;Development;\nKeywords=edit;code;\nComment=Edit source files\n"),
         "write user application");
     ok &= require(writeDesktopEntry(system.path(), "org.example.editor.desktop",
         "[Desktop Entry]\nType=Application\nName=Editor (System)\nIcon=editor-system\n"),
