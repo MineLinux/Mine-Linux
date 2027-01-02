@@ -188,6 +188,7 @@ ApplicationWindow {
         bridge: shellBridge
         pinnedDesktopIds: hotbarPreferences.pinnedDesktopIds
         onPinnedApplicationsChanged: ids => hotbarPreferences.pinnedDesktopIds = ids
+        onHotbarFull: root.statusMessage = "All nine hotbar slots are full. Unpin an application first."
         onCloseRequested: root.inventoryOpen = false
     }
 

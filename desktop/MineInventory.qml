@@ -9,6 +9,7 @@ Rectangle {
     property var bridge
     signal closeRequested()
     signal pinnedApplicationsChanged(var desktopIds)
+    signal hotbarFull()
     property var pinnedDesktopIds: []
     property string selectedDesktopId: ""
     property string selectedName: ""
@@ -89,7 +90,7 @@ Rectangle {
         var index = ids.indexOf(selectedDesktopId)
         if (index >= 0) ids.splice(index, 1)
         else {
-            if (ids.length >= 9) return
+            if (ids.length >= 9) { hotbarFull(); return }
             ids.push(selectedDesktopId)
         }
         pinnedApplicationsChanged(ids)
