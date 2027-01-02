@@ -154,8 +154,10 @@ QVariantList ApplicationCatalog::discoverFromDirectories(const QStringList &dire
     for (const QString &directory : directories) {
         const QString root = QDir(directory).absolutePath();
         const QDir rootDirectory(root);
-        QDirIterator iterator(root, QStringList{QStringLiteral("*.desktop")},
-                              QDir::Files | QDir::NoDotAndDotDot,
+        // Do not constrain the iterator with a name filter: recurse through
+        // every directory and filter desktop-entry suffixes in the loop below.
+        // This also keeps traversal independent of filesystem name-filter quirks.
+        QDirIterator iterator(root, QDir::Files | QDir::Readable,
                               QDirIterator::Subdirectories);
         while (iterator.hasNext()) {
             const QString path = iterator.next();
