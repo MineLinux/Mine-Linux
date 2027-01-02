@@ -2,7 +2,7 @@ name: MineLinux desktop CI
 
 on:
   push:
-    branches: [desktop-qt6-qml, archiso-integration]
+    branches: [desktop-qt6-qml, archiso-integration, feat/service-bridge-cpu-accounting]
     paths:
       - "desktop/**"
       - "iso/**"
