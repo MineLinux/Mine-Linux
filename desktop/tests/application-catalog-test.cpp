@@ -52,7 +52,7 @@ int main(int argc, char **argv)
         "write shadowed system application");
     ok &= require(writeDesktopEntry(system.path(), "org.example.localized.desktop",
         "[Desktop Entry]\nType=Application\nName=Default name\nName[fr_FR]=Nom\\sfrançais\n"
-        "Categories=Utility;Development;\nKeywords=edit\\;source;code;path\\\\name;line\\nfeed;\n"),
+        "Categories=Utility;Development;;\nKeywords=edit\\;source;code;path\\\\name;line\\nfeed;\n"),
         "write localized and escaped metadata fixture");
     ok &= require(writeDesktopEntry(system.path(), "org.example.locale-fallback.desktop",
         "[Desktop Entry]\nType=Application\nName=Fallback default\nName[fr]=Nom de secours\n"
