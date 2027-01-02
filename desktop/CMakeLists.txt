@@ -13,6 +13,8 @@ qt_add_executable(minelinux-shell
     src/main.cpp
     src/ApplicationCatalog.cpp
     src/ApplicationCatalog.h
+    src/ApplicationFilterModel.cpp
+    src/ApplicationFilterModel.h
     src/ShellBridge.cpp
     src/ShellBridge.h
 )
@@ -26,6 +28,7 @@ qt_add_qml_module(minelinux-shell
         Main.qml
         MineTheme.qml
         MineHotbar.qml
+        MineInventory.qml
         MineWelcome.qml
         MineSettings.qml
         MineMonitor.qml
@@ -64,3 +67,15 @@ target_link_libraries(minelinux-application-catalog-test PRIVATE Qt6::Core)
 
 install(TARGETS minelinux-shell RUNTIME DESTINATION bin)
 install(FILES assets/README.md DESTINATION share/minelinux/assets)
+
+add_executable(minelinux-application-filter-model-test
+    tests/application-filter-model-test.cpp
+    src/ApplicationFilterModel.cpp
+    src/ApplicationFilterModel.h
+    src/ApplicationCatalog.cpp
+    src/ApplicationCatalog.h
+)
+target_include_directories(minelinux-application-filter-model-test PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/src
+)
+target_link_libraries(minelinux-application-filter-model-test PRIVATE Qt6::Core Qt6::Gui)

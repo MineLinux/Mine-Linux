@@ -2,14 +2,14 @@ name: MineLinux desktop CI
 
 on:
   push:
-    branches: [desktop-qt6-qml, archiso-integration]
+    branches: [desktop-qt6-qml, archiso-integration, minede-frontend-foundation, feat/application-model-inventory]
     paths:
       - "desktop/**"
       - "iso/**"
       - ".github/workflows/archiso.yml"
       - ".github/workflows/desktop-ci.yml"
   pull_request:
-    branches: [desktop-qt6-qml, archiso-integration]
+    branches: [desktop-qt6-qml, archiso-integration, minede-frontend-foundation]
     paths:
       - "desktop/**"
       - ".github/workflows/desktop-ci.yml"
@@ -65,6 +65,7 @@ jobs:
               cmake --build build/desktop --parallel 2
               bash desktop/tests/service-integration-smoke.sh build/desktop/minelinux-service-bridge-test
               bash desktop/tests/application-catalog-smoke.sh build/desktop/minelinux-application-catalog-test
+              bash desktop/tests/application-filter-model-smoke.sh build/desktop/minelinux-application-filter-model-test
               bash desktop/tests/live-labwc-smoke.sh build/desktop/minelinux-shell
               bash desktop/tests/check-source.sh
               bash desktop/tests/check-autostart.sh

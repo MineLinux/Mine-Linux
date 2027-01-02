@@ -5,7 +5,7 @@
     <linearGradient id="slot" x2="0" y2="1"><stop stop-color="#18242e"/><stop offset=".18" stop-color="#0d151d"/><stop offset="1" stop-color="#263541"/></linearGradient>
   </defs>
   <rect x=".5" y=".5" width="181" height="21" rx="1.5" fill="#101820" fill-opacity=".88" stroke="#b6c2ca" stroke-width="1"/>
-  <rect x="1" y="1" width="20" height="20" fill="url(#slot)" stroke="#f1f4f6" stroke-width="2"/>
+  <rect x="1" y="1" width="20" height="20" fill="url(#slot)" stroke="#647482" stroke-width="1"/>
   <rect x="21" y="1" width="20" height="20" fill="url(#slot)" stroke="#647482" stroke-width="1"/>
   <rect x="41" y="1" width="20" height="20" fill="url(#slot)" stroke="#647482" stroke-width="1"/>
   <rect x="61" y="1" width="20" height="20" fill="url(#slot)" stroke="#647482" stroke-width="1"/>
