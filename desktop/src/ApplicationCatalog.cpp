@@ -61,6 +61,10 @@ static QMap<QString, QString> readDesktopEntryKeys(const QString &path)
 
 static QStringList desktopEntryList(const QString &rawValue)
 {
+    // An empty value is an empty list. A trailing semicolon terminates the
+    // final item; consecutive separators still represent intentional empties.
+    if (rawValue.isEmpty()) return {};
+
     QStringList result;
     QString item;
     bool escaped = false;
@@ -149,13 +153,14 @@ QVariantList ApplicationCatalog::discoverFromDirectories(const QStringList &dire
     // Search in XDG precedence order. A hidden user file still masks a system file with the same ID.
     for (const QString &directory : directories) {
         const QString root = QDir(directory).absolutePath();
+        const QDir rootDirectory(root);
         QDirIterator iterator(root, QStringList{QStringLiteral("*.desktop")},
                               QDir::Files | QDir::NoDotAndDotDot,
                               QDirIterator::Subdirectories);
         while (iterator.hasNext()) {
             const QString path = iterator.next();
             if (!path.endsWith(QStringLiteral(".desktop"), Qt::CaseInsensitive)) continue;
-            QString desktopId = QDir(directory).relativeFilePath(path);
+            QString desktopId = rootDirectory.relativeFilePath(path);
             if (desktopId.endsWith(QStringLiteral(".desktop"))) desktopId.chop(8);
             desktopId.replace(QLatin1Char('/'), QLatin1Char('-'));
             if (!safeId.match(desktopId).hasMatch() || seenIds.contains(desktopId)) continue;
@@ -188,7 +193,7 @@ QVariantList ApplicationCatalog::discoverFromDirectories(const QStringList &dire
             if (!tryExec.isEmpty()) {
                 const QFileInfo executableInfo(tryExec);
                 const bool executableAvailable = executableInfo.isAbsolute()
-                    ? executableInfo.isExecutable()
+                    ? (executableInfo.isFile() && executableInfo.isExecutable())
                     : !QStandardPaths::findExecutable(tryExec).isEmpty();
                 if (!executableAvailable) desktopAllowed = false;
             }
