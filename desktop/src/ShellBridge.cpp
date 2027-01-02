@@ -32,6 +32,7 @@ ShellBridge::ShellBridge(QObject *parent) : QObject(parent)
     refreshApplications(); refreshSystemStats(); refreshServiceStatus();
 }
 QVariantList ShellBridge::applications() const { return m_applicationCatalog.snapshot(); }
+QAbstractItemModel *ShellBridge::applicationModel() { return &m_applicationCatalog; }
 QVariantMap ShellBridge::systemStats() const { return m_systemStats; }
 QVariantMap ShellBridge::serviceStatus() const { return m_serviceStatus; }
 QVariantList ShellBridge::networkConnections() const { return m_networkConnections; }
