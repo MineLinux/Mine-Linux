@@ -3,6 +3,9 @@
 #include <QDir>
 #include <QDirIterator>
 #include <QFileInfo>
+#include <QFile>
+#include <QTextStream>
+#include <QStringConverter>
 #include <QLocale>
 #include <QMap>
 #include <QMetaType>
@@ -14,22 +17,81 @@
 
 #include <algorithm>
 
-static QStringList desktopEntryList(const QVariant &value)
+static QString desktopEntryUnescape(QString value)
 {
-    QStringList rawValues;
-    if (value.metaType().id() == QMetaType::QStringList)
-        rawValues = value.toStringList();
-    else
-        rawValues = {value.toString()};
-
-    QStringList result;
-    for (const QString &raw : rawValues) {
-        for (const QString &part : raw.split(QLatin1Char(';'), Qt::SkipEmptyParts)) {
-            const QString cleaned = part.trimmed();
-            if (!cleaned.isEmpty()) result.append(cleaned);
+    QString result;
+    for (qsizetype i = 0; i < value.size(); ++i) {
+        if (value.at(i) != QLatin1Char('\\') || i + 1 >= value.size()) {
+            result.append(value.at(i));
+            continue;
         }
+        const QChar escaped = value.at(++i);
+        if (escaped == QLatin1Char('s')) result.append(QLatin1Char(' '));
+        else if (escaped == QLatin1Char('n')) result.append(QLatin1Char('\n'));
+        else if (escaped == QLatin1Char('t')) result.append(QLatin1Char('\t'));
+        else if (escaped == QLatin1Char('r')) result.append(QLatin1Char('\r'));
+        else if (escaped == QLatin1Char('\\') || escaped == QLatin1Char(';')) result.append(escaped);
+        else { result.append(QLatin1Char('\\')); result.append(escaped); }
     }
     return result;
+}
+
+static QMap<QString, QString> readDesktopEntryKeys(const QString &path)
+{
+    QFile file(path);
+    QMap<QString, QString> values;
+    if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) return values;
+    QTextStream stream(&file);
+    stream.setEncoding(QStringConverter::Utf8);
+    bool inDesktopEntry = false;
+    while (!stream.atEnd()) {
+        const QString line = stream.readLine();
+        const QString trimmed = line.trimmed();
+        if (trimmed.startsWith(QLatin1Char('[')) && trimmed.endsWith(QLatin1Char(']'))) {
+            inDesktopEntry = trimmed == QStringLiteral("[Desktop Entry]");
+            continue;
+        }
+        if (!inDesktopEntry || trimmed.isEmpty() || trimmed.startsWith(QLatin1Char('#'))) continue;
+        const qsizetype equals = line.indexOf(QLatin1Char('='));
+        if (equals <= 0) continue;
+        const QString key = line.left(equals).trimmed();
+        if (!key.isEmpty()) values.insert(key, line.mid(equals + 1));
+    }
+    return values;
+}
+
+static QStringList desktopEntryList(const QString &rawValue)
+{
+    QStringList result;
+    QString item;
+    bool escaped = false;
+    for (const QChar ch : rawValue) {
+        if (escaped) { item.append(QLatin1Char('\\')); item.append(ch); escaped = false; }
+        else if (ch == QLatin1Char('\\')) escaped = true;
+        else if (ch == QLatin1Char(';')) { result.append(desktopEntryUnescape(item)); item.clear(); }
+        else item.append(ch);
+    }
+    if (escaped) item.append(QLatin1Char('\\'));
+    if (!item.isEmpty() || !rawValue.endsWith(QLatin1Char(';')))
+        result.append(desktopEntryUnescape(item));
+    return result;
+}
+
+static QString localizedDesktopValue(const QMap<QString, QString> &values,
+                                     const QString &key, const QLocale &locale)
+{
+    const QString full = locale.name();
+    const QString language = full.section(QLatin1Char('_'), 0, 0);
+    const QStringList candidates = {
+        key + QLatin1Char('[') + full + QLatin1Char(']'),
+        key + QLatin1Char('[') + language + QLatin1Char(']'),
+        key
+    };
+    for (const QString &candidate : candidates) {
+        const auto it = values.constFind(candidate);
+        if (it != values.cend()) return desktopEntryUnescape(it.value());
+    }
+    return {};
 }
 
 ApplicationCatalog::ApplicationCatalog(QObject *parent) : QAbstractListModel(parent) {}
@@ -97,24 +159,21 @@ QVariantList ApplicationCatalog::discoverFromDirectories(const QStringList &dire
             if (!safeId.match(desktopId).hasMatch() || seenIds.contains(desktopId)) continue;
             seenIds.insert(desktopId);
 
+            const QMap<QString, QString> raw = readDesktopEntryKeys(path);
             QSettings entry(path, QSettings::IniFormat);
             entry.beginGroup(QStringLiteral("Desktop Entry"));
-            const QString locale = QLocale::system().name();
-            QString name = entry.value(QStringLiteral("Name[") + locale + QLatin1Char(']')).toString();
-            if (name.isEmpty())
-                name = entry.value(QStringLiteral("Name[") + locale.section(QLatin1Char('_'), 0, 0) + QLatin1Char(']')).toString();
-            if (name.isEmpty()) name = entry.value(QStringLiteral("Name")).toString();
+            const QString name = localizedDesktopValue(raw, QStringLiteral("Name"), QLocale::system());
             const QString type = entry.value(QStringLiteral("Type"), QStringLiteral("Application")).toString();
             const bool hidden = entry.value(QStringLiteral("Hidden"), false).toBool();
             const bool noDisplay = entry.value(QStringLiteral("NoDisplay"), false).toBool();
             const QString tryExec = entry.value(QStringLiteral("TryExec")).toString().trimmed();
-            const QStringList onlyShowIn = desktopEntryList(entry.value(QStringLiteral("OnlyShowIn")));
-            const QStringList notShowIn = desktopEntryList(entry.value(QStringLiteral("NotShowIn")));
+            const QStringList onlyShowIn = desktopEntryList(raw.value(QStringLiteral("OnlyShowIn")));
+            const QStringList notShowIn = desktopEntryList(raw.value(QStringLiteral("NotShowIn")));
             const QString genericName = entry.value(QStringLiteral("GenericName")).toString().trimmed();
             const QString icon = entry.value(QStringLiteral("Icon")).toString().trimmed();
             const QString comment = entry.value(QStringLiteral("Comment")).toString().trimmed();
-            const QStringList categories = desktopEntryList(entry.value(QStringLiteral("Categories")));
-            const QStringList keywords = desktopEntryList(entry.value(QStringLiteral("Keywords")));
+            const QStringList categories = desktopEntryList(raw.value(QStringLiteral("Categories")));
+            const QStringList keywords = desktopEntryList(raw.value(QStringLiteral("Keywords")));
             entry.endGroup();
 
             bool desktopAllowed = onlyShowIn.isEmpty();
