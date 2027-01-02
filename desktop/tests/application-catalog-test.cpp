@@ -118,7 +118,7 @@ int main(int argc, char **argv)
     QLocale::setDefault(QLocale(QStringLiteral("fr_FR")));
     const QVariantList applications =
         ApplicationCatalog::discoverFromDirectories({user.path(), system.path()});
-    if (applications.size() != 7) {
+    if (applications.size() != 8) {
         std::cerr << "DEBUG: discovered " << applications.size() << " applications";
         for (const QVariant &entry : applications)
             std::cerr << " [" << entry.toMap().value(QStringLiteral("id")).toString().toStdString() << "]";

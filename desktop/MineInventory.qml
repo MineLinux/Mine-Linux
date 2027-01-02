@@ -10,6 +10,7 @@ Rectangle {
     signal closeRequested()
     signal pinnedApplicationsChanged(var desktopIds)
     signal hotbarFull()
+    signal launchFailed(string applicationName)
     property var pinnedDesktopIds: []
     property string selectedDesktopId: ""
     property string selectedName: ""
@@ -66,6 +67,13 @@ Rectangle {
         }
     }
 
+    function syncCurrentSelection() {
+        if (appGrid.currentItem)
+            selectApplication(appGrid.currentItem.desktopId, appGrid.currentItem.displayName,
+                              appGrid.currentItem.iconName, appGrid.currentItem.genericName,
+                              appGrid.currentItem.comment)
+    }
+
     function selectApplication(id, name, icon, genericName, comment) {
         selectedDesktopId = id
         selectedName = name
@@ -98,13 +106,15 @@ Rectangle {
 
     function launchSelected() {
         if (!selectedDesktopId.length || !bridge) return
-        if (bridge.launchDesktopEntry(selectedDesktopId)) {
-            var ids = inventorySettings.recentIds.slice()
-            ids = ids.filter(function(id) { return id !== selectedDesktopId })
-            ids.unshift(selectedDesktopId)
-            inventorySettings.recentIds = ids.slice(0, 24)
-            closeRequested()
+        if (!bridge.launchDesktopEntry(selectedDesktopId)) {
+            launchFailed(selectedName)
+            return
         }
+        var ids = inventorySettings.recentIds.slice()
+        ids = ids.filter(function(id) { return id !== selectedDesktopId })
+        ids.unshift(selectedDesktopId)
+        inventorySettings.recentIds = ids.slice(0, 24)
+        closeRequested()
     }
 
     onVisibleChanged: {
@@ -218,12 +228,11 @@ Rectangle {
                         keyNavigationEnabled: true
                         highlightFollowsCurrentItem: true
                         focus: true
-                        onCurrentIndexChanged: {
-                            if (currentItem)
-                                root.selectApplication(currentItem.desktopId, currentItem.displayName, currentItem.iconName, currentItem.genericName, currentItem.comment)
-                        }
+                        onCurrentIndexChanged: root.syncCurrentSelection()
+                        onCurrentItemChanged: root.syncCurrentSelection()
                         Keys.onReturnPressed: root.launchSelected()
                         delegate: Button {
+                            required property int index
                             required property string desktopId
                             required property string displayName
                             required property string iconName
@@ -238,7 +247,10 @@ Rectangle {
                             icon.height: 42
                             display: AbstractButton.TextUnderIcon
                             highlighted: root.selectedDesktopId === desktopId
-                            onClicked: root.selectApplication(desktopId, displayName, iconName, genericName, comment)
+                            onClicked: {
+                                appGrid.currentIndex = index
+                                root.selectApplication(desktopId, displayName, iconName, genericName, comment)
+                            }
                             Accessible.name: displayName
                             Accessible.description: genericName
                         }

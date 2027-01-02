@@ -6,6 +6,7 @@ Item {
     property var bridge
     property var pinnedDesktopIds: []
     signal startRequested()
+    signal launchFailed(string applicationName)
     function applicationFor(desktopId) {
         if (!bridge || !desktopId) return null
         const apps = bridge.applications
@@ -87,8 +88,8 @@ Item {
                         border.color: MineTheme.textPrimary
                     }
                     onClicked: {
-                        if (root.bridge && desktopId.length)
-                            root.bridge.launchDesktopEntry(desktopId)
+                        if (root.bridge && desktopId.length && !root.bridge.launchDesktopEntry(desktopId))
+                            root.launchFailed(application ? application.name : desktopId)
                     }
                 }
             }
