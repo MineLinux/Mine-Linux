@@ -13,6 +13,7 @@ class ShellBridge final : public QObject
 {
     Q_OBJECT
     Q_PROPERTY(QVariantList applications READ applications NOTIFY applicationsChanged)
+    Q_PROPERTY(QAbstractItemModel* applicationModel READ applicationModel CONSTANT)
     Q_PROPERTY(QVariantMap systemStats READ systemStats NOTIFY systemStatsChanged)
     Q_PROPERTY(QVariantMap serviceStatus READ serviceStatus NOTIFY serviceStatusChanged)
     Q_PROPERTY(QVariantList networkConnections READ networkConnections NOTIFY networkConnectionsChanged)
@@ -24,6 +25,7 @@ class ShellBridge final : public QObject
 public:
     explicit ShellBridge(QObject *parent = nullptr);
     QVariantList applications() const;
+    QAbstractItemModel *applicationModel();
     QVariantMap systemStats() const;
     QVariantMap serviceStatus() const;
     QVariantList networkConnections() const;
@@ -74,7 +76,6 @@ private:
     void setServiceValue(const QString &key, const QVariant &value);
     void updateAudioStatus(const QString &output);
     ApplicationCatalog m_applicationCatalog;
-    QVariantList m_applications;
     QVariantMap m_systemStats;
     QVariantMap m_serviceStatus;
     QVariantList m_networkConnections;

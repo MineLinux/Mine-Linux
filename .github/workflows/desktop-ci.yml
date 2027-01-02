@@ -65,6 +65,7 @@ jobs:
               cmake --build build/desktop --parallel 2
               bash desktop/tests/service-integration-smoke.sh build/desktop/minelinux-service-bridge-test
               bash desktop/tests/application-catalog-smoke.sh build/desktop/minelinux-application-catalog-test
+              bash desktop/tests/application-filter-model-smoke.sh build/desktop/minelinux-application-filter-model-test
               bash desktop/tests/live-labwc-smoke.sh build/desktop/minelinux-shell
               bash desktop/tests/check-source.sh
               bash desktop/tests/check-autostart.sh

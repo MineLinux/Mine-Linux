@@ -31,7 +31,7 @@ ShellBridge::ShellBridge(QObject *parent) : QObject(parent)
     connect(&m_displayRollbackTimer, &QTimer::timeout, this, &ShellBridge::rollbackDisplayConfiguration);
     refreshApplications(); refreshSystemStats(); refreshServiceStatus();
 }
-QVariantList ShellBridge::applications() const { return m_applications; }
+QVariantList ShellBridge::applications() const { return m_applicationCatalog.snapshot(); }
 QVariantMap ShellBridge::systemStats() const { return m_systemStats; }
 QVariantMap ShellBridge::serviceStatus() const { return m_serviceStatus; }
 QVariantList ShellBridge::networkConnections() const { return m_networkConnections; }
@@ -239,10 +239,7 @@ void ShellBridge::rollbackDisplayConfiguration()
 }
 void ShellBridge::refreshApplications()
 {
-    const QVariantList updated = m_applicationCatalog.discover();
-    if (updated == m_applications)
-        return;
-    m_applications = updated;
+    m_applicationCatalog.refresh();
     emit applicationsChanged();
 }
 

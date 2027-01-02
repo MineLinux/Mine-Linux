@@ -1,7 +1,8 @@
 #include "ApplicationCatalog.h"
 
 #include <QDir>
-#include <QFileInfo>
+#include <QDirIterator>
+#include <QLocale>
 #include <QMap>
 #include <QRegularExpression>
 #include <QSet>
@@ -11,65 +12,116 @@
 
 #include <algorithm>
 
-QVariantList ApplicationCatalog::discover() const
+ApplicationCatalog::ApplicationCatalog(QObject *parent) : QAbstractListModel(parent) {}
+
+int ApplicationCatalog::rowCount(const QModelIndex &parent) const
 {
-    return discoverFromDirectories(
-        QStandardPaths::standardLocations(QStandardPaths::ApplicationsLocation));
+    return parent.isValid() ? 0 : m_applications.size();
+}
+
+QVariant ApplicationCatalog::data(const QModelIndex &index, int role) const
+{
+    if (!index.isValid() || index.row() < 0 || index.row() >= m_applications.size()) return {};
+    const QVariantMap item = m_applications.at(index.row()).toMap();
+    switch (role) {
+    case DesktopIdRole: return item.value(QStringLiteral("id"));
+    case DisplayNameRole: return item.value(QStringLiteral("name"));
+    case GenericNameRole: return item.value(QStringLiteral("genericName"));
+    case IconNameRole: return item.value(QStringLiteral("icon"));
+    case CategoriesRole: return item.value(QStringLiteral("categories"));
+    case KeywordsRole: return item.value(QStringLiteral("keywords"));
+    case CommentRole: return item.value(QStringLiteral("comment"));
+    default: return {};
+    }
+}
+
+QHash<int, QByteArray> ApplicationCatalog::roleNames() const
+{
+    return {
+        {DesktopIdRole, "desktopId"}, {DisplayNameRole, "displayName"},
+        {GenericNameRole, "genericName"}, {IconNameRole, "iconName"},
+        {CategoriesRole, "categories"}, {KeywordsRole, "keywords"},
+        {CommentRole, "comment"}
+    };
+}
+
+QVariantList ApplicationCatalog::snapshot() const { return m_applications; }
+
+void ApplicationCatalog::refresh()
+{
+    const QVariantList updated =
+        discoverFromDirectories(QStandardPaths::standardLocations(QStandardPaths::ApplicationsLocation));
+    if (updated == m_applications) return;
+    beginResetModel();
+    m_applications = updated;
+    endResetModel();
 }
 
 QVariantList ApplicationCatalog::discoverFromDirectories(const QStringList &directories)
 {
     QMap<QString, QVariantMap> discovered;
     QSet<QString> seenIds;
-    static const QRegularExpression safeDesktopId(
-        QStringLiteral("^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$"));
+    static const QRegularExpression safeId(QStringLiteral("^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$"));
+    const QStringList currentDesktops =
+        qEnvironmentVariable("XDG_CURRENT_DESKTOP").split(QLatin1Char(':'), Qt::SkipEmptyParts);
 
-    // Search in precedence order: user entries shadow system entries with the same ID.
+    // Search in XDG precedence order. A hidden user file still masks a system file with the same ID.
     for (const QString &directory : directories) {
-        const QDir applicationsDirectory(directory);
-        const QFileInfoList entries = applicationsDirectory.entryInfoList(
-            {QStringLiteral("*.desktop")}, QDir::Files | QDir::Readable, QDir::Name);
-
-        for (const QFileInfo &file : entries) {
-            QString desktopId = file.fileName();
-            if (desktopId.endsWith(QStringLiteral(".desktop")))
-                desktopId.chop(8);
-            if (!safeDesktopId.match(desktopId).hasMatch())
-                continue;
-            if (seenIds.contains(desktopId))
-                continue;
+        QDirIterator iterator(directory, {QStringLiteral("*.desktop")},
+                              QDir::Files | QDir::Readable, QDirIterator::Subdirectories);
+        while (iterator.hasNext()) {
+            const QString path = iterator.next();
+            QString desktopId = QDir(directory).relativeFilePath(path);
+            if (desktopId.endsWith(QStringLiteral(".desktop"))) desktopId.chop(8);
+            desktopId.replace(QLatin1Char('/'), QLatin1Char('-'));
+            if (!safeId.match(desktopId).hasMatch() || seenIds.contains(desktopId)) continue;
             seenIds.insert(desktopId);
 
-            QSettings desktopEntry(file.absoluteFilePath(), QSettings::IniFormat);
-            desktopEntry.beginGroup(QStringLiteral("Desktop Entry"));
-            const QString type = desktopEntry.value(
-                QStringLiteral("Type"), QStringLiteral("Application")).toString();
-            const bool hidden = desktopEntry.value(QStringLiteral("Hidden"), false).toBool();
-            const bool noDisplay = desktopEntry.value(QStringLiteral("NoDisplay"), false).toBool();
-            const QString name = desktopEntry.value(QStringLiteral("Name")).toString().trimmed();
-            const QString icon = desktopEntry.value(QStringLiteral("Icon")).toString().trimmed();
-            desktopEntry.endGroup();
+            QSettings entry(path, QSettings::IniFormat);
+            entry.beginGroup(QStringLiteral("Desktop Entry"));
+            const QString locale = QLocale::system().name();
+            QString name = entry.value(QStringLiteral("Name[") + locale + QLatin1Char(']')).toString();
+            if (name.isEmpty())
+                name = entry.value(QStringLiteral("Name[") + locale.section(QLatin1Char('_'), 0, 0) + QLatin1Char(']')).toString();
+            if (name.isEmpty()) name = entry.value(QStringLiteral("Name")).toString();
+            const QString type = entry.value(QStringLiteral("Type"), QStringLiteral("Application")).toString();
+            const bool hidden = entry.value(QStringLiteral("Hidden"), false).toBool();
+            const bool noDisplay = entry.value(QStringLiteral("NoDisplay"), false).toBool();
+            const QString tryExec = entry.value(QStringLiteral("TryExec")).toString().trimmed();
+            const QStringList onlyShowIn = entry.value(QStringLiteral("OnlyShowIn")).toString().split(QLatin1Char(';'), Qt::SkipEmptyParts);
+            const QStringList notShowIn = entry.value(QStringLiteral("NotShowIn")).toString().split(QLatin1Char(';'), Qt::SkipEmptyParts);
+            const QString genericName = entry.value(QStringLiteral("GenericName")).toString().trimmed();
+            const QString icon = entry.value(QStringLiteral("Icon")).toString().trimmed();
+            const QString comment = entry.value(QStringLiteral("Comment")).toString().trimmed();
+            const QStringList categories = entry.value(QStringLiteral("Categories")).toString().split(QLatin1Char(';'), Qt::SkipEmptyParts);
+            const QStringList keywords = entry.value(QStringLiteral("Keywords")).toString().split(QLatin1Char(';'), Qt::SkipEmptyParts);
+            entry.endGroup();
 
-            if (type != QStringLiteral("Application") || hidden || noDisplay || name.isEmpty())
-                continue;
+            bool desktopAllowed = onlyShowIn.isEmpty();
+            for (const QString &desktop : currentDesktops)
+                if (onlyShowIn.contains(desktop)) desktopAllowed = true;
+            for (const QString &desktop : currentDesktops)
+                if (notShowIn.contains(desktop)) desktopAllowed = false;
+            if (!tryExec.isEmpty() && QStandardPaths::findExecutable(tryExec).isEmpty())
+                desktopAllowed = false;
 
+            if (type != QStringLiteral("Application") || hidden || noDisplay ||
+                !desktopAllowed || name.trimmed().isEmpty()) continue;
             discovered.insert(desktopId, {
-                {QStringLiteral("id"), desktopId},
-                {QStringLiteral("name"), name},
-                {QStringLiteral("icon"), icon}
+                {QStringLiteral("id"), desktopId}, {QStringLiteral("name"), name.trimmed()},
+                {QStringLiteral("genericName"), genericName}, {QStringLiteral("icon"), icon},
+                {QStringLiteral("categories"), categories}, {QStringLiteral("keywords"), keywords},
+                {QStringLiteral("comment"), comment}
             });
         }
     }
 
     QVariantList applications;
     applications.reserve(discovered.size());
-    for (auto it = discovered.cbegin(); it != discovered.cend(); ++it)
-        applications.append(it.value());
-
-    std::sort(applications.begin(), applications.end(),
-              [](const QVariant &left, const QVariant &right) {
+    for (auto it = discovered.cbegin(); it != discovered.cend(); ++it) applications.append(it.value());
+    std::sort(applications.begin(), applications.end(), [](const QVariant &left, const QVariant &right) {
         return left.toMap().value(QStringLiteral("name")).toString().localeAwareCompare(
-                   right.toMap().value(QStringLiteral("name")).toString()) < 0;
+            right.toMap().value(QStringLiteral("name")).toString()) < 0;
     });
     return applications;
 }

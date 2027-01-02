@@ -2,7 +2,7 @@
 set -Eeuo pipefail
 ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 
-for source in CMakeLists.txt src/main.cpp src/ApplicationCatalog.cpp src/ApplicationCatalog.h src/ShellBridge.cpp src/ShellBridge.h Main.qml MineTheme.qml MineHotbar.qml MineWelcome.qml MineSettings.qml MineMonitor.qml MineNotes.qml session/autostart session/minelinux.desktop tests/check-autostart.sh tests/service-bridge-test.cpp tests/application-catalog-test.cpp tests/application-catalog-smoke.sh tests/service-integration-smoke.sh tests/live-labwc-smoke.sh tests/check-welcome-settings.sh scripts/apply-welcome-settings polkit/org.minelinux.apply-welcome-settings.policy; do
+for source in CMakeLists.txt src/main.cpp src/ApplicationCatalog.cpp src/ApplicationCatalog.h src/ApplicationFilterModel.cpp src/ApplicationFilterModel.h src/ShellBridge.cpp src/ShellBridge.h Main.qml MineTheme.qml MineHotbar.qml MineInventory.qml MineWelcome.qml MineSettings.qml MineMonitor.qml MineNotes.qml session/autostart session/minelinux.desktop tests/check-autostart.sh tests/service-bridge-test.cpp tests/application-catalog-test.cpp tests/application-catalog-smoke.sh tests/application-filter-model-test.cpp tests/service-integration-smoke.sh tests/live-labwc-smoke.sh tests/check-welcome-settings.sh scripts/apply-welcome-settings polkit/org.minelinux.apply-welcome-settings.policy; do
     test -s "$ROOT/$source"
 done
 
@@ -29,9 +29,19 @@ grep -q 'signal finished()' "$ROOT/MineWelcome.qml"
 grep -q 'category: "MineNotes"' "$ROOT/MineNotes.qml"
 grep -q 'onTextChanged: noteStorage.content = text' "$ROOT/MineNotes.qml"
 grep -q 'QStandardPaths::ApplicationsLocation' "$ROOT/src/ApplicationCatalog.cpp"
-grep -q 'm_applicationCatalog.discover()' "$ROOT/src/ShellBridge.cpp"
-grep -q 'QSettings desktopEntry' "$ROOT/src/ApplicationCatalog.cpp"
-grep -q 'shellBridge.applications' "$ROOT/Main.qml"
+grep -q 'OnlyShowIn' "$ROOT/src/ApplicationCatalog.cpp"
+grep -q 'TryExec' "$ROOT/src/ApplicationCatalog.cpp"
+grep -q 'QAbstractListModel' "$ROOT/src/ApplicationCatalog.h"
+grep -q 'applicationModel' "$ROOT/src/ShellBridge.h"
+grep -q 'ApplicationFilterModel' "$ROOT/src/ApplicationFilterModel.h"
+grep -q 'MineInventory' "$ROOT/Main.qml"
+grep -q 'favoriteIds' "$ROOT/MineInventory.qml"
+grep -q 'recentIds' "$ROOT/MineInventory.qml"
+grep -q 'restrictToAllowedIds' "$ROOT/MineInventory.qml"
+grep -q 'application-filter-model-test' "$ROOT/CMakeLists.txt"
+grep -q 'm_applicationCatalog.refresh()' "$ROOT/src/ShellBridge.cpp"
+grep -q 'QSettings entry' "$ROOT/src/ApplicationCatalog.cpp"
+grep -q 'applicationModel' "$ROOT/MineInventory.qml"
 grep -q 'desktopId.chop(8)' "$ROOT/src/ApplicationCatalog.cpp"
 grep -q 'QFile statFile' "$ROOT/src/ShellBridge.cpp"
 grep -q 'QFile memoryFile' "$ROOT/src/ShellBridge.cpp"

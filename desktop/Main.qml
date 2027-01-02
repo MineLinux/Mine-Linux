@@ -10,7 +10,7 @@ ApplicationWindow {
     title: "MineLinux"
     color: "#18202a"
 
-    property bool launcherOpen: false
+    property bool inventoryOpen: false
     property bool settingsOpen: false
     property bool monitorOpen: false
     property bool notesOpen: false
@@ -93,7 +93,7 @@ ApplicationWindow {
 
         onActionTriggered: (action, label) => {
             switch (action) {
-            case "launcher": root.launcherOpen = !root.launcherOpen; break
+            case "launcher": root.inventoryOpen = !root.inventoryOpen; break
             case "terminal":
                 if (!shellBridge.launchTerminal()) root.statusMessage = "Mine Terminal could not be started."
                 break
@@ -193,102 +193,13 @@ ApplicationWindow {
         }
     }
 
-    Rectangle {
-        id: launcherPanel
-        visible: root.launcherOpen
-        anchors.horizontalCenter: parent.horizontalCenter
-        anchors.bottom: hotbar.top
-        anchors.bottomMargin: 12
-        width: Math.min(parent.width - 40, 650)
-        height: Math.min(parent.height - 100, 470)
-        radius: 12
-        color: "#f017232d"
-        border.color: "#668ba2b4"
-
-        property var filteredApplications: []
-
-        function updateFilter(query) {
-            const term = query.trim().toLowerCase()
-            const builtins = [
-                { id: "__settings", name: "Mine Settings", icon: "preferences-system" },
-                { id: "__monitor", name: "Mine Monitor", icon: "utilities-system-monitor" },
-                { id: "__notes", name: "Mine Notes", icon: "accessories-text-editor" }
-            ]
-            const allApplications = builtins.concat(shellBridge.applications)
-            filteredApplications = allApplications.filter(app =>
-                term.length === 0 ||
-                app.name.toLowerCase().includes(term) ||
-                app.id.toLowerCase().includes(term))
-        }
-
-        onVisibleChanged: {
-            if (visible) {
-                shellBridge.refreshApplications()
-                updateFilter(search.text)
-            }
-        }
-
-        ColumnLayout {
-            anchors.fill: parent
-            anchors.margins: 20
-            spacing: 12
-
-            RowLayout {
-                Layout.fillWidth: true
-                Label {
-                    text: "Mine Applications"
-                    color: "#ffffff"
-                    font.pixelSize: 21
-                    font.weight: Font.DemiBold
-                }
-                Item { Layout.fillWidth: true }
-                ToolButton { text: "×"; onClicked: root.launcherOpen = false }
-            }
-
-            TextField {
-                id: search
-                Layout.fillWidth: true
-                placeholderText: "Search installed applications"
-                onTextChanged: launcherPanel.updateFilter(text)
-            }
-
-            GridView {
-                id: appGrid
-                Layout.fillWidth: true
-                Layout.fillHeight: true
-                clip: true
-                cellWidth: 142
-                cellHeight: 92
-                model: launcherPanel.filteredApplications
-
-                delegate: Button {
-                    required property var modelData
-                    width: appGrid.cellWidth - 8
-                    height: appGrid.cellHeight - 8
-                    text: modelData.name
-                    icon.name: modelData.icon
-                    display: AbstractButton.TextUnderIcon
-                    onClicked: {
-                        if (modelData.id === "__settings") {
-                            root.settingsOpen = true
-                        } else if (modelData.id === "__monitor") {
-                            root.monitorOpen = true
-                        } else if (modelData.id === "__notes") {
-                            root.notesOpen = true
-                        } else if (!shellBridge.launchDesktopEntry(modelData.id)) {
-                            root.statusMessage = "Could not launch " + modelData.name + "."
-                        }
-                        root.launcherOpen = false
-                    }
-                }
-            }
-
-            Label {
-                text: appGrid.count + " applications · discovered from installed desktop entries"
-                color: "#b9c8d2"
-                font.pixelSize: 12
-            }
-        }
+    MineInventory {
+        visible: root.inventoryOpen
+        anchors.centerIn: parent
+        width: Math.min(parent.width - 48, 1080)
+        height: Math.min(parent.height - 80, 680)
+        bridge: shellBridge
+        onCloseRequested: root.inventoryOpen = false
     }
 
     MineSettings {
@@ -333,7 +244,7 @@ ApplicationWindow {
 
     Shortcut {
         sequence: "Meta"
-        onActivated: root.launcherOpen = !root.launcherOpen
+        onActivated: root.inventoryOpen = !root.inventoryOpen
     }
     Shortcut {
         sequence: "Ctrl+Alt+T"
@@ -347,7 +258,7 @@ ApplicationWindow {
             if (root.notesOpen) root.notesOpen = false
             else if (root.monitorOpen) root.monitorOpen = false
             else if (root.settingsOpen) root.settingsOpen = false
-            else root.launcherOpen = false
+            else root.inventoryOpen = false
         }
     }
 }
