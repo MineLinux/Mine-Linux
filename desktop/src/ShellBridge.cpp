@@ -1,4 +1,5 @@
 #include "ShellBridge.h"
+#include "CpuUsage.h"
 
 #include <QDir>
 #include <QFile>
@@ -249,28 +250,17 @@ void ShellBridge::refreshApplications()
 void ShellBridge::refreshSystemStats()
 {
     QFile statFile(QStringLiteral("/proc/stat"));
-    quint64 total = 0;
-    quint64 idle = 0;
+    CpuCounters currentCpu;
     if (statFile.open(QIODevice::ReadOnly | QIODevice::Text)) {
         QTextStream stream(&statFile);
-        const QStringList fields = stream.readLine().simplified().split(QLatin1Char(' '));
-        if (fields.size() >= 5 && fields.first() == QStringLiteral("cpu")) {
-            for (qsizetype i = 1; i < fields.size(); ++i) {
-                bool ok = false;
-                const quint64 value = fields.at(i).toULongLong(&ok);
-                if (ok) total += value;
-                if (ok && (i == 4 || i == 5)) idle += value;
-            }
-        }
+        currentCpu = parseCpuStatLine(stream.readLine());
     }
-    int cpuPercent = 0;
-    if (m_previousCpuTotal > 0 && total > m_previousCpuTotal) {
-        const quint64 totalDelta = total - m_previousCpuTotal;
-        const quint64 idleDelta = idle >= m_previousCpuIdle ? idle - m_previousCpuIdle : 0;
-        cpuPercent = static_cast<int>(100.0 * static_cast<double>(totalDelta - qMin(totalDelta, idleDelta)) /
-                                      static_cast<double>(totalDelta));
+    const CpuCounters previousCpu{m_previousCpuTotal, m_previousCpuIdle, m_previousCpuTotal > 0};
+    const int cpuPercent = calculateCpuUsagePercent(previousCpu, currentCpu);
+    if (currentCpu.valid) {
+        m_previousCpuTotal = currentCpu.totalTicks;
+        m_previousCpuIdle = currentCpu.idleTicks;
     }
-    if (total > 0) { m_previousCpuTotal = total; m_previousCpuIdle = idle; }
 
     quint64 memoryTotalKiB = 0, memoryAvailableKiB = 0;
     QFile memoryFile(QStringLiteral("/proc/meminfo"));

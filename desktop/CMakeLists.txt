@@ -64,3 +64,7 @@ target_link_libraries(minelinux-application-catalog-test PRIVATE Qt6::Core)
 
 install(TARGETS minelinux-shell RUNTIME DESTINATION bin)
 install(FILES assets/README.md DESTINATION share/minelinux/assets)
+
+add_executable(minelinux-cpu-usage-test tests/cpu-usage-test.cpp)
+target_include_directories(minelinux-cpu-usage-test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
+target_link_libraries(minelinux-cpu-usage-test PRIVATE Qt6::Core)
