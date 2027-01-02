@@ -80,8 +80,8 @@ static QStringList desktopEntryList(const QString &rawValue)
     return result;
 }
 
-static QString localizedDesktopValue(const QMap<QString, QString> &values,
-                                     const QString &key, const QLocale &locale)
+static QString localizedDesktopRawValue(const QMap<QString, QString> &values,
+                                        const QString &key, const QLocale &locale)
 {
     const QString full = locale.name();
     const QString language = full.section(QLatin1Char('_'), 0, 0);
@@ -92,9 +92,15 @@ static QString localizedDesktopValue(const QMap<QString, QString> &values,
     };
     for (const QString &candidate : candidates) {
         const auto it = values.constFind(candidate);
-        if (it != values.cend()) return desktopEntryUnescape(it.value());
+        if (it != values.cend()) return it.value();
     }
     return {};
+}
+
+static QString localizedDesktopValue(const QMap<QString, QString> &values,
+                                     const QString &key, const QLocale &locale)
+{
+    return desktopEntryUnescape(localizedDesktopRawValue(values, key, locale));
 }
 
 ApplicationCatalog::ApplicationCatalog(QObject *parent) : QAbstractListModel(parent) {}
@@ -185,7 +191,10 @@ QVariantList ApplicationCatalog::discoverFromDirectories(const QStringList &dire
             const QString icon = value(QStringLiteral("Icon")).trimmed();
             const QString comment = localizedDesktopValue(raw, QStringLiteral("Comment"), locale).trimmed();
             const QStringList categories = desktopEntryList(raw.value(QStringLiteral("Categories")));
-            const QStringList keywords = desktopEntryList(raw.value(QStringLiteral("Keywords")));
+            // Keywords is a localized string list; select the locale before splitting so
+            // escaped semicolons remain data rather than becoming separators.
+            const QStringList keywords =
+                desktopEntryList(localizedDesktopRawValue(raw, QStringLiteral("Keywords"), locale));
 
             bool desktopAllowed = onlyShowIn.isEmpty();
             for (const QString &desktop : currentDesktops)

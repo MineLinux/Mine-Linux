@@ -56,7 +56,7 @@ int main(int argc, char **argv)
         "write localized and escaped metadata fixture");
     ok &= require(writeDesktopEntry(system.path(), "org.example.locale-fallback.desktop",
         "[Desktop Entry]\nType=Application\nName=Fallback default\nName[fr]=Nom de secours\n"
-        "Categories=\nKeywords=first;;last;;\n"),
+        "Categories=\nKeywords=first;;last;;\nKeywords[fr_FR]=mot\\;clé;français;\n"),
         "write language-fallback and empty-list fixture");
     ok &= require(writeDesktopEntry(system.path(), "org.example.hidden.desktop",
         "[Desktop Entry]\nType=Application\nName=Hidden\nHidden=true\n"),
@@ -146,6 +146,8 @@ int main(int argc, char **argv)
     const QVariantMap fallback = findById(applications, "org.example.locale-fallback");
     ok &= require(fallback.value("name").toString() == QString::fromUtf8("Nom de secours"),
                   "language-only locale fallback is used when the regional translation is absent");
+    ok &= require(fallback.value("keywords").toStringList() == QStringList({QString::fromUtf8("mot;clé"), "français"}),
+                  "localized keyword lists are selected before escaped separators are parsed");
     ok &= require(fallback.value("categories").toStringList().isEmpty(),
                   "an empty metadata value is parsed as an empty list");
     ok &= require(fallback.value("keywords").toStringList() == QStringList({"first", "", "last", ""}),
@@ -163,6 +165,14 @@ int main(int argc, char **argv)
     ok &= require(applications.first().toMap().value("name").toString() == "Alpha" &&
                   applications.last().toMap().value("name").toString() == "Zulu",
                   "applications are sorted by display name");
+
+    QLocale::setDefault(QLocale(QStringLiteral("en_US")));
+    const QVariantMap defaultLocaleFallback = findById(
+        ApplicationCatalog::discoverFromDirectories({user.path(), system.path()}),
+        "org.example.locale-fallback");
+    ok &= require(defaultLocaleFallback.value("keywords").toStringList() ==
+                      QStringList({"first", "", "last", ""}),
+                  "untranslated keyword lists preserve their trailing empty item");
     if (ok) std::cout << "MineLinux application catalog tests passed.\n";
     return ok ? 0 : 1;
 }
