@@ -2,14 +2,14 @@ name: MineLinux desktop CI
 
 on:
   push:
-    branches: [desktop-qt6-qml, archiso-integration]
+    branches: [desktop-qt6-qml, archiso-integration, minede-frontend-foundation]
     paths:
       - "desktop/**"
       - "iso/**"
       - ".github/workflows/archiso.yml"
       - ".github/workflows/desktop-ci.yml"
   pull_request:
-    branches: [desktop-qt6-qml, archiso-integration]
+    branches: [desktop-qt6-qml, archiso-integration, minede-frontend-foundation]
     paths:
       - "desktop/**"
       - ".github/workflows/desktop-ci.yml"

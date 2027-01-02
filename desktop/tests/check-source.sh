@@ -2,7 +2,7 @@
 set -Eeuo pipefail
 ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 
-for source in CMakeLists.txt src/main.cpp src/ApplicationCatalog.cpp src/ApplicationCatalog.h src/ApplicationFilterModel.cpp src/ApplicationFilterModel.h src/ShellBridge.cpp src/ShellBridge.h Main.qml MineTheme.qml MineHotbar.qml MineInventory.qml MineWelcome.qml MineSettings.qml MineMonitor.qml MineNotes.qml session/autostart session/minelinux.desktop tests/check-autostart.sh tests/service-bridge-test.cpp tests/application-catalog-test.cpp tests/application-catalog-smoke.sh tests/application-filter-model-test.cpp tests/service-integration-smoke.sh tests/live-labwc-smoke.sh tests/check-welcome-settings.sh scripts/apply-welcome-settings polkit/org.minelinux.apply-welcome-settings.policy; do
+for source in CMakeLists.txt src/main.cpp src/ApplicationCatalog.cpp src/ApplicationCatalog.h src/ApplicationFilterModel.cpp src/ApplicationFilterModel.h src/ShellBridge.cpp src/ShellBridge.h Main.qml MineTheme.qml MineHotbar.qml MineInventory.qml MineWelcome.qml MineSettings.qml MineMonitor.qml MineNotes.qml session/autostart session/minelinux.desktop tests/check-autostart.sh tests/service-bridge-test.cpp tests/application-catalog-test.cpp tests/application-catalog-smoke.sh tests/application-filter-model-test.cpp tests/application-filter-model-smoke.sh tests/service-integration-smoke.sh tests/live-labwc-smoke.sh tests/check-welcome-settings.sh scripts/apply-welcome-settings polkit/org.minelinux.apply-welcome-settings.policy; do
     test -s "$ROOT/$source"
 done
 

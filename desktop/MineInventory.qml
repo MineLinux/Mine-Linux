@@ -88,7 +88,7 @@ Rectangle {
             searchField.forceActiveFocus()
         }
     }
-    onCategoryChanged: applyFilters()
+    onCategoryChanged: { if (searchField) applyFilters() }
 
     ColumnLayout {
         anchors.fill: parent

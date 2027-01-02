@@ -78,4 +78,4 @@ add_executable(minelinux-application-filter-model-test
 target_include_directories(minelinux-application-filter-model-test PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/src
 )
-target_link_libraries(minelinux-application-filter-model-test PRIVATE Qt6::Core)
+target_link_libraries(minelinux-application-filter-model-test PRIVATE Qt6::Core Qt6::Gui)
