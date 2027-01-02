@@ -2,6 +2,7 @@
 
 #include <QDir>
 #include <QDirIterator>
+#include <QFileInfo>
 #include <QLocale>
 #include <QMap>
 #include <QRegularExpression>
@@ -102,8 +103,13 @@ QVariantList ApplicationCatalog::discoverFromDirectories(const QStringList &dire
                 if (onlyShowIn.contains(desktop)) desktopAllowed = true;
             for (const QString &desktop : currentDesktops)
                 if (notShowIn.contains(desktop)) desktopAllowed = false;
-            if (!tryExec.isEmpty() && QStandardPaths::findExecutable(tryExec).isEmpty())
-                desktopAllowed = false;
+            if (!tryExec.isEmpty()) {
+                const QFileInfo executableInfo(tryExec);
+                const bool executableAvailable = executableInfo.isAbsolute()
+                    ? executableInfo.isExecutable()
+                    : !QStandardPaths::findExecutable(tryExec).isEmpty();
+                if (!executableAvailable) desktopAllowed = false;
+            }
 
             if (type != QStringLiteral("Application") || hidden || noDisplay ||
                 !desktopAllowed || name.trimmed().isEmpty()) continue;

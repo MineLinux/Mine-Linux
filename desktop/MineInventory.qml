@@ -51,6 +51,8 @@ Rectangle {
             filteredApplications.allowedDesktopIds = []
             filteredApplications.category = root.category
         }
+        if (appGrid.count > 0) appGrid.currentIndex = 0
+        else root.selectedDesktopId = ""
     }
 
     function selectApplication(id, name, icon, genericName, comment) {
@@ -179,6 +181,7 @@ Rectangle {
                         Layout.fillWidth: true
                         placeholderText: "Search applications, tools and keywords..."
                         onTextChanged: root.applyFilters()
+                        onAccepted: root.launchSelected()
                     }
                     GridView {
                         id: appGrid
@@ -190,6 +193,12 @@ Rectangle {
                         model: filteredApplications
                         keyNavigationEnabled: true
                         highlightFollowsCurrentItem: true
+                        focus: true
+                        onCurrentIndexChanged: {
+                            if (currentItem)
+                                root.selectApplication(currentItem.desktopId, currentItem.displayName, currentItem.iconName, currentItem.genericName, currentItem.comment)
+                        }
+                        Keys.onReturnPressed: root.launchSelected()
                         delegate: Button {
                             required property string desktopId
                             required property string displayName
@@ -199,7 +208,8 @@ Rectangle {
                             width: appGrid.cellWidth - 6
                             height: appGrid.cellHeight - 6
                             text: displayName
-                            icon.name: iconName
+                            icon.name: iconName.startsWith("/") ? "" : iconName
+                            icon.source: iconName.startsWith("/") ? "file://" + iconName : ""
                             icon.width: 42
                             icon.height: 42
                             display: AbstractButton.TextUnderIcon
@@ -232,7 +242,8 @@ Rectangle {
                         height: 94
                         ToolButton {
                             anchors.centerIn: parent
-                            icon.name: root.selectedIcon
+                            icon.name: root.selectedIcon.startsWith("/") ? "" : root.selectedIcon
+                            icon.source: root.selectedIcon.startsWith("/") ? "file://" + root.selectedIcon : ""
                             icon.width: 68
                             icon.height: 68
                             enabled: root.selectedDesktopId.length > 0
