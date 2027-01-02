@@ -45,7 +45,7 @@ int main(int argc, char **argv)
     bool ok = true;
     ok &= require(writeDesktopEntry(user.path(), "org.example.editor.desktop",
         "[Desktop Entry]\nType=Application\nName=Editor (User)\nGenericName=Text Editor\n"
-        "Icon=editor-user\nCategories=Utility;Development;\nKeywords=edit;code;\nComment=Edit source files\n"),
+        "Icon=editor-user\nCategories=Utility;Development;;\nKeywords=edit;code;\nComment=Edit source files\n"),
         "write user application");
     ok &= require(writeDesktopEntry(system.path(), "org.example.editor.desktop",
         "[Desktop Entry]\nType=Application\nName=Editor (System)\nIcon=editor-system\n"),
@@ -139,8 +139,8 @@ int main(int argc, char **argv)
     ok &= require(!localized.isEmpty(), "localized fixture is discovered");
     ok &= require(localized.value("name").toString() == QString::fromUtf8("Nom français"),
                   "locale-specific display name is preferred");
-    ok &= require(localized.value("categories").toStringList() == QStringList({"Utility", "Development"}),
-                  "categories omit the optional trailing separator");
+    ok &= require(localized.value("categories").toStringList() == QStringList({"Utility", "Development", ""}),
+                  "categories preserve an empty item before the required final separator");
     ok &= require(localized.value("keywords").toStringList() == QStringList({"edit;source", "code", "path\\name", "line\nfeed"}),
                   "escaped semicolon remains within a keyword");
     const QVariantMap fallback = findById(applications, "org.example.locale-fallback");
