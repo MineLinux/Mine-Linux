@@ -148,10 +148,11 @@ QVariantList ApplicationCatalog::discoverFromDirectories(const QStringList &dire
 
     // Search in XDG precedence order. A hidden user file still masks a system file with the same ID.
     for (const QString &directory : directories) {
-        QDirIterator iterator(directory, {QStringLiteral("*.desktop")},
-                              QDir::Files | QDir::Readable, QDirIterator::Subdirectories);
+        QDirIterator iterator(directory, QDir::Files | QDir::Readable,
+                              QDirIterator::Subdirectories);
         while (iterator.hasNext()) {
             const QString path = iterator.next();
+            if (!path.endsWith(QStringLiteral(".desktop"), Qt::CaseInsensitive)) continue;
             QString desktopId = QDir(directory).relativeFilePath(path);
             if (desktopId.endsWith(QStringLiteral(".desktop"))) desktopId.chop(8);
             desktopId.replace(QLatin1Char('/'), QLatin1Char('-'));
