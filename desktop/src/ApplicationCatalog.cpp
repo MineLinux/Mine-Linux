@@ -5,6 +5,7 @@
 #include <QFileInfo>
 #include <QLocale>
 #include <QMap>
+#include <QMetaType>
 #include <QRegularExpression>
 #include <QSet>
 #include <QSettings>
@@ -12,6 +13,13 @@
 #include <QVariantMap>
 
 #include <algorithm>
+
+static QStringList desktopEntryList(const QVariant &value)
+{
+    if (value.metaType().id() == QMetaType::QStringList)
+        return value.toStringList();
+    return value.toString().split(QLatin1Char(';'), Qt::SkipEmptyParts);
+}
 
 ApplicationCatalog::ApplicationCatalog(QObject *parent) : QAbstractListModel(parent) {}
 
@@ -89,13 +97,13 @@ QVariantList ApplicationCatalog::discoverFromDirectories(const QStringList &dire
             const bool hidden = entry.value(QStringLiteral("Hidden"), false).toBool();
             const bool noDisplay = entry.value(QStringLiteral("NoDisplay"), false).toBool();
             const QString tryExec = entry.value(QStringLiteral("TryExec")).toString().trimmed();
-            const QStringList onlyShowIn = entry.value(QStringLiteral("OnlyShowIn")).toString().split(QLatin1Char(';'), Qt::SkipEmptyParts);
-            const QStringList notShowIn = entry.value(QStringLiteral("NotShowIn")).toString().split(QLatin1Char(';'), Qt::SkipEmptyParts);
+            const QStringList onlyShowIn = desktopEntryList(entry.value(QStringLiteral("OnlyShowIn")));
+            const QStringList notShowIn = desktopEntryList(entry.value(QStringLiteral("NotShowIn")));
             const QString genericName = entry.value(QStringLiteral("GenericName")).toString().trimmed();
             const QString icon = entry.value(QStringLiteral("Icon")).toString().trimmed();
             const QString comment = entry.value(QStringLiteral("Comment")).toString().trimmed();
-            const QStringList categories = entry.value(QStringLiteral("Categories")).toString().split(QLatin1Char(';'), Qt::SkipEmptyParts);
-            const QStringList keywords = entry.value(QStringLiteral("Keywords")).toString().split(QLatin1Char(';'), Qt::SkipEmptyParts);
+            const QStringList categories = desktopEntryList(entry.value(QStringLiteral("Categories")));
+            const QStringList keywords = desktopEntryList(entry.value(QStringLiteral("Keywords")));
             entry.endGroup();
 
             bool desktopAllowed = onlyShowIn.isEmpty();
