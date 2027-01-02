@@ -51,7 +51,7 @@ int main(int argc, char **argv)
         "[Desktop Entry]\nType=Application\nName=Editor (System)\nIcon=editor-system\n"),
         "write shadowed system application");
     ok &= require(writeDesktopEntry(system.path(), "org.example.localized.desktop",
-        "[Desktop Entry]\nType=Application\nName=Default name\nName[fr_FR]=Nom\sfrançais\n"
+        "[Desktop Entry]\nType=Application\nName=Default name\nName[fr_FR]=Nom\\sfrançais\n"
         "Categories=Utility;Development;\nKeywords=edit\\;source;code;path\\\\name;line\\nfeed;\n"),
         "write localized and escaped metadata fixture");
     ok &= require(writeDesktopEntry(system.path(), "org.example.locale-fallback.desktop",
