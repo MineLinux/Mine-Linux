@@ -11,7 +11,6 @@
 #include <QMetaType>
 #include <QRegularExpression>
 #include <QSet>
-#include <QSettings>
 #include <QStandardPaths>
 #include <QVariantMap>
 
@@ -160,21 +159,23 @@ QVariantList ApplicationCatalog::discoverFromDirectories(const QStringList &dire
             seenIds.insert(desktopId);
 
             const QMap<QString, QString> raw = readDesktopEntryKeys(path);
-            QSettings entry(path, QSettings::IniFormat);
-            entry.beginGroup(QStringLiteral("Desktop Entry"));
-            const QString name = localizedDesktopValue(raw, QStringLiteral("Name"), QLocale::system());
-            const QString type = entry.value(QStringLiteral("Type"), QStringLiteral("Application")).toString();
-            const bool hidden = entry.value(QStringLiteral("Hidden"), false).toBool();
-            const bool noDisplay = entry.value(QStringLiteral("NoDisplay"), false).toBool();
-            const QString tryExec = entry.value(QStringLiteral("TryExec")).toString().trimmed();
+            const auto value = [&raw](const QString &key, const QString &fallback = QString()) {
+                const auto it = raw.constFind(key);
+                return it == raw.cend() ? fallback : desktopEntryUnescape(it.value());
+            };
+            const QLocale locale;
+            const QString name = localizedDesktopValue(raw, QStringLiteral("Name"), locale);
+            const QString type = value(QStringLiteral("Type"), QStringLiteral("Application")).trimmed();
+            const bool hidden = value(QStringLiteral("Hidden")).trimmed().compare(QStringLiteral("true"), Qt::CaseInsensitive) == 0;
+            const bool noDisplay = value(QStringLiteral("NoDisplay")).trimmed().compare(QStringLiteral("true"), Qt::CaseInsensitive) == 0;
+            const QString tryExec = value(QStringLiteral("TryExec")).trimmed();
             const QStringList onlyShowIn = desktopEntryList(raw.value(QStringLiteral("OnlyShowIn")));
             const QStringList notShowIn = desktopEntryList(raw.value(QStringLiteral("NotShowIn")));
-            const QString genericName = entry.value(QStringLiteral("GenericName")).toString().trimmed();
-            const QString icon = entry.value(QStringLiteral("Icon")).toString().trimmed();
-            const QString comment = entry.value(QStringLiteral("Comment")).toString().trimmed();
+            const QString genericName = localizedDesktopValue(raw, QStringLiteral("GenericName"), locale).trimmed();
+            const QString icon = value(QStringLiteral("Icon")).trimmed();
+            const QString comment = localizedDesktopValue(raw, QStringLiteral("Comment"), locale).trimmed();
             const QStringList categories = desktopEntryList(raw.value(QStringLiteral("Categories")));
             const QStringList keywords = desktopEntryList(raw.value(QStringLiteral("Keywords")));
-            entry.endGroup();
 
             bool desktopAllowed = onlyShowIn.isEmpty();
             for (const QString &desktop : currentDesktops)
