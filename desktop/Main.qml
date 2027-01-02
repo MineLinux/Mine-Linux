@@ -31,6 +31,12 @@ ApplicationWindow {
     }
 
     Settings {
+        id: hotbarPreferences
+        category: "MineHotbar"
+        property var pinnedDesktopIds: []
+    }
+
+    Settings {
         id: desktopPreferences
         category: "DesktopPreferences"
         property string wallpaperMode: "Panorama (when installed)"
@@ -89,29 +95,10 @@ ApplicationWindow {
         anchors.bottom: parent.bottom
         anchors.bottomMargin: 22
         width: Math.min(parent.width * 0.72, 720)
-        height: width * 22.0 / 182.0
-
-        onActionTriggered: (action, label) => {
-            switch (action) {
-            case "launcher": root.inventoryOpen = !root.inventoryOpen; break
-            case "terminal":
-                if (!shellBridge.launchTerminal()) root.statusMessage = "Mine Terminal could not be started."
-                break
-            case "files":
-                if (!shellBridge.launchDesktopEntry("org.kde.dolphin")) root.statusMessage = "Mine Explorer is not installed or has no registered launcher."
-                break
-            case "web":
-                if (!shellBridge.launchDesktopEntry("firefox")) root.statusMessage = "No Firefox desktop entry was found."
-                break
-            case "settings": root.settingsOpen = true; break
-            case "update":
-                if (!shellBridge.launchUpdater()) root.statusMessage = "Mine Update is not installed yet."
-                break
-            case "notes": root.notesOpen = true; break
-            case "monitor": root.monitorOpen = true; break
-            default: root.statusMessage = label + " integration is not available in this build."; break
-            }
-        }
+        height: 52
+        bridge: shellBridge
+        pinnedDesktopIds: hotbarPreferences.pinnedDesktopIds
+        onStartRequested: root.inventoryOpen = !root.inventoryOpen
     }
 
     Rectangle {
@@ -199,6 +186,8 @@ ApplicationWindow {
         width: Math.min(parent.width - 48, 1080)
         height: Math.min(parent.height - 80, 680)
         bridge: shellBridge
+        pinnedDesktopIds: hotbarPreferences.pinnedDesktopIds
+        onPinnedApplicationsChanged: ids => hotbarPreferences.pinnedDesktopIds = ids
         onCloseRequested: root.inventoryOpen = false
     }
 

@@ -8,6 +8,8 @@ Rectangle {
     id: root
     property var bridge
     signal closeRequested()
+    signal pinnedApplicationsChanged(var desktopIds)
+    property var pinnedDesktopIds: []
     property string selectedDesktopId: ""
     property string selectedName: ""
     property string selectedIcon: ""
@@ -79,6 +81,18 @@ Rectangle {
         else ids.push(selectedDesktopId)
         inventorySettings.favoriteIds = ids
         applyFilters()
+    }
+
+    function togglePinned() {
+        if (!selectedDesktopId.length) return
+        var ids = pinnedDesktopIds.slice()
+        var index = ids.indexOf(selectedDesktopId)
+        if (index >= 0) ids.splice(index, 1)
+        else {
+            if (ids.length >= 9) return
+            ids.push(selectedDesktopId)
+        }
+        pinnedApplicationsChanged(ids)
     }
 
     function launchSelected() {
@@ -286,6 +300,13 @@ Rectangle {
                         enabled: root.selectedDesktopId.length > 0
                         text: inventorySettings.favoriteIds.indexOf(root.selectedDesktopId) >= 0 ? "★ Remove favourite" : "☆ Add favourite"
                         onClicked: root.toggleFavorite()
+                    }
+                    Button {
+                        Layout.fillWidth: true
+                        enabled: root.selectedDesktopId.length > 0
+                        text: root.pinnedDesktopIds.indexOf(root.selectedDesktopId) >= 0
+                              ? "▣  UNPIN FROM HOTBAR" : "▣  PIN TO HOTBAR"
+                        onClicked: root.togglePinned()
                     }
                     Item { Layout.fillHeight: true }
                     Button {
