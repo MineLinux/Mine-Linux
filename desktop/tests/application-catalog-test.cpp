@@ -51,12 +51,12 @@ int main(int argc, char **argv)
         "[Desktop Entry]\nType=Application\nName=Editor (System)\nIcon=editor-system\n"),
         "write shadowed system application");
     ok &= require(writeDesktopEntry(system.path(), "org.example.localized.desktop",
-        "[Desktop Entry]\nType=Application\nName=Default name\nName[fr_FR]=Nom français\n"
-        "Categories=Utility;Development;\nKeywords=edit\\;source;code;\n"),
+        "[Desktop Entry]\nType=Application\nName=Default name\nName[fr_FR]=Nom\sfrançais\n"
+        "Categories=Utility;Development;\nKeywords=edit\\;source;code;path\\\\name;line\\nfeed;\n"),
         "write localized and escaped metadata fixture");
     ok &= require(writeDesktopEntry(system.path(), "org.example.locale-fallback.desktop",
         "[Desktop Entry]\nType=Application\nName=Fallback default\nName[fr]=Nom de secours\n"
-        "Categories=\nKeywords=first;;last;\n"),
+        "Categories=\nKeywords=first;;last;;\n"),
         "write language-fallback and empty-list fixture");
     ok &= require(writeDesktopEntry(system.path(), "org.example.hidden.desktop",
         "[Desktop Entry]\nType=Application\nName=Hidden\nHidden=true\n"),
@@ -141,15 +141,15 @@ int main(int argc, char **argv)
                   "locale-specific display name is preferred");
     ok &= require(localized.value("categories").toStringList() == QStringList({"Utility", "Development"}),
                   "categories omit the optional trailing separator");
-    ok &= require(localized.value("keywords").toStringList() == QStringList({"edit;source", "code"}),
+    ok &= require(localized.value("keywords").toStringList() == QStringList({"edit;source", "code", "path\\name", "line\nfeed"}),
                   "escaped semicolon remains within a keyword");
     const QVariantMap fallback = findById(applications, "org.example.locale-fallback");
     ok &= require(fallback.value("name").toString() == QString::fromUtf8("Nom de secours"),
                   "language-only locale fallback is used when the regional translation is absent");
     ok &= require(fallback.value("categories").toStringList().isEmpty(),
                   "an empty metadata value is parsed as an empty list");
-    ok &= require(fallback.value("keywords").toStringList() == QStringList({"first", "", "last"}),
-                  "empty interior list elements are preserved while the final separator is ignored");
+    ok &= require(fallback.value("keywords").toStringList() == QStringList({"first", "", "last", ""}),
+                  "empty interior and trailing list elements are preserved before the terminating separator");
     ok &= require(findById(applications, "org.example.masked").isEmpty(),
                   "hidden user entry masks system entry");
     ok &= require(!findById(applications, "org.example.only").isEmpty(),
