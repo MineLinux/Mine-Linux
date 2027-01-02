@@ -50,6 +50,10 @@ int main(int argc, char **argv)
     ok &= require(writeDesktopEntry(system.path(), "org.example.editor.desktop",
         "[Desktop Entry]\nType=Application\nName=Editor (System)\nIcon=editor-system\n"),
         "write shadowed system application");
+    ok &= require(writeDesktopEntry(system.path(), "org.example.localized.desktop",
+        "[Desktop Entry]\nType=Application\nName=Default name\nName[fr_FR]=Nom français\n"
+        "Categories=Utility;Development;\nKeywords=edit\\;source;code;\n"),
+        "write localized and escaped metadata fixture");
     ok &= require(writeDesktopEntry(system.path(), "org.example.hidden.desktop",
         "[Desktop Entry]\nType=Application\nName=Hidden\nHidden=true\n"),
         "write hidden application");
@@ -107,9 +111,10 @@ int main(int argc, char **argv)
     if (!ok) return 1;
 
     qputenv("XDG_CURRENT_DESKTOP", "MineDE");
+    QLocale::setDefault(QLocale(QStringLiteral("fr_FR")));
     const QVariantList applications =
         ApplicationCatalog::discoverFromDirectories({user.path(), system.path()});
-    ok &= require(applications.size() == 6,
+    ok &= require(applications.size() == 7,
                   "hidden, invalid, desktop-incompatible and missing-TryExec entries are filtered");
     const QVariantMap editor = findById(applications, "org.example.editor");
     ok &= require(editor.value("name").toString() == "Editor (User)",
@@ -120,6 +125,14 @@ int main(int argc, char **argv)
                   "desktop categories are retained");
     ok &= require(editor.value("keywords").toStringList().contains("code"),
                   "desktop keywords are retained");
+    const QVariantMap localized = findById(applications, "org.example.localized");
+    ok &= require(!localized.isEmpty(), "localized fixture is discovered");
+    ok &= require(localized.value("name").toString() == QString::fromUtf8("Nom français"),
+                  "locale-specific display name is preferred");
+    ok &= require(localized.value("categories").toStringList() == QStringList({"Utility", "Development"}),
+                  "categories omit the optional trailing separator");
+    ok &= require(localized.value("keywords").toStringList() == QStringList({"edit;source", "code"}),
+                  "escaped semicolon remains within a keyword");
     ok &= require(findById(applications, "org.example.masked").isEmpty(),
                   "hidden user entry masks system entry");
     ok &= require(!findById(applications, "org.example.only").isEmpty(),
