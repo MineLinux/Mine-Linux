@@ -3,7 +3,7 @@
 #include <QSortFilterProxyModel>
 #include <QStringList>
 
-class ApplicationFilterModel final : public QSortFilterProxyModel
+class ApplicationFilterModel : public QSortFilterProxyModel
 {
     Q_OBJECT
     Q_PROPERTY(QString searchText READ searchText WRITE setSearchText NOTIFY filtersChanged)
