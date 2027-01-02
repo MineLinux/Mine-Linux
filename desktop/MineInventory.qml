@@ -51,8 +51,16 @@ Rectangle {
             filteredApplications.allowedDesktopIds = []
             filteredApplications.category = root.category
         }
-        if (appGrid.count > 0) appGrid.currentIndex = 0
-        else root.selectedDesktopId = ""
+        appGrid.currentIndex = -1
+        if (appGrid.count > 0) {
+            appGrid.currentIndex = 0
+        } else {
+            root.selectedDesktopId = ""
+            root.selectedName = ""
+            root.selectedIcon = ""
+            root.selectedGenericName = ""
+            root.selectedComment = ""
+        }
     }
 
     function selectApplication(id, name, icon, genericName, comment) {
@@ -70,6 +78,7 @@ Rectangle {
         if (index >= 0) ids.splice(index, 1)
         else ids.push(selectedDesktopId)
         inventorySettings.favoriteIds = ids
+        applyFilters()
     }
 
     function launchSelected() {
